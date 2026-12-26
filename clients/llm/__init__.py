@@ -1,8 +1,9 @@
-"""Claude through the Anthropic API: text, structured and web-search replies. See ``README.md``."""
+"""Claude or OpenAI models: text, structured and web-search replies. See ``README.md``."""
 
 from clients.llm.llm import LLM, Message, Usage
 from clients.llm.types import (
     ClaudeError,
+    LLMError,
     SearchError,
     SearchResult,
     Source,
@@ -12,6 +13,7 @@ from clients.llm.types import (
 __all__ = [
     "LLM",
     "ClaudeError",
+    "LLMError",
     "Message",
     "SearchError",
     "SearchResult",

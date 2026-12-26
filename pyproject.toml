@@ -30,6 +30,12 @@ llm = [
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
 ]
+openai = [
+    "genai-prices>=0.4.1",
+    "openai>=3.59.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
 scraper = [
     "crawl4ai>=0.8.7",
     "httpx>=0.28.1",
@@ -79,5 +85,5 @@ dev = [
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",
-    "workflow-lab[db,llm,scraper,storage]",
+    "workflow-lab[db,llm,openai,scraper,storage]",
 ]

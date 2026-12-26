@@ -1,4 +1,4 @@
-"""Claude client, using the Anthropic API's structured output and web tools."""
+"""The LLM client. Claude calls are here; OpenAI's are in ``openai_provider.py``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,15 @@ from typing import Any, Literal, TypeVar
 from pydantic import BaseModel, Field
 
 from clients.llm.claude_search import search_claude
-from clients.llm.types import ClaudeError, SearchResult
+from clients.llm.openai_provider import (
+    build_request,
+    check_reply,
+    openai_client,
+    reply_text,
+    schema_format,
+    search_openai,
+)
+from clients.llm.types import ClaudeError, LLMError, SearchResult
 
 S = TypeVar("S", bound=BaseModel)
 
@@ -40,13 +48,15 @@ class Usage(BaseModel):
 
 
 class LLM:
-    """Claude, through the Anthropic Messages API.
+    """Claude (the default) or an OpenAI model, chosen by the model name.
 
-    ``.env`` is loaded first if present. Credentials are then resolved by the Anthropic SDK, in
-    order: ``api_key`` (if you pass one), ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the
-    active ``ant auth login`` profile. So a key is optional on a machine signed in with ``ant``;
-    set ``ANTHROPIC_API_KEY`` for unattended runs (CI, cloud jobs). Retries and timeouts are the
-    Anthropic SDK's defaults.
+    ``"openai:<model>"`` uses the OpenAI Responses API; a name without a prefix is Claude,
+    through the Anthropic Messages API. ``.env`` is loaded first if present. Claude credentials
+    are resolved by the Anthropic SDK, in order: ``api_key`` (if you pass one),
+    ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the active ``ant auth login`` profile. So a
+    key is optional on a machine signed in with ``ant``; set ``ANTHROPIC_API_KEY`` for unattended
+    runs (CI, cloud jobs). OpenAI needs ``api_key`` or ``OPENAI_API_KEY``. Retries and timeouts
+    are the SDK's defaults.
     """
 
     def __init__(
@@ -59,17 +69,28 @@ class LLM:
     ) -> None:
         self.model = model
         self.max_tokens = max_tokens
+        self._provider, self._api_model = _choose_provider(model)
         if client is None:
             try:
-                import anthropic
                 import genai_prices  # noqa: F401  (checked here, used for costs)
                 from dotenv import find_dotenv, load_dotenv
             except ImportError as exc:  # pragma: no cover
                 raise ImportError(
-                    "LLM needs the Anthropic SDK. Install the extra: uv sync --extra llm"
+                    "LLM needs more packages. Install the extra: uv sync --extra llm "
+                    "(Claude) or uv sync --extra openai (OpenAI)"
                 ) from exc
             load_dotenv(find_dotenv(usecwd=True))
-            client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
+            if self._provider == "openai":
+                client = openai_client(api_key)
+            else:
+                try:
+                    import anthropic
+                except ImportError as exc:  # pragma: no cover
+                    raise ImportError(
+                        "Claude models need the Anthropic SDK. Install the extra: "
+                        "uv sync --extra llm"
+                    ) from exc
+                client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
             _start_price_updates()
         self._client = client
 
@@ -78,6 +99,9 @@ class LLM:
 
         The call's tokens and cost are added to ``usage``, if given.
         """
+        if self._provider == "openai":
+            reply = self._ask_openai(messages, usage)
+            return Message(role="assistant", content=reply_text(reply))
         response = self._client.messages.create(
             model=self.model, max_tokens=self.max_tokens, **_split(messages)
         )
@@ -93,6 +117,12 @@ class LLM:
 
         The call's tokens and cost are added to ``usage``, if given.
         """
+        if self._provider == "openai":
+            reply = self._ask_openai(messages, usage, text=schema_format(schema))
+            text = reply_text(reply)
+            if not text:
+                raise LLMError("OpenAI's reply had no text")
+            return schema.model_validate_json(text)
         from anthropic import transform_schema
 
         # Not messages.parse(): it validates the reply before returning it, so a cut-off reply
@@ -132,8 +162,17 @@ class LLM:
 
         def record(response: Any, searches: int) -> None:
             self._add_usage(usage, response, searches)
-            _check_stop(response)
+            (check_reply if self._provider == "openai" else _check_stop)(response)
 
+        if self._provider == "openai":
+            return search_openai(
+                self._client,
+                build_request(self._api_model, self.max_tokens, messages),
+                max_searches=max_searches,
+                allowed_domains=allowed_domains,
+                blocked_domains=blocked_domains,
+                record=record,
+            )
         return search_claude(
             self._client,
             {"model": self.model, "max_tokens": self.max_tokens, **_split(messages)},
@@ -143,6 +182,13 @@ class LLM:
             record=record,
         )
 
+    def _ask_openai(self, messages: list[Message], usage: Usage | None, **options: Any) -> Any:
+        request = build_request(self._api_model, self.max_tokens, messages)
+        response = self._client.responses.create(**request, **options)
+        self._add_usage(usage, response)
+        check_reply(response)
+        return response
+
     def _add_usage(self, usage: Usage | None, response: Any, searches: int = 0) -> None:
         """Add one request's tokens, searches and cost to ``usage``. Priced per request, since
         some models cost more per token for long prompts."""
@@ -151,20 +197,45 @@ class LLM:
         from genai_prices import Usage as PricedTokens
         from genai_prices import calc_price
 
+        if response.usage is None:  # a failed OpenAI request has none
+            return
+        cache: dict[str, int] = {}
+        if self._provider == "openai":  # input_tokens includes these, at their own rates
+            details = response.usage.input_tokens_details
+            cache = {
+                "cache_read_tokens": details.cached_tokens,
+                "cache_write_tokens": details.cache_write_tokens,
+            }
         tokens = PricedTokens(
             input_tokens=response.usage.input_tokens,
             output_tokens=response.usage.output_tokens,
+            **cache,
         )
         usage.input_tokens += response.usage.input_tokens
         usage.output_tokens += response.usage.output_tokens
         usage.searches += searches
         usage.cost_usd += searches * SEARCH_FEE_USD
         try:
-            price = calc_price(tokens, self.model, provider_id="anthropic")
+            price = calc_price(tokens, self._api_model, provider_id=self._provider)
         except LookupError:
             _logger.warning("No price for model %r; its token cost is counted as 0", self.model)
             return
         usage.cost_usd += float(price.total_price)
+
+
+def _choose_provider(model: str) -> tuple[str, str]:
+    """The provider of ``model``, and the name its API knows the model by."""
+    prefix, colon, name = model.partition(":")
+    if not colon:
+        return "anthropic", model
+    if prefix != "openai":
+        raise ValueError(
+            f"Unknown provider prefix in model {model!r}: use 'openai:<model>', "
+            "or a Claude model name with no prefix"
+        )
+    if not name:
+        raise ValueError(f"Add a model name after the prefix in {model!r}")
+    return "openai", name
 
 
 def _start_price_updates() -> None:

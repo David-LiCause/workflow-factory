@@ -1,10 +1,11 @@
 """Integration tests for LLM.
 
-Talks to the Claude API (cheapest model): 2 short calls and 1 web search. Checks structure, not
-exact wording.
+Talks to the Claude and OpenAI APIs (cheapest models): for each, 2 short calls and 1 web search.
+Checks structure, not exact wording.
 Run, from the client folder: `uv run pytest -m integration tests/integration`
 Needs Claude credentials: `ant auth login` (local), or ANTHROPIC_API_KEY in .env (unattended runs).
 The `require_anthropic_credentials` fixture fails the test if neither is available.
+The OpenAI tests need OPENAI_API_KEY and fail without it. Run only them with `-k openai`.
 """
 
 from __future__ import annotations
@@ -85,4 +86,41 @@ def test_search_runs_one_real_search_and_cites_it(llm):
     assert result.searches == usage.searches == 1
     assert result.sources
     assert all(s.url.startswith("http") and s.quoted_text for s in result.sources)
+    assert_counted(usage)
+
+
+OPENAI_MODEL = "openai:gpt-6-luna"  # cheapest current model
+
+
+@pytest.fixture
+def openai_llm(require_env) -> LLM:
+    require_env("OPENAI_API_KEY")
+    return LLM(OPENAI_MODEL, max_tokens=4000)
+
+
+def test_openai_complete_returns_text(openai_llm):
+    test_complete_returns_text(openai_llm)
+
+
+def test_openai_complete_structured_returns_schema_instance(openai_llm):
+    test_complete_structured_returns_schema_instance(openai_llm)
+
+
+def test_openai_search_runs_one_real_search_and_cites_it(openai_llm):
+    usage = Usage()
+    result = openai_llm.search(
+        [
+            Message(
+                role="user",
+                content="Search the web: in what year did the Eiffel Tower open? Cite your source.",
+            )
+        ],
+        max_searches=1,
+        usage=usage,
+    )
+
+    assert "1889" in result.answer
+    assert result.searches == usage.searches == 1
+    assert result.sources
+    assert all(s.url.startswith("http") for s in result.sources)
     assert_counted(usage)
