@@ -9,7 +9,16 @@ import httpx2
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from clients.llm import LLM, ClaudeError, Message, Usage
+from clients.llm import (
+    LLM,
+    ClaudeError,
+    Message,
+    SearchError,
+    SearchResult,
+    Source,
+    Usage,
+    WebSearchUnsupportedError,
+)
 from clients.llm import llm as llm_module
 from clients.llm.tests.mock_llm import MockLLM
 
@@ -264,3 +273,277 @@ def test_claude_picks_up_a_key_from_dotenv(fake_sdk, tmp_path):
 def test_claude_without_a_key_builds_the_client_without_api_key(fake_sdk):
     LLM()
     assert fake_sdk.instances[0].kwargs == {}  # SDK falls back to `ant auth login`
+
+
+def _block(type: str, **fields):
+    return SimpleNamespace(type=type, **fields)
+
+
+def _text(text: str, *citations):
+    return _block("text", text=text, citations=list(citations) or None)
+
+
+def _cite(url: str, title: str, quoted: str):
+    return _block("web_search_result_location", url=url, title=title, cited_text=quoted)
+
+
+def _cite_page(quoted: str, index: int = 0, title: str = "A page"):
+    return _block("char_location", document_index=index, document_title=title, cited_text=quoted)
+
+
+def _call(name: str = "web_search"):
+    return _block("server_tool_use", name=name)
+
+
+def _results(*urls: str):
+    found = [_block("web_search_result", url=url) for url in urls]
+    return _block("web_search_tool_result", content=found)
+
+
+def _failed(code: str, tool: str = "web_search"):
+    error = _block(f"{tool}_tool_result_error", error_code=code)
+    return _block(f"{tool}_tool_result", content=error)
+
+
+def _page(url: str, text: str, title: str = "A page"):
+    source = SimpleNamespace(type="text", data=text)
+    document = _block("document", title=title, source=source)
+    result = _block("web_fetch_result", url=url, content=document)
+    return _block("web_fetch_tool_result", content=result)
+
+
+def _reply(*content, stop_reason: str = "end_turn"):
+    usage = SimpleNamespace(input_tokens=1000, output_tokens=100)
+    return SimpleNamespace(stop_reason=stop_reason, content=list(content), usage=usage)
+
+
+class _ScriptedMessages:
+    """Returns (or raises) the scripted replies in order, recording each request."""
+
+    def __init__(self, *replies) -> None:
+        self.replies = list(replies)
+        self.requests: list[dict] = []
+
+    def create(self, **kwargs):
+        self.requests.append(kwargs | {"messages": list(kwargs["messages"])})
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def _searcher(*replies, model: str = "claude-haiku-5-5"):
+    messages = _ScriptedMessages(*replies)
+    return LLM(model, client=SimpleNamespace(messages=messages)), messages
+
+
+QUESTION = [Message(role="user", content="When did it open?")]
+
+
+def test_search_returns_the_answer_with_its_sources():
+    cited = _cite("https://a.example", "A", "Opened in 1889.")
+    llm, fake = _searcher(
+        _reply(
+            _text("Let me search."),
+            _call(),
+            _results("https://a.example"),
+            _text("It opened "),
+            _text("in 1889.", cited, cited),
+        )
+    )
+    result = llm.search([Message(role="system", content="be brief"), *QUESTION], max_searches=3)
+    assert result == SearchResult(
+        answer="It opened in 1889.",
+        sources=[Source(url="https://a.example", title="A", quoted_text="Opened in 1889.")],
+        searches=1,
+    )
+    request = fake.requests[0]
+    assert request["system"] == "be brief"
+    search_tool, fetch_tool = request["tools"]
+    assert search_tool == {"type": "web_search_20250305", "name": "web_search", "max_uses": 3}
+    assert fetch_tool["name"] == "web_fetch"
+    assert fetch_tool["citations"] == {"enabled": True}
+    assert fetch_tool["max_uses"] > 0
+    assert fetch_tool["max_content_tokens"] > 0
+
+
+def test_search_takes_the_url_of_a_quoted_page_from_the_fetch_result():
+    llm, _ = _searcher(
+        _reply(
+            _page("https://other.example", "Something else.", "Other"),
+            _page("https://a.example", "The tower opened in 1889."),
+            _text("1889.", _cite_page("opened in 1889")),
+        )
+    )
+    result = llm.search(QUESTION, max_searches=1)
+    assert result.sources == [
+        Source(url="https://a.example", title="A page", quoted_text="opened in 1889")
+    ]
+
+
+def test_search_with_no_results():
+    llm, _ = _searcher(_reply(_call(), _results(), _text("I found nothing.")))
+    result = llm.search(QUESTION, max_searches=1)
+    assert result == SearchResult(answer="I found nothing.", searches=1)
+
+
+def test_search_reports_failures_without_charging_for_them():
+    llm, _ = _searcher(
+        _reply(
+            _call(),
+            _failed("unavailable"),
+            _call("web_fetch"),
+            _failed("url_not_accessible", "web_fetch"),
+            _text("I could not search."),
+        )
+    )
+    usage = Usage()
+    result = llm.search(QUESTION, max_searches=3, usage=usage)
+    assert result.errors == [
+        SearchError(tool="web_search", code="unavailable"),
+        SearchError(tool="web_fetch", code="url_not_accessible"),
+    ]
+    assert result.searches == usage.searches == 0
+    assert usage.cost_usd == pytest.approx(0.00015)  # tokens only
+
+
+def test_search_cost_includes_the_fee_for_each_search():
+    llm, _ = _searcher(_reply(_results(), _failed("unavailable"), _results(), _text("x")))
+    usage = Usage()
+    llm.search(QUESTION, max_searches=3, usage=usage)
+    assert usage.searches == 2
+    assert usage.cost_usd == pytest.approx(0.02015)  # $0.02 in fees plus tokens
+
+
+def test_search_fees_are_counted_for_a_model_with_no_price():
+    llm, _ = _searcher(_reply(_results(), _text("x")), model="no-such-model")
+    usage = Usage()
+    llm.search(QUESTION, max_searches=1, usage=usage)
+    assert usage.cost_usd == pytest.approx(0.01)
+
+
+def test_search_continues_a_paused_turn_under_one_search_limit():
+    first = _reply(_results(), _call(), stop_reason="pause_turn")
+    second = _reply(_results(), _text("Done.", _cite("https://a.example", "A", "q")))
+    llm, fake = _searcher(first, second)
+    usage = Usage()
+    result = llm.search(QUESTION, max_searches=2, usage=usage)
+    assert (result.answer, result.searches, usage.searches) == ("Done.", 2, 2)
+    assert usage.input_tokens == 2000
+    # The paused reply goes back unchanged, with the same tools: the API counts the turn's
+    # earlier searches against max_uses.
+    assert fake.requests[1]["messages"][-1] == {"role": "assistant", "content": first.content}
+    assert fake.requests[1]["tools"] == fake.requests[0]["tools"]
+
+
+def test_search_gives_up_on_a_turn_that_keeps_pausing():
+    paused = [_reply(stop_reason="pause_turn") for _ in range(10)]
+    llm, fake = _searcher(*paused)
+    usage = Usage()
+    with pytest.raises(ClaudeError, match="pause_turn"):
+        llm.search(QUESTION, max_searches=1, usage=usage)
+    assert len(fake.requests) == 6  # the request and 5 continuations
+    assert usage.input_tokens == 6000
+
+
+@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
+def test_search_records_usage_when_the_reply_is_unusable(stop_reason):
+    llm, _ = _searcher(_reply(_results(), stop_reason=stop_reason))
+    usage = Usage()
+    with pytest.raises(ClaudeError):
+        llm.search(QUESTION, max_searches=1, usage=usage)
+    assert (usage.input_tokens, usage.searches) == (1000, 1)
+
+
+@pytest.mark.parametrize("name", ["allowed_domains", "blocked_domains"])
+def test_search_passes_a_domain_filter_to_both_tools(name):
+    llm, fake = _searcher(_reply(_text("x")))
+    llm.search(QUESTION, max_searches=1, **{name: ["a.example"]})
+    assert [tool[name] for tool in fake.requests[0]["tools"]] == [["a.example"]] * 2
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"max_searches": 1, "allowed_domains": ["a.example"], "blocked_domains": ["b.example"]},
+        {"max_searches": 0},
+    ],
+)
+def test_search_rejects_bad_arguments_without_calling_claude(arguments):
+    llm, fake = _searcher()
+    with pytest.raises(ValueError):
+        llm.search(QUESTION, **arguments)
+    assert fake.requests == []
+
+
+def _bad_request(message: str) -> anthropic.BadRequestError:
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    response = httpx2.Response(400, request=request)
+    return anthropic.BadRequestError(message, response=response, body=None)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "'some-model' does not support tool types: web_search_20250305.",
+        "Web search is not enabled for this organization.",
+    ],
+)
+def test_search_raises_a_clear_error_when_web_search_is_unavailable(message):
+    llm, _ = _searcher(_bad_request(message), model="some-model")
+    with pytest.raises(WebSearchUnsupportedError, match="some-model"):
+        llm.search(QUESTION, max_searches=1)
+
+
+def test_search_leaves_other_bad_requests_alone():
+    llm, _ = _searcher(_bad_request("max_tokens: must be at least 1"))
+    with pytest.raises(anthropic.BadRequestError):
+        llm.search(QUESTION, max_searches=1)
+
+
+def test_search_reads_a_reply_from_the_real_sdk():
+    result_block = {"type": "web_search_result", "url": "https://a.example", "title": "A"}
+    citation = {
+        "type": "web_search_result_location",
+        "url": "https://a.example",
+        "title": "A",
+        "cited_text": "Opened in 1889.",
+        "encrypted_index": "x",
+    }
+    content = [
+        {"type": "server_tool_use", "id": "srvtoolu_1", "name": "web_search", "input": {}},
+        {
+            "type": "web_search_tool_result",
+            "tool_use_id": "srvtoolu_1",
+            "content": [result_block | {"encrypted_content": "x", "page_age": None}],
+        },
+        {"type": "text", "text": "1889.", "citations": [citation]},
+    ]
+    body = {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": content,
+        "stop_reason": "end_turn",
+        "stop_sequence": None,
+        "usage": {"input_tokens": 1000, "output_tokens": 100},
+    }
+    transport = httpx2.MockTransport(lambda request: httpx2.Response(200, content=json.dumps(body)))
+    sdk = anthropic.Anthropic(api_key="placeholder", http_client=httpx2.Client(transport=transport))
+    result = LLM(client=sdk).search(QUESTION, max_searches=1)
+    assert (result.answer, result.searches) == ("1889.", 1)
+    assert result.sources[0].url == "https://a.example"
+
+
+def test_mock_llm_search_replies_accept_instances_and_errors():
+    llm = MockLLM(search_replies=[SearchResult(answer="a", searches=2), RuntimeError("boom")])
+    usage = Usage()
+    assert llm.search(QUESTION, max_searches=3, usage=usage).answer == "a"
+    assert usage.searches == 2
+    with pytest.raises(RuntimeError):
+        llm.search(QUESTION, max_searches=3, allowed_domains=["a.example"])
+    assert llm.search_options == [
+        {"max_searches": 3, "allowed_domains": None, "blocked_domains": None},
+        {"max_searches": 3, "allowed_domains": ["a.example"], "blocked_domains": None},
+    ]

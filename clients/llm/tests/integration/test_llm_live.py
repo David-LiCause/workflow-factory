@@ -1,6 +1,7 @@
 """Integration tests for LLM.
 
-Talks to the Claude API (cheapest model, 2 short calls); checks structure, not exact wording.
+Talks to the Claude API (cheapest model): 2 short calls and 1 web search. Checks structure, not
+exact wording.
 Run, from the client folder: `uv run pytest -m integration tests/integration`
 Needs Claude credentials: `ant auth login` (local), or ANTHROPIC_API_KEY in .env (unattended runs).
 The `require_anthropic_credentials` fixture fails the test if neither is available.
@@ -25,7 +26,7 @@ class Capital(BaseModel):
 
 @pytest.fixture
 def llm(require_anthropic_credentials) -> LLM:
-    return LLM(MODEL, max_tokens=1000)
+    return LLM(MODEL, max_tokens=4000)
 
 
 def assert_counted(usage: Usage) -> None:
@@ -64,4 +65,24 @@ def test_complete_structured_returns_schema_instance(llm):
     assert isinstance(result, Capital)
     assert result.country.lower() == "japan"
     assert result.capital.lower() == "tokyo"
+    assert_counted(usage)
+
+
+def test_search_runs_one_real_search_and_cites_it(llm):
+    usage = Usage()
+    result = llm.search(
+        [
+            Message(
+                role="user",
+                content="Search the web: in what year did the Eiffel Tower open? Cite your source.",
+            )
+        ],
+        max_searches=1,
+        usage=usage,
+    )
+
+    assert "1889" in result.answer
+    assert result.searches == usage.searches == 1
+    assert result.sources
+    assert all(s.url.startswith("http") and s.quoted_text for s in result.sources)
     assert_counted(usage)
