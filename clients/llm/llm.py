@@ -1,4 +1,4 @@
-"""The LLM client. Claude calls are here; OpenAI's are in ``openai_provider.py``."""
+"""The LLM client. Claude calls are here; OpenAI's and Gemini's are in ``*_provider.py``."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, Field
 
+from clients.llm import gemini_provider as gemini
 from clients.llm.claude_search import search_claude
 from clients.llm.openai_provider import (
     build_request,
@@ -48,15 +49,16 @@ class Usage(BaseModel):
 
 
 class LLM:
-    """Claude (the default) or an OpenAI model, chosen by the model name.
+    """Claude (the default), or an OpenAI or Gemini model, chosen by the model name.
 
-    ``"openai:<model>"`` uses the OpenAI Responses API; a name without a prefix is Claude,
-    through the Anthropic Messages API. ``.env`` is loaded first if present. Claude credentials
-    are resolved by the Anthropic SDK, in order: ``api_key`` (if you pass one),
-    ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the active ``ant auth login`` profile. So a
-    key is optional on a machine signed in with ``ant``; set ``ANTHROPIC_API_KEY`` for unattended
-    runs (CI, cloud jobs). OpenAI needs ``api_key`` or ``OPENAI_API_KEY``. Retries and timeouts
-    are the SDK's defaults.
+    ``"openai:<model>"`` uses the OpenAI Responses API and ``"gemini:<model>"`` the Gemini
+    Developer API; a name without a prefix is Claude, through the Anthropic Messages API.
+    ``.env`` is loaded first if present. Claude credentials are resolved by the Anthropic SDK, in
+    order: ``api_key`` (if you pass one), ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the
+    active ``ant auth login`` profile. So a key is optional on a machine signed in with ``ant``;
+    set ``ANTHROPIC_API_KEY`` for unattended runs (CI, cloud jobs). OpenAI needs ``api_key`` or
+    ``OPENAI_API_KEY``, and Gemini ``api_key`` or ``GEMINI_API_KEY``. Retries and timeouts are
+    the SDK's defaults.
     """
 
     def __init__(
@@ -77,11 +79,13 @@ class LLM:
             except ImportError as exc:  # pragma: no cover
                 raise ImportError(
                     "LLM needs more packages. Install the extra: uv sync --extra llm "
-                    "(Claude) or uv sync --extra openai (OpenAI)"
+                    "(Claude), --extra openai (OpenAI) or --extra gemini (Gemini)"
                 ) from exc
             load_dotenv(find_dotenv(usecwd=True))
             if self._provider == "openai":
                 client = openai_client(api_key)
+            elif self._provider == "gemini":
+                client = gemini.gemini_client(api_key)
             else:
                 try:
                     import anthropic
@@ -102,6 +106,9 @@ class LLM:
         if self._provider == "openai":
             reply = self._ask_openai(messages, usage)
             return Message(role="assistant", content=reply_text(reply))
+        if self._provider == "gemini":
+            reply = self._ask_gemini(messages, usage)
+            return Message(role="assistant", content=gemini.reply_text(reply))
         response = self._client.messages.create(
             model=self.model, max_tokens=self.max_tokens, **_split(messages)
         )
@@ -122,6 +129,17 @@ class LLM:
             text = reply_text(reply)
             if not text:
                 raise LLMError("OpenAI's reply had no text")
+            return schema.model_validate_json(text)
+        if self._provider == "gemini":
+            reply = self._ask_gemini(
+                messages,
+                usage,
+                response_mime_type="application/json",
+                response_json_schema=schema.model_json_schema(),
+            )
+            text = gemini.reply_text(reply)
+            if not text:
+                raise LLMError("Gemini's reply had no text")
             return schema.model_validate_json(text)
         from anthropic import transform_schema
 
@@ -152,17 +170,32 @@ class LLM:
         """Answer ``messages`` by searching the web, with the sources of the answer.
 
         At most ``max_searches`` searches are run. ``allowed_domains`` or ``blocked_domains``
-        (not both) limit the sites. Failed searches are returned in ``errors``, not raised.
-        The call's tokens, searches and cost are added to ``usage``, if given.
+        (not both) limit the sites. Gemini can't enforce the limit (going over it adds to
+        ``warnings``) or filter domains (``ValueError``). Failed searches are returned in
+        ``errors``, not raised. The call's tokens, searches and cost are added to ``usage``, if
+        given.
         """
         if max_searches < 1:
             raise ValueError("max_searches must be at least 1")
         if allowed_domains and blocked_domains:
             raise ValueError("Set allowed_domains or blocked_domains, not both")
 
+        if self._provider == "gemini" and (allowed_domains or blocked_domains):
+            raise ValueError("Gemini can't filter domains: leave out allowed and blocked_domains")
+
+        checks = {"anthropic": _check_stop, "openai": check_reply, "gemini": gemini.check_reply}
+
         def record(response: Any, searches: int) -> None:
             self._add_usage(usage, response, searches)
-            (check_reply if self._provider == "openai" else _check_stop)(response)
+            checks[self._provider](response)
+
+        if self._provider == "gemini":
+            return gemini.search_gemini(
+                self._client,
+                gemini.build_request(self._api_model, self.max_tokens, messages),
+                max_searches=max_searches,
+                record=record,
+            )
 
         if self._provider == "openai":
             return search_openai(
@@ -189,6 +222,14 @@ class LLM:
         check_reply(response)
         return response
 
+    def _ask_gemini(self, messages: list[Message], usage: Usage | None, **config: Any) -> Any:
+        request = gemini.build_request(self._api_model, self.max_tokens, messages)
+        request["config"].update(config)
+        response = self._client.models.generate_content(**request)
+        self._add_usage(usage, response)
+        gemini.check_reply(response)
+        return response
+
     def _add_usage(self, usage: Usage | None, response: Any, searches: int = 0) -> None:
         """Add one request's tokens, searches and cost to ``usage``. Priced per request, since
         some models cost more per token for long prompts."""
@@ -197,26 +238,32 @@ class LLM:
         from genai_prices import Usage as PricedTokens
         from genai_prices import calc_price
 
-        if response.usage is None:  # a failed OpenAI request has none
+        counts = (
+            gemini.token_counts(response)
+            if self._provider == "gemini"
+            else _token_counts(self._provider, response)
+        )
+        if counts is None:
             return
-        cache: dict[str, int] = {}
-        if self._provider == "openai":  # input_tokens includes these, at their own rates
-            details = response.usage.input_tokens_details
-            cache = {
-                "cache_read_tokens": details.cached_tokens,
-                "cache_write_tokens": details.cache_write_tokens,
-            }
+        input_tokens, output_tokens, cache = counts
         tokens = PricedTokens(
-            input_tokens=response.usage.input_tokens,
-            output_tokens=response.usage.output_tokens,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
             **cache,
         )
-        usage.input_tokens += response.usage.input_tokens
-        usage.output_tokens += response.usage.output_tokens
+        usage.input_tokens += input_tokens
+        usage.output_tokens += output_tokens
         usage.searches += searches
-        usage.cost_usd += searches * SEARCH_FEE_USD
+        if self._provider == "gemini":
+            usage.cost_usd += gemini.search_fee(self._api_model, searches)
+        else:
+            usage.cost_usd += searches * SEARCH_FEE_USD
         try:
-            price = calc_price(tokens, self._api_model, provider_id=self._provider)
+            price = calc_price(
+                tokens,
+                self._api_model,
+                provider_id="google" if self._provider == "gemini" else self._provider,
+            )
         except LookupError:
             _logger.warning("No price for model %r; its token cost is counted as 0", self.model)
             return
@@ -228,14 +275,28 @@ def _choose_provider(model: str) -> tuple[str, str]:
     prefix, colon, name = model.partition(":")
     if not colon:
         return "anthropic", model
-    if prefix != "openai":
+    if prefix not in ("openai", "gemini"):
         raise ValueError(
             f"Unknown provider prefix in model {model!r}: use 'openai:<model>', "
-            "or a Claude model name with no prefix"
+            "'gemini:<model>', or a Claude model name with no prefix"
         )
     if not name:
         raise ValueError(f"Add a model name after the prefix in {model!r}")
-    return "openai", name
+    return prefix, name
+
+
+def _token_counts(provider: str, response: Any) -> tuple[int, int, dict[str, int]] | None:
+    """A Claude or OpenAI response's input tokens, output tokens and cached input."""
+    if response.usage is None:  # a failed OpenAI request has none
+        return None
+    cache: dict[str, int] = {}
+    if provider == "openai":  # input_tokens includes these, at their own rates
+        details = response.usage.input_tokens_details
+        cache = {
+            "cache_read_tokens": details.cached_tokens,
+            "cache_write_tokens": details.cache_write_tokens,
+        }
+    return response.usage.input_tokens, response.usage.output_tokens, cache
 
 
 def _start_price_updates() -> None:

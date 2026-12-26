@@ -13,7 +13,7 @@ class Source(BaseModel):
     url: str = Field(description="The page's address.")
     title: str = Field("", description="The page's title.")
     quoted_text: str = Field(
-        "", description="The text the answer quotes from the page. Empty with OpenAI."
+        "", description="The text the answer quotes from the page. Empty with OpenAI and Gemini."
     )
 
 
@@ -31,6 +31,7 @@ class SearchResult(BaseModel):
     sources: list[Source] = Field([], description="What the answer quotes. Empty if nothing.")
     searches: int = Field(0, ge=0, description="Searches that ran; failed ones aren't counted.")
     errors: list[SearchError] = Field([], description="Searches and page fetches that failed.")
+    warnings: list[str] = Field([], description="Limits the provider didn't keep.")
 
 
 class LLMError(RuntimeError):
