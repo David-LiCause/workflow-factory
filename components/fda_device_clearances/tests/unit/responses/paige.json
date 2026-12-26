@@ -1,0 +1,11 @@
+{
+"search": "applicant:paige*",
+"510k": [
+{"applicant": "Paige.Ai, Inc.", "city": "New York", "state": "NY", "decision_date": "2020-07-15", "decision_code": "SESE", "decision_description": "Substantially Equivalent", "k_number": "K201005", "device_name": "FullFocus", "advisory_committee_description": "Pathology"},
+{"applicant": "Paige.Ai, Inc.", "city": "New York", "state": "NY", "decision_date": "2025-01-09", "decision_code": "SESE", "decision_description": "Substantially Equivalent", "k_number": "K241273", "device_name": "FullFocus", "advisory_committee_description": "Pathology"},
+{"applicant": "Paige.Ai", "city": "New York", "state": "NY", "decision_date": "2021-09-21", "decision_code": "DENG", "decision_description": "Unknown", "k_number": "DEN200080", "device_name": "Paige Prostate", "advisory_committee_description": "Pathology"}
+],
+"pma": [
+
+]
+}
