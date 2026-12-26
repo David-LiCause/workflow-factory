@@ -47,6 +47,10 @@ scraper = [
     "crawl4ai>=0.8.7",
     "httpx>=0.28.1",
 ]
+sec = [
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+]
 
 [tool.setuptools.packages.find]
 include = ["clients*", "components*"]
@@ -92,5 +96,5 @@ dev = [
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",
-    "workflow-lab[db,gemini,llm,openai,scraper,storage]",
+    "workflow-lab[db,gemini,llm,openai,scraper,sec,storage]",
 ]

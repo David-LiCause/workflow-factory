@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- Hand-written from the SEC's EDGAR Form D XML Technical Specification. Not a real filing:
+     the amounts, dates of first sale and addresses are made up. -->
+<edgarSubmission>
+  <submissionType>{submission_type}</submissionType>
+  <testOrLive>LIVE</testOrLive>
+  <primaryIssuer>
+    <cik>{cik}</cik>
+    <entityName>{name}</entityName>
+    <issuerAddress>
+      <street1>1 Example Street</street1>
+      <city>{city}</city>
+      <stateOrCountry>{state}</stateOrCountry>
+      <zipCode>00000</zipCode>
+    </issuerAddress>
+    <entityType>Corporation</entityType>
+    <yearOfInc><overFiveYears>true</overFiveYears><value>2015</value></yearOfInc>
+  </primaryIssuer>
+  <offeringData>
+    <industryGroup><industryGroupType>{industry}</industryGroupType></industryGroup>
+    <typeOfFiling>
+      <newOrAmendment><isAmendment>{amendment}</isAmendment></newOrAmendment>
+      <dateOfFirstSale>{first_sale}</dateOfFirstSale>
+    </typeOfFiling>
+    <offeringSalesAmounts>
+      <totalOfferingAmount>{total}</totalOfferingAmount>
+      <totalAmountSold>{sold}</totalAmountSold>
+      <totalRemaining>{remaining}</totalRemaining>
+    </offeringSalesAmounts>
+  </offeringData>
+</edgarSubmission>

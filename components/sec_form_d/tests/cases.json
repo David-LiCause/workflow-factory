@@ -1,0 +1,68 @@
+{
+  "counted_up_to": "2026-12-26",
+  "cases": [
+    {
+      "name": "notion_labs",
+      "input": {"company_name": "Notion Labs"},
+      "cik": "0001781814",
+      "accessions": {
+        "0001567619-19-014543": "2019-07-09",
+        "0001781814-20-000001": "2020-04-13",
+        "0001781814-21-000002": "2021-10-13"
+      },
+      "only_these": true
+    },
+    {
+      "name": "figma",
+      "input": {"company_name": "Figma"},
+      "cik": "0001579878",
+      "accessions": {
+        "0001579878-13-000001": "2013-06-25",
+        "0001579878-15-000001": "2015-12-03",
+        "0001579878-19-000003": "2019-02-22",
+        "0001579878-20-000001": "2020-05-12",
+        "0001579878-21-000001": "2021-02-24",
+        "0001579878-21-000003": "2021-07-01",
+        "0001579878-24-000002": "2024-05-29"
+      },
+      "only_these": true
+    },
+    {
+      "name": "impossible_foods",
+      "input": {"company_name": "Impossible Foods"},
+      "cik": "0001580614",
+      "accessions": {"0000947871-20-000251": "2020-03-23"},
+      "only_these": false,
+      "amendments": ["0000947871-20-000251"]
+    },
+    {
+      "name": "abridge",
+      "input": {"company_name": "Abridge"},
+      "cik": "0001737537",
+      "accessions": {
+        "0001737537-24-000005": "2024-03-08",
+        "0001737537-25-000003": "2025-06-30"
+      },
+      "only_these": true
+    },
+    {
+      "name": "cohere_health",
+      "input": {"company_name": "Cohere Health", "city": "Boston", "state": "MA"},
+      "cik": "0001851745",
+      "accessions": {
+        "0001851745-21-000001": "2021-04-14",
+        "0001851745-24-000001": "2024-02-01",
+        "0001851745-25-000001": "2025-05-22"
+      },
+      "only_these": true
+    },
+    {
+      "name": "cohere",
+      "input": {"company_name": "Cohere"},
+      "found_but_never_high": ["COHERE NETWORKS, INC.", "Cohere Health Inc."],
+      "no_filer_containing": ["Fund", "Series"]
+    },
+    {"name": "airtable", "input": {"company_name": "Airtable"}, "accessions": {}, "only_these": true},
+    {"name": "warby_parker", "input": {"company_name": "Warby Parker"}, "accessions": {}, "only_these": true}
+  ]
+}
