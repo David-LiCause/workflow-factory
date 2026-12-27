@@ -29,7 +29,7 @@ npm --prefix apps/web run build # typecheck + build
 
 | Feature | Needs |
 | --- | --- |
-| **Component evals** | An `evals/` package (golden cases + scores per run) and a store for results. The Evals view and route are already in place and show "Not built yet" |
+| **Component evals** | A store for eval results: evals exist (`make evals`), but only print their scores. The Evals view and route are already in place and show "Not built yet" |
 | **Runs** | A record of workflow runs, read from the local LangGraph server (`langgraph dev`). To decide: what a run shows (status, timing, node-by-node state, errors, rows written) and how to include runs started from the CLI, which bypass the server |
 | **Software factory** | Once that pattern exists: contributions to the repo, with what was done, what was tested and which workflow produced it |
 | **Drag-and-drop builder** | A React Flow canvas of components that generates a LangGraph graph |

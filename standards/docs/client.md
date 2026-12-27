@@ -122,7 +122,3 @@ See [`testing.md`](testing.md) for the rules for each type.
   it. The stand-in is not exported from `__init__.py`.
 - **Integration tests** run the real class against the real service, marked `integration`.
 - **No evals.** Evals belong to the components that use the client.
-
-## Status
-
-All three clients (`database`, `llm`, `storage`) meet this standard.

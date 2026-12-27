@@ -106,7 +106,7 @@ web_scraper/
   component_signature.py
   web_scraper.py          # entry point: thin, calls the modules below
   validation.py           # one module per job
-  config.py
+  errors.py
   backends/               # a subfolder once several modules belong together
     crawl4ai.py
     brightdata.py
@@ -147,13 +147,3 @@ between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
 ## Tests and evals
 
 See [`testing.md`](testing.md) for when each type applies and the rules for each.
-
-## Status
-
-Neither component (`text_to_structured_data`, `web_scraper`) meets the interface rules yet, so the
-interface conformance tests fail for them:
-
-- `text_to_structured_data`: its function is `extract()`, not `text_to_structured_data()`; it
-  carries `llm` and `row_model` inside its input; and it has no generated Interface section.
-- `web_scraper`: a class with several methods. It needs a single-function component, with any
-  shared connection (the browser) moved into a client.
