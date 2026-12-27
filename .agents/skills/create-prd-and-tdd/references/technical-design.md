@@ -33,11 +33,13 @@ task is one pull request that can be reviewed on its own, and maps to one skill:
 
 | Work | Skill |
 | --- | --- |
+| New client | `create-client` |
+| Change a client | `revise-client` |
 | New component | `create-component` |
 | Change or improve a component | `revise-component` |
 | New workflow | `create-workflow` |
 | Change or improve a workflow | `revise-workflow` |
-| Anything else, such as a new or changed client, or a standards change | `none`: say so, the user handles it |
+| Anything else, such as a standards change | `none`: say so, the user handles it |
 
 Show one table in build order, so that whatever a task needs comes first: task, repo (public or
 private), skill, and what it depends on. One line per task; its scope is settled in section 4.
@@ -59,7 +61,7 @@ next ones look obvious.
    [task template](../../../../.github/ISSUE_TEMPLATE/task.md), with its title, its repo and what it
    depends on. Be careful about the scope: what's in, what's out, and acceptance criteria that can
    be checked. Ask about anything unclear. Recommend a tag, and say why:
-   - `[AI]`: `build-next-issue` can build it unattended. It has one of the four skills, its scope is
+   - `[AI]`: `build-next-issue` can build it unattended. It has one of the six skills, its scope is
      settled, and it needs no paid calls to judge, so not "improve the eval results" tasks. It can be
      built the day it's created, with nobody to ask, so the issue must stand on its own.
    - `[Human]`: everything else.

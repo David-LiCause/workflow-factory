@@ -5,9 +5,9 @@ title: "[Human] "
 ---
 
 <!-- Title: change [Human] to [AI] once this is scoped and OK to build now. The daily
-     build-next-issue run picks up [AI] issues, so they need one of the four skills below. -->
+     build-next-issue run picks up [AI] issues, so they need one of the six skills below. -->
 
-**Skill:** <!-- create-component, revise-component, create-workflow, revise-workflow or none -->
+**Skill:** <!-- create-client, revise-client, create-component, revise-component, create-workflow, revise-workflow or none -->
 
 ## Goal
 

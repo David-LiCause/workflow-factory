@@ -194,13 +194,13 @@ create `it_*` tables with a random suffix and drop them afterwards.
 
 ### Skills
 
-Work on this repo goes through these skills (`.agents/skills/`). Clients are created by hand, from
-their [template](standards/templates/client/README.md).
+Work on this repo goes through these skills (`.agents/skills/`).
 
 | Skill | Does |
 | --- | --- |
 | `create-prd-and-tdd` | Turns an idea into a PRD, then a technical design doc (TDD) and GitHub issues |
-| `create-component`, `create-workflow` | Build a new one from its template, tests first |
+| `create-client`, `create-component`, `create-workflow` | Build a new one from its template, tests first |
+| `revise-client` | Change what a client does, without breaking what uses it |
 | `revise-component`, `revise-workflow` | Change what one does, or improve its eval results |
 | `build-next-issue` | Runs daily: makes the changes you requested on its open pull requests or, if there are none, builds the oldest `[AI]` issue and opens a pull request for it |
 

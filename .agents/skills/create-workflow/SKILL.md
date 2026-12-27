@@ -24,7 +24,7 @@ Start from the task issue if there is one, and ask only about what's missing:
 - **Limits:** cost per run, how often it runs, and what it should ignore.
 
 Read the READMEs of the existing components and clients, and plan to use them. If one is missing,
-stop and tell the user: components are built first, with `create-component`, in the public
+stop and tell the user: it's built first, with `create-component` or `create-client`, in the public
 workflow-factory repo.
 
 Show the graph as a small diagram with the output tables, and wait for the user's go-ahead. After

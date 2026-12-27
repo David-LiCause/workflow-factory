@@ -21,7 +21,7 @@ Start from the task issue if there is one, and ask only about what's missing: pu
 outputs, edge cases, outside services and limits.
 
 - Check that no existing component already does this. If one nearly does, suggest `revise-component`.
-- If it needs to hold a connection between calls, that part is a client. Stop and tell the user.
+- If it needs to hold a connection between calls, that part is a client, built first with `create-client`. Stop and tell the user.
 
 Summarize the scope in a few lines, with the function's signature, and wait for the user's go-ahead.
 After that, work through to the end, stopping only if the scope turns out to be wrong.
