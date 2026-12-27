@@ -21,10 +21,14 @@ Start from the task issue if there is one, and ask only about what's missing: pu
 outputs, edge cases, outside services and limits.
 
 - Check that no existing component already does this. If one nearly does, suggest `revise-component`.
-- If it needs to hold a connection between calls, that part is a client, built first with `create-client`. Stop and tell the user.
+- Agree how it will be measured: what, how and the target. Use the issue's Measurement section, or
+  start from [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
+- If it needs to hold a connection between calls, that part is a client, built first with
+  `create-client`. Stop and tell the user.
 
-Summarize the scope in a few lines, with the function's signature, and wait for the user's go-ahead.
-After that, work through to the end, stopping only if the scope turns out to be wrong.
+Summarize the scope in a few lines, with the function's signature and its measures, and wait for the
+user's go-ahead. After that, work through to the end, stopping only if the scope turns out to be
+wrong.
 
 ## 2. Build
 
@@ -33,8 +37,8 @@ After that, work through to the end, stopping only if the scope turns out to be 
 3. Write unit tests for each agreed behavior and edge case, and check they fail for the right reason.
 4. Write the code until they pass. If a test is wrong, fix it to match the agreed scope and say so;
    never loosen one to get a pass.
-5. Write integration tests and evals if the README header calls for them. Base eval cases on
-   realistic inputs, including hard ones.
+5. Write integration tests and evals if the README header calls for them. They must implement every
+   agreed measure. Base cases on realistic inputs, including hard ones.
 6. Fill in the component's README, and add the component to the table in the root `AGENTS.md`.
    Never edit the root `README.md`: it's written by a human.
 
@@ -54,4 +58,5 @@ paid services: ask before running them.
 
 ## 4. Report
 
-In a few lines: what it does, its signature, test results, and anything not run or left open.
+In a few lines: what it does, its signature, test results, each measure against its target (or "not
+run"), and anything not run or left open.

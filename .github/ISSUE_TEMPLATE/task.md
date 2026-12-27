@@ -21,4 +21,10 @@ title: "[Human] "
 
 - [ ] <!-- Something a reviewer can check -->
 
+## Measurement
+
+<!-- One line per measure of how well it performs: what, how (cases, and where the expected answers
+     come from), target. Include the cases or link to them. "None" only if no client, component or
+     workflow changes. -->
+
 ## Out of scope

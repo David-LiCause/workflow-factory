@@ -27,13 +27,16 @@ workflow-factory repo.
 ## A. Change the scope
 
 1. Agree what changes, and what must keep working. Show the new graph if its shape changes.
+   Agree how the change will be measured: use the issue's Measurement section, or start from
+   [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 2. **Protect existing data.** Adding, removing or renaming a table field, or changing its key, makes
    the next run fail with `SchemaMismatchError`, because the database client doesn't migrate tables.
    Agree a plan with the user first. Never drop or rebuild a table that holds data without their
    say-so.
 3. Update the tests first, and check the new ones fail. Then change the code until they pass.
-4. Update the project's README and add eval cases for the new behavior. Never edit the root
-   `README.md`: it's written by a human. If the repo has the web app, check whether its dashboards
+4. Update the project's README and build the agreed measures: add eval cases for new AI behavior, or
+   known cases to the tests if there's no AI. Never edit the root `README.md`: it's written by a
+   human. If the repo has the web app, check whether its dashboards
    (`apps/api/src/workflow_factory_api/workflows/dashboards.py`) use anything you changed.
 
 ## B. Improve the results
@@ -64,5 +67,6 @@ Fix the workflow, not `standards/`, and never loosen a test to get a pass.
 
 ## Report
 
-In a few lines: what changed and why, any effect on existing data, test results, and anything not
-run. For path B, add a before and after table with every metric, including any that got worse.
+In a few lines: what changed and why, any effect on existing data, test results, each measure
+against its target, and anything not run. For path B, add a before and after table with every
+metric, including any that got worse.

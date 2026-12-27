@@ -25,9 +25,12 @@ Pick one path. If the request needs both, finish the scope change first.
 
 1. Agree what changes, and what must keep working. Prefer additions that don't break callers, such
    as an optional field with a default. If it would become two operations, suggest a new component.
+   Agree how the change will be measured: use the issue's Measurement section, or start from
+   [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 2. Update the tests first, and check the new ones fail. Then change the code until they pass.
-3. Update every caller, the component's README, and `SPEC.md` if there is one. Add eval cases for new
-   AI behavior. Never edit the root `README.md`: it's written by a human.
+3. Update every caller, the component's README, and `SPEC.md` if there is one. Build the agreed
+   measures: add eval cases for new AI behavior, or known cases to the tests if there's no AI. Never
+   edit the root `README.md`: it's written by a human.
 
 ## B. Improve the results
 
@@ -56,5 +59,6 @@ Fix the component, not `standards/`, and never loosen a test to get a pass.
 
 ## Report
 
-In a few lines: what changed and why, callers affected, test results, and anything not run. For
-path B, add a before and after table with every metric, including any that got worse.
+In a few lines: what changed and why, callers affected, test results, each measure against its
+target, and anything not run. For path B, add a before and after table with every metric, including
+any that got worse.

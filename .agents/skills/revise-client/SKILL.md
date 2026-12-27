@@ -27,12 +27,15 @@ Agree what changes, and what must keep working.
   the provider can't do something, raise a clear error rather than ignoring it.
 - **If it's logic, not connection,** it belongs in a component: suggest `create-component` or
   `revise-component`.
+- **Agree how the change will be measured:** use the issue's Measurement section, or start from
+  [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 
 ## 2. Build
 
 1. Update the unit tests first, and check the new ones fail. Then change the code until they pass.
 2. Update every caller that needs it, and any stand-in in the client's `tests/` folder.
-3. Add an integration test for a new operation or provider.
+3. Add an integration test for a new operation or provider. The tests must implement every agreed
+   measure.
 4. Update the client's README, `SPEC.md` if there is one, `.env.example` for new env vars, and its
    row in the root `AGENTS.md` if that's now wrong. Never edit the root `README.md`: it's written by
    a human.
@@ -53,4 +56,5 @@ real service and can cost money: ask before running them.
 
 ## 4. Report
 
-In a few lines: what changed and why, callers affected, test results, and anything not run or left open.
+In a few lines: what changed and why, callers affected, test results, each measure against its
+target (or "not run"), and anything not run or left open.

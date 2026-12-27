@@ -28,9 +28,12 @@ the operations needed now, and how it signs in.
   calls, it's a component: suggest `create-component`.
 - **Read the official client's current docs,** not just what you remember. If there's no official
   client, use the most widely used one, or the API's own docs.
+- **Agree how it will be measured:** what, how and the target. Use the issue's Measurement section, or
+  start from [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 
-Show the constructor and method signatures, each next to the official call it wraps, and wait for the
-user's go-ahead. After that, work through to the end, stopping only if the scope turns out to be wrong.
+Show the constructor and method signatures, each next to the official call it wraps, and the measures,
+and wait for the user's go-ahead. After that, work through to the end, stopping only if the scope turns
+out to be wrong.
 
 ## 2. Build
 
@@ -45,7 +48,8 @@ user's go-ahead. After that, work through to the end, stopping only if the scope
    something local, or a stand-in in the client's `tests/` folder.
 4. Write the code until they pass. If a test is wrong, fix it to match the agreed scope and say so;
    never loosen one to get a pass.
-5. Write one or two cheap integration tests if the README header calls for them. Clients have no evals.
+5. Write one or two cheap integration tests if the README header calls for them. They must
+   implement every agreed measure. Clients have no evals.
 6. Fill in the client's README, linking the official docs. Add its env vars to `.env.example`, and
    the client to the table in the root `AGENTS.md`. Never edit the root `README.md`: it's written by
    a human.
@@ -67,4 +71,4 @@ service and can cost money: ask before running them.
 ## 4. Report
 
 In a few lines: what it connects to, its methods, where it differs from the official client and why,
-test results, and anything not run or left open.
+test results, each measure against its target (or "not run"), and anything not run or left open.
