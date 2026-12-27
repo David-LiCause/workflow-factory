@@ -1,4 +1,4 @@
-.PHONY: studio notebook app conformance-test interface
+.PHONY: studio notebook app conformance-test interface evals integration-test
 
 # API on :8000 (run from the workspace root, so workflow data paths resolve) and the web app on
 # :5173, which proxies /api to it. Ctrl-C stops both. First time: npm --prefix apps/web install
@@ -23,3 +23,10 @@ interface: ## Write the Interface section of every client, component and workflo
 	uv run python standards/conformance-tests/client_interface.py
 	uv run python standards/conformance-tests/component_interface.py
 	uv run python standards/conformance-tests/workflow_interface.py
+
+# These two call real, often paid services, so they only run by hand.
+evals: ## Run the evals of one component or workflow: make evals name=web_research
+	@uv run --with pydantic-evals python dev/run_checks.py evals "$(name)"
+
+integration-test: ## Run the integration tests of one client, component or workflow: make integration-test name=database
+	@uv run python dev/run_checks.py integration-test "$(name)"

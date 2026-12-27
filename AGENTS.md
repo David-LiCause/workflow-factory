@@ -151,13 +151,19 @@ uv run ruff check . && uv run ruff format .
 | Tier | Where | Runs | Needs |
 | --- | --- | --- | --- |
 | Unit | `{components,clients}/<name>/tests/unit/` | By default | Nothing: fakes, temp files, local SQLite |
-| Integration | `{components,clients}/<name>/tests/integration/` | Only with `-m integration` | Real services and keys from `.env` |
+| Integration | `{components,clients,workflows}/<name>/tests/integration/` | Only with `-m integration` | Real services and keys from `.env` |
+| Evals | `{components,workflows}/<name>/evals/` | By hand | Claude credentials; each run costs money |
 
 ```bash
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
-uv run pytest -m integration clients/database   # one client
+make integration-test name=database                # one client, component or workflow
+make evals name=web_research                       # one component or workflow
 ```
+
+`make evals` prints each case, then the number of cases, average scores and total cost. If a client,
+component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
+either command lists what it can run.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
 - `ANTHROPIC_API_KEY` is optional locally: if you are signed in with `ant auth login`, the
