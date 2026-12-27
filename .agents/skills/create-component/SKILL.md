@@ -35,7 +35,8 @@ After that, work through to the end, stopping only if the scope turns out to be 
    never loosen one to get a pass.
 5. Write integration tests and evals if the README header calls for them. Base eval cases on
    realistic inputs, including hard ones.
-6. Fill in the README, and add the component to the table in the root `README.md`.
+6. Fill in the component's README, and add the component to the table in the root `AGENTS.md`.
+   Never edit the root `README.md`: it's written by a human.
 
 Add packages with `uv add --package workflow-factory --optional <extra> <package>`. Add a new extra to
 `workflow-factory[...]` in the root `pyproject.toml` dev group too, or the tests won't have it.
