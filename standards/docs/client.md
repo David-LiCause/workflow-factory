@@ -32,7 +32,8 @@ into output, it's a component. Components take clients as keyword-only parameter
 ## Interface
 
 The interface is defined once, in code: the client class, its constructor and its public methods.
-Nothing else defines it. The README's Interface section is generated from it.
+Nothing else defines it. The README's Class section and the reference in `AGENTS.md` are
+generated from it.
 
 ```python
 # database/database.py
@@ -40,8 +41,11 @@ class Database:
     """Pydantic rows in a SQL database (SQLite locally, Postgres in production)."""
 
     def __init__(self, url: str | None = None) -> None:
-        # the url, or the DATABASE_URL env var when None
-        ...
+        """Connect to the database.
+
+        Args:
+            url: The database's address. Left out, the `DATABASE_URL` env var is used.
+        """
 
     def upsert(self, name: str, rows: Iterable[BaseModel]) -> UpsertResult:
         """Insert new rows and update existing ones by key, in one transaction."""
@@ -54,7 +58,8 @@ class Database:
 - **Named after the client.** The class is the folder name in PascalCase, acronyms in capitals:
   `database` → `Database`, `storage` → `Storage`, `llm` → `LLM`.
 - **Constructor: configuration only.** URLs, credentials, model names and paths, each falling back
-  to an env var when not passed. Open the connection here, once; every method reuses it.
+  to an env var when not passed. Open the connection here, once; every method reuses it. Its
+  docstring describes each parameter under `Args:`.
 - **Public methods: typed, with docstrings.** They take and return plain data or Pydantic models.
   No third-party objects (SQLAlchemy rows, SDK responses) leak out.
 - **`close()`** if the client holds a connection.
@@ -64,14 +69,14 @@ class Database:
   (`UnknownTableError`). Translate third-party errors at the boundary.
 - **Safe to share.** Parallel nodes may call the same client at once.
 
-Generate the README's Interface section (constructor and method stubs, a table of methods, and the
-fields of exported models and errors) between its markers:
+Generate both files' interface parts between their markers. The README's Class section shows how
+to create the client, then a table of parameters and a table of methods, in plain words. `AGENTS.md` gets the Python signatures, exported models and errors:
 
 ```bash
 uv run python standards/conformance-tests/client_interface.py
 ```
 
-The conformance tests fail when it is out of date.
+The conformance tests fail when either is out of date.
 
 ## Layout
 
@@ -79,7 +84,8 @@ The conformance tests fail when it is out of date.
 clients/<name>/
   __init__.py      # public API
   <name>.py        # the client class
-  README.md        # header + sections below
+  README.md        # for people: header + sections below
+  AGENTS.md        # for agents: dependencies, LangGraph usage, notes, Python reference
   tests/
     unit/          # always
     integration/   # only when requires_integration_tests: true
@@ -99,8 +105,13 @@ requires_integration_tests: true   # talks to an API, website or database
 ---
 ```
 
-Sections, in order: **Description** (2–3 sentences), **Use cases**, **Interface** (generated,
-between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
+Sections, in order: **Description** (2–3 sentences), **Use cases**, **Class** (generated,
+between markers: how to create it, Parameters, Methods), **Example**, **Limitations** (short bullets: gaps and failure modes a
+user of the client should know).
+
+Keep the README to these sections. Everything else goes in the client's `AGENTS.md`, whose sections
+are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and costs to
+know before changing it), **Reference** (generated).
 
 ## Dependencies
 
@@ -108,7 +119,7 @@ between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
   `workflow-factory[db]`.
 - Import optional packages inside the client, and raise `ImportError` naming the extra to install
   if missing.
-- The README's Dependencies section lists the extra, its packages, and env vars or services
+- The Dependencies section of `AGENTS.md` lists the extra, its packages, and env vars or services
   needed.
 
 ## Tests

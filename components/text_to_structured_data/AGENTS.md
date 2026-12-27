@@ -39,7 +39,7 @@ def extract_companies(state: State, runtime: Runtime[Context]) -> dict:
     result = text_to_structured_data(
         TextToStructuredDataInput(text=state["report"], cache_dir=".cache/extract"),
         row_model=Company,
-        llm=runtime.context.llm,  # built once per run; see the llm client's README
+        llm=runtime.context.llm,  # built once per run; see the llm client's AGENTS.md
     )
     return {
         "companies": [r.row for r in result.output.rows],

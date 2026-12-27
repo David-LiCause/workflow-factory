@@ -5,7 +5,7 @@ Details for using and changing this component. Start with [`README.md`](README.m
 ## Dependencies
 
 - **Install:** `uv sync --extra llm`
-- **Packages:** those of the [`llm` client](../../clients/llm/README.md)
+- **Packages:** those of the [`llm` client](../../clients/llm/AGENTS.md)
 - **Components:** none
 - **Env vars and services:** a model with web search, through the `llm` client (for Claude,
   `ANTHROPIC_API_KEY` or `ant auth login`)

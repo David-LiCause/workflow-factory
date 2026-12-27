@@ -22,8 +22,9 @@ npm --prefix apps/web run build # typecheck + build
   metrics** and **Test coverage**, which are placeholders for now.
 - **Components tab:** pick a component to see its description and four tabs: **Docs** (from its
   README), and **Evals**, **Cost metrics** and **Test coverage**, which are placeholders for now.
-- **Clients tab:** each client in `clients` with its description, use cases, interface, example and
-  LangGraph usage, read from its README. Clients have no evals.
+- **Clients tab:** pick a client to see its description and two tabs: **Docs** (from its README) and
+  **Test coverage**, a placeholder for now. Clients have no evals or cost metrics: those belong to
+  the components that use them.
 - **API:** read-only routes for all tabs (see Contracts), with pytest tests against temp SQLite
   files.
 

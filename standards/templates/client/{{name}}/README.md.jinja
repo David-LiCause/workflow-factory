@@ -12,19 +12,13 @@ requires_integration_tests: {{requires_integration_tests}}  # talks to an API, w
 
 - TODO
 
-## Interface
-
 <!-- interface:start (generated: standards/conformance-tests/client_interface.py) -->
 
-Generated from `{{Name}}` and its exports. Run `uv run python standards/conformance-tests/client_interface.py`.
+## Class
+
+Generated: run `make interface`.
 
 <!-- interface:end -->
-
-## Dependencies
-
-- **Install:** `uv sync --extra TODO` (or "no extra needed")
-- **Packages:** TODO (third-party packages the extra installs)
-- **Env vars and services:** TODO (credentials, outside services, or "none")
 
 ## Example
 
@@ -36,28 +30,6 @@ client.TODO_method("TODO")
 client.close()
 ```
 
-## Using it in LangGraph
+## Limitations
 
-Built once on the workflow's `Context` from its settings, then used by any node through
-`runtime.context`. Never put the client in graph state.
-
-```python
-from functools import cached_property
-
-from langgraph.runtime import Runtime
-from pydantic import BaseModel, Field
-
-from clients.{{name}} import {{Name}}
-
-
-class Context(BaseModel):
-    TODO_setting: str = Field(description="TODO")
-
-    @cached_property
-    def {{name}}(self) -> {{Name}}:
-        return {{Name}}(self.TODO_setting)
-
-
-def TODO_node(state: State, runtime: Runtime[Context]) -> dict:
-    return {"TODO_output": runtime.context.{{name}}.TODO_method(state["TODO_input"])}
-```
+- TODO (gaps and failure modes a user of the client should know, or "None known yet.")

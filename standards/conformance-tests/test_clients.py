@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 CLIENTS_DIR = ROOT / "clients"
-TEMPLATE_README = ROOT / "standards/templates/client/{{name}}/README.md.jinja"
+TEMPLATE = ROOT / "standards/templates/client/{{name}}"
+DOCS = ("README.md", "AGENTS.md")
 HERE = Path(__file__).parent
 
 
@@ -42,9 +43,12 @@ class Header(BaseModel):
     requires_integration_tests: bool
 
 
-REQUIRED_SECTIONS = [
-    title for title, _ in shared.sections(shared.split_header(TEMPLATE_README.read_text())[1])
-]
+def template_sections(file: str) -> list[str]:
+    text = (TEMPLATE / f"{file}.jinja").read_text()
+    return [title for title, _ in shared.sections(shared.split_header(text)[1])]
+
+
+REQUIRED_SECTIONS = {file: template_sections(file) for file in DOCS}
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -88,7 +92,7 @@ pytestmark = pytest.mark.parametrize("name", CLIENTS)
 
 
 def test_required_files(name: str) -> None:
-    required = ("__init__.py", f"{name}.py", "README.md")
+    required = ("__init__.py", f"{name}.py", *DOCS)
     missing = [f for f in required if not (client_dir(name) / f).is_file()]
     assert not missing, f"{name}: missing {', '.join(missing)}"
 
@@ -112,19 +116,20 @@ def test_readme_header(name: str) -> None:
     pytest.fail(f"{name}: README.md header is invalid: {errors}")
 
 
-def test_readme_sections(name: str) -> None:
-    readme = client_dir(name) / "README.md"
-    if not readme.is_file():
-        pytest.fail(f"{name}: no README.md")
-    text = readme.read_text()
+@pytest.mark.parametrize("file", DOCS)
+def test_doc_sections(name: str, file: str) -> None:
+    path = client_dir(name) / file
+    if not path.is_file():
+        pytest.fail(f"{name}: no {file}")
+    text = path.read_text()
     found = shared.sections(shared.split_header(text)[1])
     titles = [title for title, _ in found]
-    assert titles == REQUIRED_SECTIONS, (
-        f"{name}: README.md sections must be, in order: {REQUIRED_SECTIONS}. Found: {titles}"
+    assert titles == REQUIRED_SECTIONS[file], (
+        f"{name}: {file} sections must be, in order: {REQUIRED_SECTIONS[file]}. Found: {titles}"
     )
     empty = [title for title, content in found if not content]
-    assert not empty, f"{name}: README.md sections are empty: {empty}"
-    assert "TODO" not in text, f"{name}: README.md still has a TODO"
+    assert not empty, f"{name}: {file} sections are empty: {empty}"
+    assert "TODO" not in text, f"{name}: {file} still has a TODO"
 
 
 def test_unit_tests(name: str) -> None:
@@ -230,14 +235,16 @@ def test_client_shape(name: str) -> None:
     )
 
 
-def test_readme_interface_current(name: str) -> None:
+@pytest.mark.parametrize("file", DOCS)
+def test_interface_current(name: str, file: str) -> None:
     cls = client_class_of(name)
     if interface.problems(cls):
         pytest.fail(f"{name}: fix the client class first; see test_client_shape")
-    text = (client_dir(name) / "README.md").read_text()
+    path = client_dir(name) / file
+    text = path.read_text() if path.is_file() else ""
     if interface.START not in text or interface.END not in text:
-        pytest.fail(f"{name}: README.md Interface section needs the markers from the template")
-    assert interface.update(text, cls, module_of(name)) == text, (
-        f"{name}: README.md Interface section is out of date. Run: "
+        pytest.fail(f"{name}: {file} needs the generated part's markers from the template")
+    assert interface.update(file, text, cls, module_of(name)) == text, (
+        f"{name}: {file} is out of date. Run: "
         "uv run python standards/conformance-tests/client_interface.py"
     )

@@ -19,6 +19,7 @@ import re
 import types
 import typing
 from datetime import date, datetime
+from os import PathLike
 from pathlib import Path
 from types import ModuleType
 from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
@@ -165,7 +166,7 @@ def arg_descriptions(fn: Any) -> dict[str, str]:
 
 
 _PLAIN = {str: "text", bool: "true/false", int: "number", float: "number", bytes: "bytes"}
-_PLAIN |= {Path: "file path", date: "date", datetime: "date and time"}
+_PLAIN |= {Any: "any object", Path: "file path", date: "date", datetime: "date and time"}
 
 
 def plain_type(tp: Any) -> str:
@@ -187,6 +188,8 @@ def plain_type(tp: Any) -> str:
         return f"list of {plain_type(args[0])}"
     if origin is dict and args == (str, int):
         return "count per service"
+    if origin is PathLike:
+        return "path"
     if origin is type:
         return "a Pydantic model class"
     return f"`{type_name(tp)}`"

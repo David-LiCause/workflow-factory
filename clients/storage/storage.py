@@ -40,7 +40,12 @@ class Storage:
     """Read, write and list files relative to a root path or URL."""
 
     def __init__(self, root: str | os.PathLike[str]) -> None:
-        """Root is a local path or an fsspec URL (``memory://x``, later ``s3://bucket/p``)."""
+        """Open the storage at ``root``.
+
+        Args:
+            root: The folder files are kept in: a local path, or later a URL such as
+                `s3://bucket/folder`.
+        """
         try:
             import fsspec.core
         except ImportError as exc:
@@ -83,11 +88,11 @@ class Storage:
         self.write_bytes(path, text.encode("utf-8"))
 
     def exists(self, path: str) -> bool:
-        """True if ``path`` is an existing file (False for a missing path or a directory)."""
+        """Check whether a file exists. False for a folder."""
         return bool(self._fs.isfile(self._full(path)))
 
     def list(self, pattern: str = "**/*") -> list[str]:
-        """Files matching a glob, as sorted paths relative to the root."""
+        """List the files matching a glob pattern, sorted, as paths relative to the root."""
         prefix = f"{self._base}/"
         found = self._fs.glob(self._full(pattern), detail=True)
         return sorted(
@@ -97,6 +102,6 @@ class Storage:
         )
 
     def latest(self, pattern: str) -> str | None:
-        """Match with the newest YYYY-MM-DD in its filename, or None if there is no match."""
+        """Find the file with the newest date (YYYY-MM-DD) in its name. None if no file matches."""
         dated = [(d, p) for p in self.list(pattern) if (d := _filename_date(p)) is not None]
         return max(dated)[1] if dated else None

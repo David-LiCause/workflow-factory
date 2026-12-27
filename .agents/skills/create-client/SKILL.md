@@ -50,7 +50,8 @@ out to be wrong.
    never loosen one to get a pass.
 5. Write one or two cheap integration tests if the README header calls for them. They must
    implement every agreed measure. Clients have no evals.
-6. Fill in the client's README, linking the official docs. Add its env vars to `.env.example`, and
+6. Fill in the client's `README.md` (its fixed sections only) and `AGENTS.md` (everything else),
+   linking the official docs. Add its env vars to `.env.example`, and
    the client to the table in the root `AGENTS.md`. Never edit the root `README.md`: it's written by
    a human.
 
@@ -60,7 +61,7 @@ Add packages with `uv add --package workflow-factory --optional <extra> <package
 ## 3. Check
 
 ```bash
-uv run python standards/conformance-tests/client_interface.py   # writes the README Interface section
+uv run python standards/conformance-tests/client_interface.py   # writes the generated docs
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

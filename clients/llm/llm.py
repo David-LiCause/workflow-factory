@@ -69,6 +69,15 @@ class LLM:
         max_tokens: int = 16000,
         client: Any = None,
     ) -> None:
+        """Choose the provider from ``model`` and connect to it.
+
+        Args:
+            model: The model to use. Add `openai:` or `gemini:` in front for those providers; no
+                prefix means Claude.
+            api_key: The provider's API key. Left out, its env var or sign-in is used.
+            max_tokens: The longest reply allowed, in tokens.
+            client: A ready-made provider client, for tests.
+        """
         self.model = model
         self.max_tokens = max_tokens
         self._provider, self._api_model = _choose_provider(model)

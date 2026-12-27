@@ -152,7 +152,12 @@ class Database:
     """Pydantic rows in a SQL database (SQLite now, Postgres later)."""
 
     def __init__(self, url: str | None = None) -> None:
-        """Connect to ``url``, or to the ``DATABASE_URL`` env var when ``url`` is None."""
+        """Connect to the database.
+
+        Args:
+            url: The database's address, such as `sqlite:///data/app.db`. Left out, the
+                `DATABASE_URL` env var is used.
+        """
         url = url or os.environ.get("DATABASE_URL") or ""
         if not url:
             raise ValueError("No database URL: pass url=... or set the DATABASE_URL env var")

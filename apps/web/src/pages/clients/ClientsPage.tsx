@@ -1,27 +1,31 @@
-// Clients tab: /clients is a grid of cards, one per client; /clients/<name> is that client's docs.
-// Clients have no evals: those belong to the components that use them.
+// Clients tab: /clients is a grid of cards, one per client; /clients/<name> is that
+// client's page, with Docs (the default) and Test coverage tabs (?tab=coverage). Clients have no
+// evals or cost metrics: those belong to the components that use them.
 
-import { useParams } from "react-router"
+import { useParams, useSearchParams } from "react-router"
 
 import { useClient, useClients } from "@/api/clients"
 import {
   Breadcrumbs,
-  Callout,
   Card,
   CardGrid,
   ErrorText,
-  FactLine,
+  Notice,
   PageHead,
   Quiet,
-  Tag,
+  Tabs,
 } from "@/components/ui"
 import { inlineCode, readmeDescription } from "@/pages/components/ComponentDocs"
 
 import { ClientDocs } from "./ClientDocs"
 
+type Tab = "docs" | "coverage"
+
 export default function ClientsPage() {
   const { clientName } = useParams()
-  return clientName ? <ClientView name={clientName} /> : <ClientIndex />
+  const [searchParams] = useSearchParams()
+  const tab: Tab = searchParams.get("tab") === "coverage" ? "coverage" : "docs"
+  return clientName ? <ClientView name={clientName} tab={tab} /> : <ClientIndex />
 }
 
 function ClientIndex() {
@@ -31,8 +35,8 @@ function ClientIndex() {
     <>
       <PageHead title="Clients" count={count !== undefined && `${count} client${count === 1 ? "" : "s"}`} />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
-        Shared connections to outside systems, under <code className="font-mono text-[0.9em]">clients</code>.
-        Open one for its interface and examples.
+        Modular, reusable Python classes that connect workflows to outside systems, such as LLMs or
+        databases. Click into one to see its docs and test coverage.
       </p>
       {clients.isPending && <Quiet>Loading clients…</Quiet>}
       {clients.error && <ErrorText>{clients.error.message}</ErrorText>}
@@ -44,49 +48,50 @@ function ClientIndex() {
               to={`/clients/${c.name}`}
               name={<span className="font-mono text-[18px] font-semibold tracking-normal">{c.name}</span>}
               description={inlineCode(c.summary)}
-              foot={c.extra ? <>extra <Tag>{c.extra}</Tag></> : "no extra"}
             />
           ))}
         </CardGrid>
       )}
-      <div className="mt-10 max-w-md">
-        <Callout title="Adding a client">
-          Use the <code className="font-mono text-[13px]">create-client</code> skill: it writes the tests, code
-          and README.
-        </Callout>
-      </div>
     </>
   )
 }
 
-function ClientView({ name }: { name: string }) {
+function ClientView({ name, tab }: { name: string; tab: Tab }) {
   const client = useClient(name)
 
   return (
     <>
       <Breadcrumbs trail={[{ label: "Clients", to: "/clients" }, { label: name }]} />
       <PageHead title={name} />
-      {client.isPending && <Quiet>Loading…</Quiet>}
       {client.error && <ErrorText>{client.error.message}</ErrorText>}
       {client.data && (
-        <>
-          <FactLine
-            facts={[
-              `clients.${name}`,
-              client.data.extra ? (
-                <span>
-                  extra <Tag>{client.data.extra}</Tag>
-                </span>
-              ) : (
-                "no extra"
-              ),
-            ]}
-          />
-          <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
-            {inlineCode(readmeDescription(client.data.readme) || client.data.summary)}
-          </p>
-          <ClientDocs client={client.data} />
-        </>
+        <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+          {inlineCode(readmeDescription(client.data.readme) || client.data.summary)}
+        </p>
+      )}
+      <Tabs
+        className="mt-8"
+        label="Client"
+        tabs={[
+          { key: "docs", label: "Docs", to: `/clients/${name}`, current: tab === "docs" },
+          {
+            key: "coverage",
+            label: "Test coverage",
+            to: `/clients/${name}?tab=coverage`,
+            current: tab === "coverage",
+          },
+        ]}
+      />
+      {tab === "coverage" ? (
+        <div className="max-w-xl pt-6">
+          <Notice title="Test coverage isn't built yet">
+            How much of this client's code its tests cover will show here.
+          </Notice>
+        </div>
+      ) : client.isPending ? (
+        <Quiet>Loading…</Quiet>
+      ) : (
+        client.data && <ClientDocs client={client.data} />
       )}
     </>
   )
