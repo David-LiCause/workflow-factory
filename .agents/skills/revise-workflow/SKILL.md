@@ -32,9 +32,9 @@ workflow-factory repo.
    Agree a plan with the user first. Never drop or rebuild a table that holds data without their
    say-so.
 3. Update the tests first, and check the new ones fail. Then change the code until they pass.
-4. Update the README and add eval cases for the new behavior. If the repo has the web app, check
-   whether its dashboards (`apps/api/src/workflow_factory_api/workflows/dashboards.py`) use anything
-   you changed.
+4. Update the project's README and add eval cases for the new behavior. Never edit the root
+   `README.md`: it's written by a human. If the repo has the web app, check whether its dashboards
+   (`apps/api/src/workflow_factory_api/workflows/dashboards.py`) use anything you changed.
 
 ## B. Improve the results
 

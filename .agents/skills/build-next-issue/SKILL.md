@@ -36,7 +36,8 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Start every comment you post with `🤖`.** You post from the owner's account, so this is how to
   tell your comments from theirs.
 - **Never** merge a pull request, push to `main`, force-push, run integration tests, evals or
-  anything else that calls a paid service, or edit `standards/`, `.github/`, `.agents/` or `.claude/`.
+  anything else that calls a paid service, or edit `standards/`, `.github/`, `.agents/`, `.claude/` or
+  the root `README.md`, which is written by a human.
 - **Use `gh api` with REST paths.** `gh issue` and `gh pr` may not work in cloud runs.
 - **Don't watch pull requests after the run.** Don't subscribe to their activity, and if an event
   arrives anyway, do nothing. The next run handles comments, so two runs never change one branch.
@@ -45,7 +46,7 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 
 Shared code, standards and skills come from the public repo, in the `workflow-factory/` submodule. Run
 `git submodule update --init` first, and again after switching branches. Follow the repo's
-`CLAUDE.md` for paths and commands. Then, on top of the rules above:
+`AGENTS.md` for paths and commands. Then, on top of the rules above:
 
 - **Build workflows only,** with `create-workflow` or `revise-workflow`.
 - **Change nothing in the public repo.** Don't push, open issues or comment there, and don't edit

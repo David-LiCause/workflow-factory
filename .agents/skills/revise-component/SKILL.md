@@ -26,7 +26,8 @@ Pick one path. If the request needs both, finish the scope change first.
 1. Agree what changes, and what must keep working. Prefer additions that don't break callers, such
    as an optional field with a default. If it would become two operations, suggest a new component.
 2. Update the tests first, and check the new ones fail. Then change the code until they pass.
-3. Update every caller, the README, and `SPEC.md` if there is one. Add eval cases for new AI behavior.
+3. Update every caller, the component's README, and `SPEC.md` if there is one. Add eval cases for new
+   AI behavior. Never edit the root `README.md`: it's written by a human.
 
 ## B. Improve the results
 

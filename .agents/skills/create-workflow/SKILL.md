@@ -41,7 +41,8 @@ that, work through to the end, stopping only if the scope turns out to be wrong.
 4. Write the nodes until they pass. Keep them thin, and record expected failures in `errors` so one
    bad source doesn't stop the run.
 5. Write integration tests and evals if the README header calls for them, using saved real inputs.
-6. Fill in the README, and add the project to the table in the root `README.md`.
+6. Fill in the project's README, and add the project to the table in the root `AGENTS.md`.
+   Never edit the root `README.md`: it's written by a human.
 
 ## 3. Check
 

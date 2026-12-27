@@ -4,7 +4,7 @@ Agree what to build and why. Leave how to build it for mode 2.
 
 ## 1. Interview
 
-Read the root `README.md` first, so you don't ask what the repo already answers. For a new workflow,
+Read the root `AGENTS.md` first, so you don't ask what the repo already answers. For a new workflow,
 start with whether it should be public or private, unless the user has said. Then ask two or three
 questions at a time, until you can fill in every section of the
 [feature template](../../../../.github/ISSUE_TEMPLATE/feature.md) except Technical design.
