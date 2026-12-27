@@ -1,30 +1,33 @@
----
-requires_integration_tests: {{requires_integration_tests}}  # talks to an API, website or database
-requires_evals: {{requires_evals}}  # an AI model produces the output
----
-
 # {{project}}
 
 ## Description
 
 {{description}}
 
-## Interface
+## Steps
 
-<!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->
+<!-- graph:start (generated: standards/conformance-tests/workflow_interface.py) -->
 
-Generated from `Context`, `graph` and `TABLES`. Run `uv run python standards/conformance-tests/workflow_interface.py`.
+Run `make interface` to write the graph here.
 
-<!-- interface:end -->
+<!-- graph:end -->
 
-## Run
+| Node | What it does | Components | Clients | Custom logic |
+| --- | --- | --- | --- | --- |
+| `TODO_step` | TODO | [`TODO`](../../components/TODO/README.md) | [`TODO`](../../clients/TODO/README.md) | TODO, or – |
+| `export` | Saves the rows | – | [`database`](../../clients/database/README.md) | – |
 
-```bash
-uv run python -m {{package}}.{{workflow}}   # from the workspace root
-```
+## Params
 
-Needs: TODO (credentials, `uv run crawl4ai-setup` for the browser, or "nothing else").
+| Param | Default | What it changes |
+| --- | --- | --- |
+| `TODO_setting` | `TODO` | TODO |
 
-## Known limits
+## Output
+
+TODO: the one result the workflow exists to produce, what kind it is (a table, a file or an action
+such as an email) and where to find it.
+
+## Limitations
 
 - TODO (gaps and failure modes a reader of the output should know, or "None known yet.")

@@ -1,16 +1,19 @@
-"""A workflow project's interface, read from its code: check its shape, and generate its README
-section.
+"""A workflow project's interface, read from its code: check its shape, and generate the parts of
+its docs that come from code.
 
 The interface is defined once, in the project's code (see ``standards/docs/workflow.md``):
 
 - inputs: ``Context`` in ``<package>/context.py``;
 - per workflow: ``graph`` and ``TABLES`` (table name -> row model) in ``<workflow>/graph.py``.
 
-This module checks their shape (``context_problems``, ``workflow_problems``) and renders the
-README's Interface section from them (``render``), between two markers.
+This module checks their shape (``context_problems``, ``workflow_problems``) and writes two blocks
+from them, each between two markers:
 
-Write every workflow README: ``uv run python standards/conformance-tests/workflow_interface.py``.
-The conformance tests use the same functions and fail when a README is out of date.
+- the graph diagram in ``README.md`` (``render_graphs``);
+- the settings and output tables in ``AGENTS.md`` (``render_reference``).
+
+Write every workflow's: ``uv run python standards/conformance-tests/workflow_interface.py``.
+The conformance tests use the same functions and fail when a block is out of date.
 
 To check another repo's workflows (one that includes this repo as a submodule), set
 ``WORKFLOW_ROOT`` to that repo's root, the folder holding its ``workflows/`` and
@@ -62,8 +65,12 @@ def workflow_root(value: str | None = None) -> Path:
 
 ROOT = workflow_root()
 WORKFLOWS_DIR = ROOT / "workflows"
-START = "<!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->"
-END = "<!-- interface:end -->"
+_GENERATED = "(generated: standards/conformance-tests/workflow_interface.py)"
+# Each generated block, by the file it's in: its start and end markers.
+MARKERS = {
+    "README.md": (f"<!-- graph:start {_GENERATED} -->", "<!-- graph:end -->"),
+    "AGENTS.md": (f"<!-- interface:start {_GENERATED} -->", "<!-- interface:end -->"),
+}
 
 # State fields every workflow has, with the type and reducer each must use.
 REQUIRED_STATE = {"errors": list[str], "metrics": list[Metrics]}
@@ -95,6 +102,15 @@ def workflow_names(project: str) -> list[str]:
 
 def graph_module(project: str, workflow: str) -> ModuleType:
     return importlib.import_module(f"{package_of(project)}.{workflow}.graph")
+
+
+def node_names(project: str) -> set[str]:
+    """Every node in the project's graphs, without LangGraph's own start and end."""
+    return {
+        node
+        for workflow in workflow_names(project)
+        for node in graph_module(project, workflow).graph.builder.nodes
+    }
 
 
 def context_class(project: str) -> Any:
@@ -176,37 +192,53 @@ def state_problems(state: Any) -> list[str]:
     return found
 
 
-# --- rendering the README section ------------------------------------------------------------
+# --- rendering the generated blocks ----------------------------------------------------------
 
 
-def render(project: str) -> str:
-    """The Interface section: inputs, then each workflow's graph and output tables."""
-    context = context_class(project)
+def render_graphs(project: str) -> str:
+    """README.md: each workflow's graph, with a heading when there is more than one."""
+    names = workflow_names(project)
+    parts = []
+    for workflow in names:
+        mermaid = graph_module(project, workflow).graph.get_graph().draw_mermaid().strip()
+        heading = f"### `{workflow}`\n\n" if len(names) > 1 else ""
+        parts.append(f"{heading}```mermaid\n{mermaid}\n```")
+    return "\n\n".join(parts)
+
+
+def render_reference(project: str) -> str:
+    """AGENTS.md: every setting, then every table each workflow writes."""
     parts = [
-        "### Inputs",
+        "### Settings",
         "",
         "`Context` (`context.py`): settings for a run. Fields left out use their defaults.",
         "",
-        _context_table(context),
+        _context_table(context_class(project)),
     ]
     for workflow in workflow_names(project):
-        module = graph_module(project, workflow)
-        mermaid = module.graph.get_graph().draw_mermaid().strip()
-        parts += ["", f"### `{workflow}` graph", "", "```mermaid", mermaid, "```"]
-        parts += ["", f"### `{workflow}` outputs"]
-        for name, model in module.TABLES.items():
+        parts += ["", f"### `{workflow}` tables"]
+        for name, model in graph_module(project, workflow).TABLES.items():
             doc = " ".join(_own_doc(model).split())
             parts += ["", f"**`{name}`** (`{model.__name__}`): {doc}", ""]
             parts.append(_component._fields_table(model))
     return "\n".join(parts)
 
 
-def update(readme: str, project: str) -> str:
-    """``readme`` with the text between the markers replaced by ``render(project)``."""
-    start, end = readme.find(START), readme.find(END)
-    if start == -1 or end < start:
-        raise ValueError(f"README has no Interface markers: {START} ... {END}")
-    return f"{readme[: start + len(START)]}\n\n{render(project)}\n\n{readme[end:]}"
+RENDER = {"README.md": render_graphs, "AGENTS.md": render_reference}
+
+
+def has_markers(text: str, file: str) -> bool:
+    start, end = (text.find(marker) for marker in MARKERS[file])
+    return -1 < start < end
+
+
+def update(text: str, project: str, file: str) -> str:
+    """``text``, the project's ``file``, with its generated block brought up to date."""
+    start, end = MARKERS[file]
+    if not has_markers(text, file):
+        raise ValueError(f"{file} has no markers: {start} ... {end}")
+    before = text[: text.find(start) + len(start)]
+    return f"{before}\n\n{RENDER[file](project)}\n\n{text[text.find(end) :]}"
 
 
 def conforms(project: str) -> bool:
@@ -222,25 +254,26 @@ def conforms(project: str) -> bool:
 
 
 def write_all() -> list[Path]:
-    """Update the README of every conforming project; return the READMEs changed."""
+    """Update the generated blocks of every conforming project; return the files changed."""
     changed = []
     for project in projects():
-        readme = WORKFLOWS_DIR / project / "README.md"
-        if not readme.is_file() or not conforms(project):
+        if not conforms(project):
             continue
-        text = readme.read_text(encoding="utf-8")
-        if START not in text:
-            continue
-        new = update(text, project)
-        if new != text:
-            readme.write_text(new, encoding="utf-8")
-            changed.append(readme)
+        for file in MARKERS:
+            path = WORKFLOWS_DIR / project / file
+            text = path.read_text(encoding="utf-8") if path.is_file() else ""
+            if not has_markers(text, file):
+                continue
+            new = update(text, project, file)
+            if new != text:
+                path.write_text(new, encoding="utf-8")
+                changed.append(path)
     return changed
 
 
 def _context_table(model: type[BaseModel]) -> str:
     """Like the component fields table, but computed defaults (env vars, today) aren't
-    evaluated, so the README doesn't change with the machine or the day."""
+    evaluated, so the docs don't change with the machine or the day."""
     rows = ["| Field | Type | Default | Description |", "| --- | --- | --- | --- |"]
     for name, info in model.model_fields.items():
         if info.default_factory is not None:

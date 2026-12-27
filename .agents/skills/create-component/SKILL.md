@@ -32,7 +32,7 @@ wrong.
 
 ## 2. Build
 
-1. Copy the template, following its [README](../../../standards/templates/component/README.md).
+1. Copy the template, following its [AGENTS.md](../../../standards/templates/component/AGENTS.md).
 2. Define the input and output models. They are the interface, so get them right first.
 3. Write unit tests for each agreed behavior and edge case, and check they fail for the right reason.
 4. Write the code until they pass. If a test is wrong, fix it to match the agreed scope and say so;

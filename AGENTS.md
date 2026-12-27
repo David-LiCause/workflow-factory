@@ -10,7 +10,7 @@ clients/      # shared connections to outside systems: database, LLM, file stora
 components/   # reusable functions that workflow nodes call, plus metrics.py (Result, Metrics)
 workflows/    # LangGraph workflows built from the components, one package per project
 apps/         # web app: workflow results and component catalog (see apps/README.md)
-standards/    # written standards, templates and conformance tests (see standards/README.md)
+standards/    # written standards, templates and conformance tests (see standards/AGENTS.md)
 dev/          # developer tools: marimo notebooks for querying workflow data (dev/notebooks/)
 data/         # git-ignored: workflow data from local runs (see "Workflow data")
 ```
