@@ -1,0 +1,32 @@
+---
+requires_integration_tests: {{requires_integration_tests}}  # talks to an API, website or database
+requires_evals: {{requires_evals}}  # an AI model produces the output
+---
+
+# {{project}}: working notes
+
+Details for running and changing this workflow. Start with [`README.md`](README.md).
+
+## Run
+
+```bash
+uv run python -m {{package}}.{{workflow}}   # from the workspace root
+```
+
+Needs: TODO (credentials, `uv run crawl4ai-setup` for the browser, or "nothing else").
+
+## Reruns
+
+TODO: what a second run on the same day reuses, repeats or overwrites, and how to force a fresh one.
+
+## Notes
+
+- TODO (what to know before changing it, or "None yet.")
+
+## Reference
+
+<!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->
+
+Run `make interface` to write the settings and tables here.
+
+<!-- interface:end -->

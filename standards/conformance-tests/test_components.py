@@ -18,7 +18,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENTS_DIR = ROOT / "components"
-TEMPLATE_README = ROOT / "standards/templates/component/{{name}}/README.md.jinja"
+TEMPLATE = ROOT / "standards/templates/component/{{name}}"
+DOCS = ("README.md", "AGENTS.md")
 INTERFACE_TOOL = ROOT / "standards/conformance-tests/component_interface.py"
 
 _spec = importlib.util.spec_from_file_location("component_interface", INTERFACE_TOOL)
@@ -70,7 +71,12 @@ def sections(body: str) -> list[tuple[str, str]]:
     return [(title, "\n".join(lines).strip()) for title, lines in found]
 
 
-REQUIRED_SECTIONS = [title for title, _ in sections(split_header(TEMPLATE_README.read_text())[1])]
+def template_sections(file: str) -> list[str]:
+    text = (TEMPLATE / f"{file}.jinja").read_text()
+    return [title for title, _ in sections(split_header(text)[1])]
+
+
+REQUIRED_SECTIONS = {file: template_sections(file) for file in DOCS}
 
 
 def component_dir(name: str) -> Path:
@@ -125,7 +131,7 @@ pytestmark = pytest.mark.parametrize("name", COMPONENTS)
 
 
 def test_required_files(name: str) -> None:
-    required = ("__init__.py", f"{name}.py", "README.md")
+    required = ("__init__.py", f"{name}.py", *DOCS)
     missing = [f for f in required if not (component_dir(name) / f).is_file()]
     assert not missing, f"{name}: missing {', '.join(missing)}"
 
@@ -149,19 +155,20 @@ def test_readme_header(name: str) -> None:
     pytest.fail(f"{name}: README.md header is invalid: {errors}")
 
 
-def test_readme_sections(name: str) -> None:
-    readme = component_dir(name) / "README.md"
-    if not readme.is_file():
-        pytest.fail(f"{name}: no README.md")
-    text = readme.read_text()
+@pytest.mark.parametrize("file", DOCS)
+def test_doc_sections(name: str, file: str) -> None:
+    path = component_dir(name) / file
+    if not path.is_file():
+        pytest.fail(f"{name}: no {file}")
+    text = path.read_text()
     found = sections(split_header(text)[1])
     titles = [title for title, _ in found]
-    assert titles == REQUIRED_SECTIONS, (
-        f"{name}: README.md sections must be, in order: {REQUIRED_SECTIONS}. Found: {titles}"
+    assert titles == REQUIRED_SECTIONS[file], (
+        f"{name}: {file} sections must be, in order: {REQUIRED_SECTIONS[file]}. Found: {titles}"
     )
     empty = [title for title, content in found if not content]
-    assert not empty, f"{name}: README.md sections are empty: {empty}"
-    assert "TODO" not in text, f"{name}: README.md still has a TODO"
+    assert not empty, f"{name}: {file} sections are empty: {empty}"
+    assert "TODO" not in text, f"{name}: {file} still has a TODO"
 
 
 def test_unit_tests(name: str) -> None:
@@ -275,8 +282,8 @@ def test_readme_interface_current(name: str) -> None:
         pytest.fail(f"{name}: fix the entry point first; see test_entry_point_shape")
     text = (component_dir(name) / "README.md").read_text()
     if interface.START not in text or interface.END not in text:
-        pytest.fail(f"{name}: README.md Interface section needs the markers from the template")
+        pytest.fail(f"{name}: README.md Inputs and Outputs need the markers from the template")
     assert interface.update(text, fn) == text, (
-        f"{name}: README.md Interface section is out of date. Run: "
+        f"{name}: README.md Inputs and Outputs are out of date. Run: "
         "uv run python standards/conformance-tests/component_interface.py"
     )

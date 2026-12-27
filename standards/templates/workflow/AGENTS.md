@@ -5,7 +5,8 @@ Starter files for a new workflow project in `workflows/`. See
 
 ```
 {{project}}/
-  README.md.jinja                  # header + the sections below
+  README.md.jinja                  # for people: what it does, how, and what it produces
+  AGENTS.md.jinja                  # for agents: how to run and change it
   src/{{package}}/
     __init__.py.jinja
     context.py.jinja               # Context: inputs, and the clients built from them
@@ -22,15 +23,8 @@ Starter files for a new workflow project in `workflows/`. See
   evals/eval_{{workflow}}.py.jinja               # only when requires_evals: true
 ```
 
-The project `README.md` has a header and these sections:
-
-| Section | Holds |
-| --- | --- |
-| Header | `requires_integration_tests` and `requires_evals`: which test types apply |
-| Description | 2–3 sentences: what it produces and from what |
-| Interface | Generated between markers: inputs, graph diagram, output tables |
-| Run | The run command and any setup |
-| Known limits | Short bullets: gaps and failure modes |
+What goes in each section of `README.md` and `AGENTS.md` is in
+[`../../docs/workflow.md`](../../docs/workflow.md#readme-and-agentsmd).
 
 ## Using it
 
@@ -46,7 +40,7 @@ The project `README.md` has a header and these sections:
    when `requires_evals: true`.
 5. Register the graph in `langgraph.json`: add `./workflows/{{project}}` to `dependencies` and
    `"{{package}}.{{workflow}}.graph:graph"` to `graphs`.
-6. Generate the README's Interface section: `make interface`.
+6. Generate the graph in `README.md` and the settings and tables in `AGENTS.md`: `make interface`.
 7. Run `make conformance-test`.
 
 | Placeholder | Meaning | Example |

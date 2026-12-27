@@ -2,12 +2,10 @@
 
 from fastapi import APIRouter, HTTPException
 
-from workflow_factory_api.components import catalog
-from workflow_factory_api.contracts.components import (
-    ComponentDetail,
-    ComponentEvals,
-    ComponentSummary,
-)
+import components as components_pkg
+from workflow_factory_api import catalog
+from workflow_factory_api.contracts.catalog import CatalogDetail, CatalogSummary
+from workflow_factory_api.contracts.components import ComponentEvals
 
 router = APIRouter(prefix="/components", tags=["components"])
 
@@ -17,14 +15,14 @@ EVALS_NOT_BUILT = (
 )
 
 
-@router.get("", response_model=list[ComponentSummary])
-def list_components() -> list[ComponentSummary]:
-    return catalog.list_components()
+@router.get("", response_model=list[CatalogSummary])
+def list_components() -> list[CatalogSummary]:
+    return catalog.list_entries(components_pkg)
 
 
-@router.get("/{name}", response_model=ComponentDetail)
-def get_component(name: str) -> ComponentDetail:
-    detail = catalog.get_component(name)
+@router.get("/{name}", response_model=CatalogDetail)
+def get_component(name: str) -> CatalogDetail:
+    detail = catalog.get_entry(components_pkg, name)
     if detail is None:
         raise HTTPException(404, f"Unknown component: {name}")
     return detail
@@ -32,6 +30,6 @@ def get_component(name: str) -> ComponentDetail:
 
 @router.get("/{name}/evals", response_model=ComponentEvals)
 def get_component_evals(name: str) -> ComponentEvals:
-    if name not in catalog.component_names():
+    if name not in catalog.entry_names(components_pkg):
         raise HTTPException(404, f"Unknown component: {name}")
     return ComponentEvals(component=name, status="not_built", message=EVALS_NOT_BUILT, results=[])

@@ -5,7 +5,7 @@ description: Revise an existing workflow-factory client, such as adding or chang
 
 # Revise client
 
-Read [`client.md`](../../../standards/docs/client.md), then the client's README, code and tests, and
+Read [`client.md`](../../../standards/docs/client.md), then the client's `README.md` and `AGENTS.md`, code and tests, and
 `SPEC.md` if there is one. Find what uses it: `grep -rn "clients.<name>" clients components workflows apps`.
 
 Components and clients live only in the public workflow-factory repo. In a repo that includes it as
@@ -36,7 +36,7 @@ Agree what changes, and what must keep working.
 2. Update every caller that needs it, and any stand-in in the client's `tests/` folder.
 3. Add an integration test for a new operation or provider. The tests must implement every agreed
    measure.
-4. Update the client's README, `SPEC.md` if there is one, `.env.example` for new env vars, and its
+4. Update the client's `README.md` and `AGENTS.md`, `SPEC.md` if there is one, `.env.example` for new env vars, and its
    row in the root `AGENTS.md` if that's now wrong. Never edit the root `README.md`: it's written by
    a human.
 
@@ -46,7 +46,7 @@ Add packages with `uv add --package workflow-factory --optional <extra> <package
 ## 3. Check
 
 ```bash
-uv run python standards/conformance-tests/client_interface.py   # writes the README Interface section
+uv run python standards/conformance-tests/client_interface.py   # writes the generated docs
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

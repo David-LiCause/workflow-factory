@@ -28,7 +28,7 @@ Pick one path. If the request needs both, finish the scope change first.
    Agree how the change will be measured: use the issue's Measurement section, or start from
    [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 2. Update the tests first, and check the new ones fail. Then change the code until they pass.
-3. Update every caller, the component's README, and `SPEC.md` if there is one. Build the agreed
+3. Update every caller, the component's `README.md` and `AGENTS.md`, and `SPEC.md` if there is one. Build the agreed
    measures: add eval cases for new AI behavior, or known cases to the tests if there's no AI. Never
    edit the root `README.md`: it's written by a human.
 
@@ -50,7 +50,7 @@ between runs isn't a gain. Don't write code or prompts that only fit the eval ca
 ## Check
 
 ```bash
-uv run python standards/conformance-tests/component_interface.py   # writes the README Interface section
+uv run python standards/conformance-tests/component_interface.py   # writes the README Inputs and Outputs
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

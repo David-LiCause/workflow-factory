@@ -32,6 +32,9 @@ def web_research(input: WebResearchInput, *, llm: LLM) -> Result[WebResearchOutp
     ``sources`` are empty and ``failure`` says why: nothing answered the question, the searches
     failed, or the model declined or could not finish. Other errors, such as bad credentials or a
     model without web search, raise.
+
+    Args:
+        llm: The LLM client to use. Its model must support web search.
     """
     start = time.perf_counter()
     usage = Usage()

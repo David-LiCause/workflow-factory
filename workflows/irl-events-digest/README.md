@@ -1,8 +1,3 @@
----
-requires_integration_tests: true  # talks to an API, website or database
-requires_evals: true  # an AI model produces the output
----
-
 # irl-events-digest
 
 ## Description
@@ -12,24 +7,9 @@ table. **Digest** fetches each calendar (see `digest/sources.py`), has Claude ex
 (Venture Lane's JSON API is parsed in code), saves them, and emails them as today's events and
 the rest of the week, with calendar links and the calendars it couldn't read.
 
-## Interface
+## Workflow steps
 
-<!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->
-
-### Inputs
-
-`Context` (`context.py`): settings for a run. Fields left out use their defaults.
-
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `storage_root` | `str` | computed | Local path or bucket URL for saved pages and the extraction cache. Default: $IRL_EVENTS_DIGEST_STORAGE_ROOT, else data/storage/irl-events-digest. |
-| `database_url` | `str` | computed | SQLAlchemy URL for the events and review_queue tables. Default: $IRL_EVENTS_DIGEST_DATABASE_URL, else sqlite:///data/db/irl-events-digest/events.db. |
-| `model` | `str` | `'claude-haiku-5-5'` | Claude model used for extraction |
-| `run_date` | `date` | computed | First day of the 7-day window. Default: today in America/New_York. |
-| `use_unlocker` | `bool` | `False` | Fall back to Bright Data when a page is blocked (paid; off by default). Never used for sources that refuse automated requests. |
-| `send_email` | `bool` | `True` | Email the digest to $IRL_EVENTS_DIGEST_RECIPIENT; skipped when that is not set. Either way it is saved. |
-
-### `digest` graph
+<!-- graph:start (generated: standards/conformance-tests/workflow_interface.py) -->
 
 ```mermaid
 ---
@@ -89,75 +69,37 @@ graph TD;
 	classDef last fill:#bfb6fc
 ```
 
-### `digest` outputs
+<!-- graph:end -->
 
-**`events`** (`Event`): A row of the ``events`` table: one showing of one event on one calendar. Key: ``(source, title_key, start)``.
+| Node | What it does | Components | Clients | Custom logic |
+| --- | --- | --- | --- | --- |
+| `scrape_*` (one per calendar) | Fetches the calendar and extracts its events for the next 7 days | [`web_scraper`](../../components/web_scraper/README.md), [`text_to_structured_data`](../../components/text_to_structured_data/README.md) | [`storage`](../../clients/storage/README.md), [`llm`](../../clients/llm/README.md) | Date window and evening filters; page cleanup; a parser for Venture Lane's JSON API, which skips the LLM |
+| `merge` | Joins the calendars' events, dropping repeats | – | – | All of it: matches on calendar, title and start time, and fills gaps from a repeat |
+| `render` | Builds the email | – | – | All of it: today and rest-of-week layout, calendar links, unread calendars |
+| `export` | Saves the digest, the events and the rows that need review | – | [`storage`](../../clients/storage/README.md), [`database`](../../clients/database/README.md) | Keeps an event's first-seen date |
+| `send_email` | Emails the digest | [`email_sender`](../../components/email_sender/README.md) | – | Skips sending when it's turned off or there is no recipient |
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `source` | `str` | required | The calendar it came from, e.g. MIT Open Learning. |
-| `title_key` | `str` | required | The title, lowercased without punctuation. |
-| `start` | `datetime` | required | Start time (stored in UTC); midnight US Eastern when all_day. |
-| `title` | `str` | required | The event's title, as written. |
-| `source_url` | `str` | required | The page the event was read from. |
-| `end` | `datetime \| None` | `None` | End time; null if not given. |
-| `all_day` | `bool` | `False` | True when there is no start time: all day, or time not listed. |
-| `location` | `str` | `''` | Venue or address; empty if not given. |
-| `price` | `str` | `''` | Price as written; empty if not given. |
-| `description` | `str` | `''` | Description; empty if not given. |
-| `signup_url` | `str` | `''` | Event or sign-up page; empty if not given. |
-| `extraction_confidence` | `float` | required | LLM confidence, 0-1; 1 for events parsed from a JSON API. |
-| `first_seen` | `date \| None` | `None` | Run date of the first run that found it. |
+## Workflow params
 
-**`review_queue`** (`ReviewItem`): A row that was not loaded, with the reason. Key: ``(source_file, item)``.
+| Param | Default | What it changes |
+| --- | --- | --- |
+| `send_email` | `True` | Emails the digest. When off, it is only saved |
+| `use_unlocker` | `False` | Uses Bright Data (paid) when a page is blocked, except on sites that refuse automated requests |
+| `model` | `claude-haiku-5-5` | Claude model that extracts the events |
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `source_file` | `str` | required | Saved page the row came from. |
-| `item` | `int` | required | 1-based position among this file's review items. |
-| `source` | `str` | required | The calendar it came from. |
-| `kind` | `str` | required | validation_error or low_confidence. |
-| `reason` | `str` | required | Why the row was not loaded. |
-| `raw` | `dict[str, Any] \| str` | required | The row as the LLM or API returned it. |
-| `extraction_confidence` | `float \| None` | `None` | LLM confidence, 0-1. |
+## Workflow output
 
-<!-- interface:end -->
+**Action:** an email to the address in `IRL_EVENTS_DIGEST_RECIPIENT`, listing today's events and the
+rest of the week, with sign-up and calendar links, and the calendars it couldn't read.
 
-## Run
+## Limitations
 
-```bash
-uv run python -m irl_events_digest.digest             # from the workspace root: save and email
-uv run python -m irl_events_digest.digest --no-send   # save only
-```
-
-Needs the local browser (`uv run crawl4ai-setup`, once) and Claude credentials
-(`ANTHROPIC_API_KEY` or an `ant auth login` sign-in). A rerun on the same day reuses the saved
-pages and cached extractions. To fetch a source again, delete its file in
-`data/storage/irl-events-digest/pages/`. The digest is saved as
-`data/storage/irl-events-digest/digests/digest_<run_date>.html` and `.txt`.
-
-To email it, set these in `.env`:
-
-- `IRL_EVENTS_DIGEST_RECIPIENT`: the one address it goes to. Left blank, nothing is sent.
-- `SMTP_USERNAME` and `SMTP_PASSWORD`: the sender's login. For Gmail, use an
-  [app password](../../components/email_sender/README.md#gmail-app-password).
-
-Runs from LangGraph Studio send too, unless `send_email` is turned off.
-
-## Known limits
-
-- Every run with sending on emails the digest, including a rerun on the same day.
-- "Sign up required" is "Yes" whenever the event has a link, which may only be its own page.
-- Unread as of 2026-12-24, because the site refuses automated requests: Harvard Book Store
-  (Cloudflare challenge), MIT Museum (429) and Harvard FAS Science (Akamai block on every page
-  tried). Nothing works around this.
-- `robots.txt`: Harvard Book Store disallows AI crawlers, and Harvard SEAS disallows the filtered
-  calendar URL used here. Check the terms of use before relying on either.
+- Unread as of 2026-12-24, because the site refuses automated requests: Harvard Book Store, MIT
+  Museum and Harvard FAS Science.
 - Reads listing pages only, not event pages: details they leave out stay empty, and links that
   appear only after scrolling or paging are missed.
+- "Sign up required" is "Yes" whenever the event has a link, which may only be its own page.
 - An event with no listed time is marked all day.
 - A date with no year is read as the year that fits the listing, which can be wrong.
-- A title or time changed by the site, or read differently on a later day, adds a second row.
-- Events are never removed, including cancelled ones.
-- The same event on two calendars is two rows.
+- The same event on two calendars is listed twice.
 - AMC Boston lists some trips outside Boston; they are kept.

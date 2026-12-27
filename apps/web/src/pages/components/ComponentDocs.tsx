@@ -1,9 +1,9 @@
-// Docs tab: what the component is for (Use cases), how to call it (Signature) and a worked
-// example (Example), each read from a section of the component's README.
+// Docs tab: what the component is for (Use cases), what it takes and returns (Inputs, Outputs),
+// a worked example (Example) and its Limitations, each read from a section of the component's README.
 
 import { Fragment, type ReactNode } from "react"
 
-import type { ComponentDetail } from "@/api/components"
+import type { CatalogDetail } from "@/api/catalog"
 import { Markdown } from "@/components/Markdown"
 import { Quiet, Section } from "@/components/ui"
 
@@ -37,26 +37,29 @@ export function readmeDescription(readme: string): string {
     .trim()
 }
 
-/** Only the fenced code blocks of a section. */
-function codeBlocks(markdown: string): string {
-  return (markdown.match(/^```[\s\S]*?^```/gm) ?? []).join("\n\n")
-}
-
-export function ComponentDocs({ component }: { component: ComponentDetail }) {
+export function ComponentDocs({ component }: { component: CatalogDetail }) {
   const { sections } = readmeSections(component.readme)
   const useCases = sections["Use cases"]
-  const signature = sections["Signature"] && codeBlocks(sections["Signature"])
+  const inputs = sections["Inputs"]
+  const outputs = sections["Outputs"]
   const example = sections["Example"]
+  const limitations = sections["Limitations"]
   return (
     <>
       <Section id="use-cases" title="Use cases">
         <div className="pt-4">{useCases ? <Markdown>{useCases}</Markdown> : <Missing part="Use cases" />}</div>
       </Section>
-      <Section id="signature" title="Signature">
-        <div className="pt-4">{signature ? <Markdown>{signature}</Markdown> : <Missing part="Signature" />}</div>
+      <Section id="inputs" title="Inputs">
+        <div className="pt-4">{inputs ? <Markdown>{inputs}</Markdown> : <Missing part="Inputs" />}</div>
+      </Section>
+      <Section id="outputs" title="Outputs">
+        <div className="pt-4">{outputs ? <Markdown>{outputs}</Markdown> : <Missing part="Outputs" />}</div>
       </Section>
       <Section id="example" title="Code example">
         <div className="pt-4">{example ? <Markdown>{example}</Markdown> : <Missing part="Example" />}</div>
+      </Section>
+      <Section id="limitations" title="Limitations">
+        <div className="pt-4">{limitations ? <Markdown>{limitations}</Markdown> : <Missing part="Limitations" />}</div>
       </Section>
     </>
   )

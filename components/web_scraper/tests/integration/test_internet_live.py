@@ -17,7 +17,7 @@ URL = "https://example.com"
 
 def test_fetches_example_com_with_crawl4ai():
     # min_chars=0 and a required selector: the page is tiny, and Crawl4AI's anti-bot check can
-    # reject tiny pages that are not fully rendered yet (see README "Known behavior").
+    # reject tiny pages that are not fully rendered yet (see AGENTS.md "Known behavior").
     input = WebScraperInput(
         url=URL,
         formats=["markdown"],

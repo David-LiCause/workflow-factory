@@ -35,22 +35,22 @@ go-ahead. After that, work through to the end, stopping only if the scope turns 
 ## 2. Build
 
 1. Set up the project from the template, following its
-   [README](../../../standards/templates/workflow/README.md). To add a workflow to an existing
+   [AGENTS.md](../../../standards/templates/workflow/AGENTS.md). To add a workflow to an existing
    project, copy only the `{{workflow}}/` folder and its tests and evals.
 2. Define the table models and state first. Choose keys carefully: they decide what counts as a
    duplicate, and are hard to change later.
 3. Write unit tests for each node, then one full run with fakes. Check they fail for the right reason.
 4. Write the nodes until they pass. Keep them thin, and record expected failures in `errors` so one
    bad source doesn't stop the run.
-5. Write integration tests and evals if the README header calls for them, using saved real inputs.
+5. Write integration tests and evals if the `AGENTS.md` header calls for them, using saved real inputs.
    They must implement every agreed measure.
-6. Fill in the project's README, and add the project to the table in the root `AGENTS.md`.
+6. Fill in the project's `README.md` and `AGENTS.md`, and add the project to the table in the root `AGENTS.md`.
    Never edit the root `README.md`: it's written by a human.
 
 ## 3. Check
 
 ```bash
-make interface   # writes the README Interface section
+make interface   # writes the generated parts of README.md and AGENTS.md
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

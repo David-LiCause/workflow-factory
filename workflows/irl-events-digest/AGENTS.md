@@ -1,0 +1,99 @@
+---
+requires_integration_tests: true  # talks to an API, website or database
+requires_evals: true  # an AI model produces the output
+---
+
+# irl-events-digest: working notes
+
+Details for running and changing this workflow. Start with [`README.md`](README.md).
+
+## Run
+
+```bash
+uv run python -m irl_events_digest.digest             # from the workspace root: save and email
+uv run python -m irl_events_digest.digest --no-send   # save only
+```
+
+Needs the local browser (`uv run crawl4ai-setup`, once) and Claude credentials
+(`ANTHROPIC_API_KEY` or an `ant auth login` sign-in). `use_unlocker` also needs the Bright Data
+settings in [`web_scraper`](../../components/web_scraper/README.md).
+
+To email the digest, set these in `.env`:
+
+- `IRL_EVENTS_DIGEST_RECIPIENT`: the one address it goes to. Left blank, nothing is sent.
+- `SMTP_USERNAME` and `SMTP_PASSWORD`: the sender's login. For Gmail, use an
+  [app password](../../components/email_sender/AGENTS.md#gmail-app-password).
+
+Runs from LangGraph Studio send too, unless `send_email` is turned off.
+
+To change a setting, set it in LangGraph Studio, or pass `Context(...)` to `graph.invoke`; the
+command above uses the defaults, apart from `--no-send`.
+
+## Reruns
+
+- **Every run with sending on emails the digest**, including a rerun on the same day.
+- A rerun on the same day reuses the saved pages and cached extractions. To fetch a source again,
+  delete its file in `data/storage/irl-events-digest/pages/`.
+- The digest is saved as `data/storage/irl-events-digest/digests/digest_<run_date>.html` and `.txt`.
+
+## Notes
+
+- The calendars are listed in `digest/sources.py`; each becomes one `scrape_<name>` node.
+- Unread sites, as of 2026-12-24: Harvard Book Store (Cloudflare challenge), MIT Museum (429) and
+  Harvard FAS Science (Akamai block on every page tried). Nothing works around this.
+- `robots.txt`: Harvard Book Store disallows AI crawlers, and Harvard SEAS disallows the filtered
+  calendar URL used here. Check the terms of use before relying on either.
+- In the `events` table, a title or time changed by the site, or read differently on a later day,
+  adds a second row. Events are never removed, including cancelled ones.
+- Rows that failed validation or had low confidence go to `review_queue`, not `events`.
+
+## Reference
+
+<!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->
+
+### Settings
+
+`Context` (`context.py`): settings for a run. Fields left out use their defaults.
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `storage_root` | `str` | computed | Local path or bucket URL for saved pages and the extraction cache. Default: $IRL_EVENTS_DIGEST_STORAGE_ROOT, else data/storage/irl-events-digest. |
+| `database_url` | `str` | computed | SQLAlchemy URL for the events and review_queue tables. Default: $IRL_EVENTS_DIGEST_DATABASE_URL, else sqlite:///data/db/irl-events-digest/events.db. |
+| `model` | `str` | `'claude-haiku-5-5'` | Claude model used for extraction |
+| `run_date` | `date` | computed | First day of the 7-day window. Default: today in America/New_York. |
+| `use_unlocker` | `bool` | `False` | Fall back to Bright Data when a page is blocked (paid; off by default). Never used for sources that refuse automated requests. |
+| `send_email` | `bool` | `True` | Email the digest to $IRL_EVENTS_DIGEST_RECIPIENT; skipped when that is not set. Either way it is saved. |
+
+### `digest` tables
+
+**`events`** (`Event`): A row of the ``events`` table: one showing of one event on one calendar. Key: ``(source, title_key, start)``.
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `source` | `str` | required | The calendar it came from, e.g. MIT Open Learning. |
+| `title_key` | `str` | required | The title, lowercased without punctuation. |
+| `start` | `datetime` | required | Start time (stored in UTC); midnight US Eastern when all_day. |
+| `title` | `str` | required | The event's title, as written. |
+| `source_url` | `str` | required | The page the event was read from. |
+| `end` | `datetime \| None` | `None` | End time; null if not given. |
+| `all_day` | `bool` | `False` | True when there is no start time: all day, or time not listed. |
+| `location` | `str` | `''` | Venue or address; empty if not given. |
+| `price` | `str` | `''` | Price as written; empty if not given. |
+| `description` | `str` | `''` | Description; empty if not given. |
+| `signup_url` | `str` | `''` | Event or sign-up page; empty if not given. |
+| `extraction_confidence` | `float` | required | LLM confidence, 0-1; 1 for events parsed from a JSON API. |
+| `first_seen` | `date \| None` | `None` | Run date of the first run that found it. |
+
+**`review_queue`** (`ReviewItem`): A row that was not loaded, with the reason. Key: ``(source_file, item)``.
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `source_file` | `str` | required | Saved page the row came from. |
+| `item` | `int` | required | 1-based position among this file's review items. |
+| `source` | `str` | required | The calendar it came from. |
+| `kind` | `str` | required | validation_error or low_confidence. |
+| `reason` | `str` | required | Why the row was not loaded. |
+| `raw` | `dict[str, Any] \| str` | required | The row as the LLM or API returned it. |
+| `extraction_confidence` | `float \| None` | `None` | LLM confidence, 0-1. |
+
+<!-- interface:end -->

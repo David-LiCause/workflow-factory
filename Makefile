@@ -19,7 +19,7 @@ notebook: ## Open the marimo notebook for querying every workflow's data (dev/no
 conformance-test: ## Check every component, client and workflow against the standards (standards/conformance-tests)
 	uv run pytest standards/conformance-tests -q --tb=line
 
-interface: ## Write the Interface section of every client, component and workflow README
+interface: ## Write the generated parts of every client, component and workflow's docs
 	uv run python standards/conformance-tests/client_interface.py
 	uv run python standards/conformance-tests/component_interface.py
 	uv run python standards/conformance-tests/workflow_interface.py

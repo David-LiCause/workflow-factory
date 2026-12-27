@@ -1,7 +1,8 @@
-"""Read the component catalog from `components`.
+"""Read the catalog of a package: `components` or `clients`.
 
-Each component is a subpackage. Its summary and extra come from its `README.md`, its rules from
-`SPEC.md`, and its signatures from the names it exports (`__all__`), read with `inspect`.
+Each entry (one component or client) is a subpackage. Its summary comes from its `README.md`, its
+extra from `README.md` or `AGENTS.md`, its rules from `SPEC.md`, and its signatures from the names
+it exports (`__all__`), read with `inspect`.
 """
 
 import importlib
@@ -10,10 +11,10 @@ import logging
 import pkgutil
 import re
 from pathlib import Path
+from types import ModuleType
 from typing import ForwardRef
 
-import components as components_pkg
-from workflow_factory_api.contracts.components import ComponentDetail, ComponentSummary, Signature
+from workflow_factory_api.contracts.catalog import CatalogDetail, CatalogSummary, Signature
 
 log = logging.getLogger(__name__)
 
@@ -21,38 +22,38 @@ _EXTRA = re.compile(r"uv sync --extra (\w+)")
 _HEADER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 
 
-def component_names() -> list[str]:
-    """Subpackages of `components`, sorted."""
-    return sorted(m.name for m in pkgutil.iter_modules(components_pkg.__path__) if m.ispkg)
+def entry_names(package: ModuleType) -> list[str]:
+    """Subpackages of `package`, sorted."""
+    return sorted(m.name for m in pkgutil.iter_modules(package.__path__) if m.ispkg)
 
 
-def list_components() -> list[ComponentSummary]:
-    return [_summary(name, _read(name, "README.md")) for name in component_names()]
+def list_entries(package: ModuleType) -> list[CatalogSummary]:
+    return [_summary(package, name) for name in entry_names(package)]
 
 
-def get_component(name: str) -> ComponentDetail | None:
-    """The component's detail, or None if there's no component with that name."""
-    if name not in component_names():
+def get_entry(package: ModuleType, name: str) -> CatalogDetail | None:
+    """The entry's detail, or None if `package` has no entry with that name."""
+    if name not in entry_names(package):
         return None
-    readme = without_header(_read(name, "README.md"))
-    return ComponentDetail(
-        **_summary(name, readme).model_dump(),
+    readme = without_header(_read(package, name, "README.md"))
+    return CatalogDetail(
+        **_summary(package, name).model_dump(),
         readme=readme,
-        spec=_read(name, "SPEC.md"),
-        signatures=signatures(name),
+        spec=_read(package, name, "SPEC.md"),
+        signatures=signatures(package, name),
     )
 
 
-def signatures(name: str) -> list[Signature]:
+def signatures(package: ModuleType, name: str) -> list[Signature]:
     """Public signatures: exported functions, and exported classes with their public methods.
 
-    Exceptions are skipped. A component whose dependencies (its extra) aren't installed can't be
+    Exceptions are skipped. An entry whose dependencies (its extra) aren't installed can't be
     imported, so it has no signatures.
     """
     try:
-        module = importlib.import_module(f"{components_pkg.__name__}.{name}")
+        module = importlib.import_module(f"{package.__name__}.{name}")
     except ImportError as exc:
-        log.warning("Can't import component %s: %s", name, exc)
+        log.warning("Can't import %s.%s: %s", package.__name__, name, exc)
         return []
     result: list[Signature] = []
     for export in getattr(module, "__all__", []):
@@ -88,18 +89,21 @@ def summary_line(readme: str) -> str:
 
 
 def extra_name(readme: str) -> str | None:
-    """The optional extra the README says to install (`uv sync --extra <name>`)."""
+    """The optional extra the docs say to install (`uv sync --extra <name>`)."""
     match = _EXTRA.search(readme)
     return match.group(1) if match else None
 
 
-def _summary(name: str, readme: str) -> ComponentSummary:
-    return ComponentSummary(name=name, summary=summary_line(readme), extra=extra_name(readme))
+def _summary(package: ModuleType, name: str) -> CatalogSummary:
+    readme = _read(package, name, "README.md")
+    # Components list their dependencies in AGENTS.md, clients in README.md.
+    extra = extra_name(readme) or extra_name(_read(package, name, "AGENTS.md"))
+    return CatalogSummary(name=name, summary=summary_line(readme), extra=extra)
 
 
-def _read(name: str, filename: str) -> str:
-    """A file from the component's folder, or "" if it doesn't exist."""
-    for root in components_pkg.__path__:
+def _read(package: ModuleType, name: str, filename: str) -> str:
+    """A file from the entry's folder, or "" if it doesn't exist."""
+    for root in package.__path__:
         path = Path(root) / name / filename
         if path.is_file():
             return path.read_text(encoding="utf-8")

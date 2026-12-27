@@ -1,6 +1,6 @@
 // Workflows tab: /workflows is a grid of cards, one per workflow; /workflows/<id> is that
-// workflow's page, with Graph (the default), Docs and Evals tabs. The tab is in the URL
-// (?tab=docs, ?tab=evals), so links to any of them can be shared.
+// workflow's page, with Docs (the default), Evals, Cost metrics and Test coverage tabs. The tab is
+// in the URL (?tab=evals, ?tab=cost, ?tab=coverage), so links to any of them can be shared.
 
 import { useParams, useSearchParams } from "react-router";
 
@@ -10,28 +10,68 @@ import {
   type WorkflowDetail,
 } from "@/api/workflows";
 import { Markdown } from "@/components/Markdown";
-import { NotBuilt } from "@/components/NotBuilt";
 import {
   Breadcrumbs,
-  Callout,
   Card,
   CardGrid,
   ErrorText,
-  FactLine,
+  Notice,
   PageHead,
   Quiet,
   Tabs,
 } from "@/components/ui";
 
-import { MermaidGraph } from "./MermaidGraph";
+type Tab = "docs" | "evals" | "cost" | "coverage";
 
-type Tab = "graph" | "docs" | "evals";
+const TABS: { key: Tab; label: string }[] = [
+  { key: "docs", label: "Docs" },
+  { key: "evals", label: "Evals" },
+  { key: "cost", label: "Cost metrics" },
+  { key: "coverage", label: "Test coverage" },
+];
+
+// Tabs with no data behind them yet.
+const PLACEHOLDERS: Record<
+  Exclude<Tab, "docs">,
+  { title: string; missing: string }
+> = {
+  evals: {
+    title: "Evals aren't built yet",
+    missing: "This workflow's eval results will show here.",
+  },
+  cost: {
+    title: "Cost metrics aren't built yet",
+    missing: "What this workflow's runs cost will show here.",
+  },
+  coverage: {
+    title: "Test coverage isn't built yet",
+    missing: "How much of this workflow's code its tests cover will show here.",
+  },
+};
+
+/** The README without its title and Description section, which the top of the page already shows.
+ *  Headings inside code fences don't count. */
+function docsBody(readme: string): string {
+  let inFence = false;
+  let inDescription = false;
+  return readme
+    .split("\n")
+    .filter((line) => {
+      if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+      else if (!inFence && /^# /.test(line)) return false;
+      else if (!inFence && /^## /.test(line))
+        inDescription = /^## Description\s*$/.test(line);
+      return !inDescription;
+    })
+    .join("\n")
+    .trim();
+}
 
 export default function WorkflowsPage() {
   const { workflowId } = useParams();
   const [searchParams] = useSearchParams();
   const param = searchParams.get("tab");
-  const tab: Tab = param === "docs" || param === "evals" ? param : "graph";
+  const tab = TABS.find((t) => t.key === param)?.key ?? "docs";
   return workflowId ? (
     <WorkflowPage workflowId={workflowId} tab={tab} />
   ) : (
@@ -51,9 +91,8 @@ function WorkflowIndex() {
         }
       />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
-        Each one is a LangGraph graph under{" "}
-        <code className="font-mono text-[0.9em]">workflows/</code>. Open one for
-        its graph, docs and evals.
+        LangGraph workflows built from the shared components and clients. Click
+        into one to see its docs, evals, cost metrics and test coverage.
       </p>
       {workflows.isPending && <Quiet>Loading workflows…</Quiet>}
       {workflows.error && <ErrorText>{workflows.error.message}</ErrorText>}
@@ -65,18 +104,10 @@ function WorkflowIndex() {
               to={`/workflows/${w.id}`}
               name={w.name}
               description={w.description}
-              foot={`workflows/${w.project}`}
             />
           ))}
         </CardGrid>
       )}
-      <div className="mt-10 max-w-md">
-        <Callout title="Runs aren't recorded yet">
-          Run a workflow from the command line or LangGraph Studio (
-          <code className="font-mono text-[13px]">make studio</code>). Its
-          results show up here.
-        </Callout>
-      </div>
     </>
   );
 }
@@ -117,9 +148,6 @@ function WorkflowView({
         ]}
       />
       <PageHead title={workflow.name} />
-      <FactLine
-        facts={[`workflows/${workflow.project}`, `graph ${workflow.id}`]}
-      />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
         {workflow.description}
       </p>
@@ -127,49 +155,29 @@ function WorkflowView({
       <Tabs
         className="mt-8"
         label="Workflow"
-        tabs={[
-          { key: "graph", label: "Graph", to: base, current: tab === "graph" },
-          {
-            key: "docs",
-            label: "Docs",
-            to: `${base}?tab=docs`,
-            current: tab === "docs",
-          },
-          {
-            key: "evals",
-            label: "Evals",
-            to: `${base}?tab=evals`,
-            current: tab === "evals",
-          },
-        ]}
+        tabs={TABS.map(({ key, label }) => ({
+          key,
+          label,
+          to: key === "docs" ? base : `${base}?tab=${key}`,
+          current: tab === key,
+        }))}
       />
-
-      {tab === "graph" && (
-        <div className="mt-6 rounded-box border border-rule p-6 shadow-xs">
-          {workflow.graph_mermaid ? (
-            <MermaidGraph source={workflow.graph_mermaid} />
-          ) : (
-            <Quiet>The graph couldn't be loaded.</Quiet>
-          )}
-        </div>
-      )}
 
       {tab === "docs" && (
         <div className="pt-6">
           {workflow.readme ? (
-            <Markdown>{workflow.readme}</Markdown>
+            <Markdown>{docsBody(workflow.readme)}</Markdown>
           ) : (
             <Quiet>This workflow has no README.</Quiet>
           )}
         </div>
       )}
 
-      {tab === "evals" && (
+      {tab !== "docs" && (
         <div className="max-w-xl pt-6">
-          <NotBuilt
-            title="Workflow evals"
-            missing="The API doesn't report eval results for workflows yet. Once it does, they'll show here."
-          />
+          <Notice title={PLACEHOLDERS[tab].title}>
+            {PLACEHOLDERS[tab].missing}
+          </Notice>
         </div>
       )}
     </>

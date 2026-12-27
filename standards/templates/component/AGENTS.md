@@ -9,7 +9,8 @@ in one folder: code, README, tests and evals. The folder goes in
   __init__.py.jinja             # public API: the entry point and its models in __all__
   component_signature.py.jinja  # the entry point's input and output models (Pydantic)
   {{name}}.py.jinja             # the entry point: one function, returns Result[Output]
-  README.md.jinja               # header + the sections below
+  README.md.jinja               # for people: header + the sections below
+  AGENTS.md.jinja               # for agents: dependencies, LangGraph usage, notes
   tests/
     unit/
       test_{{name}}.py.jinja        # unit tests: always
@@ -28,10 +29,18 @@ The component `README.md` has a header and these sections:
 | Header | `requires_integration_tests` and `requires_evals`: which test types apply |
 | Description | 2–3 sentences: what it does and why |
 | Use cases | When to reach for it |
-| Interface | Generated from the code between markers: signature, docstring, input and output fields |
-| Dependencies | Extra to install, its packages, other components used, env vars and services |
+| Inputs | Generated from the code between markers: what the component takes |
+| Outputs | Generated between the same markers: what it returns, then the standard metrics |
 | Example | Minimal usage |
+| Limitations | Short bullets: gaps and failure modes a user of the output should know |
+
+Anything else goes in the component's `AGENTS.md`:
+
+| Section | Holds |
+| --- | --- |
+| Dependencies | Extra to install, its packages, other components used, env vars and services |
 | Using it in LangGraph | A thin node wrapper and the `add_node` line |
+| Notes | Behavior, tests and costs to know before changing it |
 
 ## Using it
 
@@ -40,7 +49,7 @@ The component `README.md` has a header and these sections:
 3. Fill in every `TODO`. Give every model field a description.
 4. Keep `tests/integration/` only when `requires_integration_tests: true`, and `evals/` only
    when `requires_evals: true`.
-5. Generate the README's Interface section:
+5. Generate the README's Inputs and Outputs:
    `uv run python standards/conformance-tests/component_interface.py`.
 6. Run `make conformance-test`.
 

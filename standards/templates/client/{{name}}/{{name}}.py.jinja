@@ -12,9 +12,14 @@ TODO_SETTING_VAR = "TODO_ENV_VAR"
 
 
 class {{Name}}:
-    """TODO: one line on what it connects to. This docstring goes into the README's Interface."""
+    """TODO: one line on what it connects to. This docstring goes into AGENTS.md."""
 
     def __init__(self, TODO_setting: str | None = None) -> None:
+        """TODO: one line on what it opens.
+
+        Args:
+            TODO_setting: TODO. This goes into the README's Parameters table.
+        """
         # Configuration only: the setting, or its env var when None. Open the connection here,
         # once; every method reuses it.
         self._TODO_setting = TODO_setting or os.environ.get(TODO_SETTING_VAR) or ""
@@ -22,7 +27,7 @@ class {{Name}}:
             raise ValueError(f"No TODO_setting: pass TODO_setting=... or set {TODO_SETTING_VAR}")
 
     def TODO_method(self, TODO_arg: str) -> str:
-        """TODO: one line on what it does. Takes and returns plain data or Pydantic models."""
+        """TODO: one line on what it does, for the README's Methods table. Takes and returns plain data or Pydantic models."""
         raise NotImplementedError
 
     def close(self) -> None:

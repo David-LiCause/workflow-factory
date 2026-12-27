@@ -1,4 +1,4 @@
-"""A client's interface, read from its code: check its shape, and generate its README section.
+"""A client's interface, read from its code: check its shape, and generate its docs.
 
 The interface is defined once, in the client's code: its one public class, that class's
 constructor and public methods, and the models and errors it exports (see
@@ -6,10 +6,11 @@ constructor and public methods, and the models and errors it exports (see
 
 - finds the client class (the one class in ``__all__`` that isn't a model or an error);
 - checks its shape (``problems``);
-- renders the README's Interface section from it (``render``), between two markers.
+- renders the README's Class section (``render``), and the full Python reference in
+  ``AGENTS.md`` (``render_reference``), each between two markers.
 
-Write every client README: ``uv run python standards/conformance-tests/client_interface.py``.
-The conformance tests use the same functions and fail when a README is out of date.
+Write every client's docs: ``uv run python standards/conformance-tests/client_interface.py``.
+The conformance tests use the same functions and fail when a file is out of date.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ import pkgutil
 import typing
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
@@ -74,6 +75,12 @@ def problems(cls: type) -> list[str]:
         found.append("the class needs a docstring")
     if "__init__" in vars(cls):
         found += [f"constructor: {p}" for p in _signature_problems(cls.__init__, docstring=False)]
+        described = _component.arg_descriptions(cls.__init__)
+        unexplained = [p.name for p in _params(cls.__init__) if p.name not in described]
+        if unexplained:
+            found.append(
+                f"constructor: the docstring's `Args:` section must describe: {unexplained}"
+            )
     public = methods(cls)
     if not public:
         found.append("needs at least one public method")
@@ -102,11 +109,62 @@ def _signature_problems(fn: Any, *, docstring: bool) -> list[str]:
     return found
 
 
-# --- rendering the README section ------------------------------------------------------------
+# --- rendering the docs ----------------------------------------------------------------------
 
 
 def render(cls: type, module: ModuleType) -> str:
-    """The Interface section for client ``cls``: constructor, methods, models and errors."""
+    """The README's Class section: how to create it, its parameters and its methods."""
+    parameters = "None."
+    if "__init__" in vars(cls) and (params := _params(cls.__init__)):
+        hints = typing.get_type_hints(cls.__init__)
+        described = _component.arg_descriptions(cls.__init__)
+        rows = [
+            [
+                f"`{p.name}`",
+                _component.plain_type(_without_none(hints[p.name], p)),
+                _default(p),
+                described[p.name],
+            ]
+            for p in params
+        ]
+        parameters = _component._table(["Name", "Type", "Default", "Description"], rows)
+    rows = [[f"`{n}`", _summary(fn), _takes(fn), _returns(fn)] for n, fn in methods(cls)]
+    table = _component._table(["Method", "What it does", "Takes", "Returns"], rows)
+    return "\n".join(
+        [
+            "## Class",
+            "",
+            "```python",
+            _call(cls),
+            "```",
+            "",
+            "### Parameters",
+            "",
+            parameters,
+            "",
+            "### Methods",
+            "",
+            table,
+        ]
+    )
+
+
+def _call(cls: type) -> str:
+    """How to create the client, without types: ``Storage(root)``."""
+    parts: list[str] = []
+    for p in _params(cls.__init__) if "__init__" in vars(cls) else []:
+        if p.kind is p.KEYWORD_ONLY and "*" not in parts:
+            parts.append("*")
+        default = "" if p.default is p.empty else f"={_component.py_repr(p.default)}"
+        parts.append(f"{p.name}{default}")
+    line = f"{cls.__name__}({', '.join(parts)})"
+    if len(line) > _MAX_LINE:
+        line = f"{cls.__name__}(\n" + "".join(f"    {p},\n" for p in parts) + ")"
+    return line
+
+
+def render_reference(cls: type, module: ModuleType) -> str:
+    """The Reference section of ``AGENTS.md``: signatures, methods, models and errors."""
     lines = [f"class {cls.__name__}:"]
     lines.append(_def("__init__", cls.__init__) if "__init__" in vars(cls) else "    ...")
     lines += [_def(name, fn) for name, fn in methods(cls)]
@@ -127,32 +185,72 @@ def render(cls: type, module: ModuleType) -> str:
     return "\n".join(parts)
 
 
-def update(readme: str, cls: type, module: ModuleType) -> str:
-    """``readme`` with the text between the markers replaced by ``render(cls, module)``."""
-    start, end = readme.find(START), readme.find(END)
+def _without_none(tp: Any, param: inspect.Parameter) -> Any:
+    """``X`` for an ``X | None = None`` parameter: its default already says it's optional."""
+    rest = [a for a in typing.get_args(tp) if a is not type(None)]
+    optional = param.default is None and len(rest) == 1
+    return rest[0] if optional and type(None) in typing.get_args(tp) else tp
+
+
+def _default(param: inspect.Parameter) -> str:
+    if param.default is param.empty:
+        return "required"
+    return "optional" if param.default is None else f"`{param.default}`"
+
+
+def _summary(fn: Any) -> str:
+    """The first paragraph of the docstring, on one line."""
+    first = (inspect.getdoc(fn) or "").split("\n\n")[0]
+    return " ".join(first.split()).replace("``", "`")
+
+
+def _takes(fn: Any) -> str:
+    names = [f"`{p.name}`" + ("" if p.default is p.empty else " (optional)") for p in _params(fn)]
+    return ", ".join(names) or "nothing"
+
+
+def _returns(fn: Any) -> str:
+    hints = typing.get_type_hints(fn)
+    if hints["return"] is type(None):
+        return "nothing"
+    text = _component.plain_type(hints["return"])
+    # A generic return is an instance of a model class the caller passes: name that parameter.
+    for name, tp in hints.items():
+        if typing.get_origin(tp) is type and isinstance(var := typing.get_args(tp)[0], TypeVar):
+            text = text.replace(f"`{var.__name__}`", f"`{name}`")
+    return text
+
+
+RENDER = {"README.md": render, "AGENTS.md": render_reference}
+
+
+def update(file: str, text: str, cls: type, module: ModuleType) -> str:
+    """``text`` of ``file`` with the part between the markers generated again."""
+    start, end = text.find(START), text.find(END)
     if start == -1 or end < start:
-        raise ValueError(f"README has no Interface markers: {START} ... {END}")
-    return f"{readme[: start + len(START)]}\n\n{render(cls, module)}\n\n{readme[end:]}"
+        raise ValueError(f"{file} has no interface markers: {START} ... {END}")
+    return f"{text[: start + len(START)]}\n\n{RENDER[file](cls, module)}\n\n{text[end:]}"
 
 
 def write_all() -> list[Path]:
-    """Update the README of every conforming client; return the READMEs changed."""
+    """Update the docs of every conforming client; return the files changed."""
     changed = []
     for info in pkgutil.iter_modules(clients_pkg.__path__):
         if not info.ispkg:
             continue
         module = importlib.import_module(f"{clients_pkg.__name__}.{info.name}")
         classes = client_classes(module)
-        readme = Path(clients_pkg.__path__[0]) / info.name / "README.md"
-        if len(classes) != 1 or problems(classes[0]) or not readme.is_file():
+        if len(classes) != 1 or problems(classes[0]):
             continue  # not conforming yet: the conformance tests say why
-        text = readme.read_text(encoding="utf-8")
-        if START not in text:
-            continue
-        new = update(text, classes[0], module)
-        if new != text:
-            readme.write_text(new, encoding="utf-8")
-            changed.append(readme)
+        for file in RENDER:
+            path = Path(clients_pkg.__path__[0]) / info.name / file
+            text = path.read_text(encoding="utf-8") if path.is_file() else ""
+            if START not in text:
+                continue
+            new = update(file, text, classes[0], module)
+            if new != text:
+                path.write_text(new, encoding="utf-8")
+                changed.append(path)
     return changed
 
 
