@@ -3,22 +3,22 @@
 
 Reusable pattern to set up a software factory for building LangGraph workflows. 
 
-One of the core challenges of moving to a software factory pattern for development is determining where and how a human-in-the-loop is required in the development process. This repo includes an opinionated pattern for creating a software factory for building LangGraph workflows, based on the following principles: 
- - Unified pattern for building LangGraph workflows using modular components and clents
- - Clear separation of the surface areas in the codebase that require human review vs do not require human review
- - Surface areas that require human review are narrowly scoped to the minimum amount of information required to maintain codebase
- - Strict conformance tests are applied through CI/CD checks to ensure that code changes adhere to the intended project structure and avoid drift
+A core challenge in moving to a software factory pattern is deciding where human review is needed in the development process. This repo includes an opinionated pattern for creating a software factory for building LangGraph workflows, based on the following principles:
+ - Consistent architecture: Every workflow is built the same way, from reusable components and clients.
+ - Clear review boundaries: There is a clear separation between the parts of the codebase that require human review and the parts that don't.
+ - Narrow scope for human review: Human review is narrowly scoped to the minimum amount of information required to maintain the codebase.
+ - Strict conformance tests: Conformance tests are applied through CI/CD checks to ensure that code changes adhere to the intended project structure and avoid drift.
 
 ## Workflow Architecture: Overview
 
-Each LangGraph workflow in this repo has the following structure: 
- - Workflows: Lightweight runner that contains the graph logic and manages the state of the workflow. The logic for each node of the graph is defined as re-usable components and clients. 
- - Components: Modular, re-usable components containing the logic for a single node in the workflow, structured as a Python function.  
- - Clients: Modular, re-usable clients that can be used across nodes in the workflow, structured as a Python class. 
+Each LangGraph workflow in this repo is structured as follows:
+ - Workflows: Lightweight orchestration layer that defines the graph (state, nodes and edges) and any workflow-specific logic, and calls components and clients for everything else.
+ - Components: Modular, reusable components containing the logic for a single node in the workflow, structured as Python functions.
+ - Clients: Modular, reusable clients that connect to outside systems, such as LLMs or databases, structured as Python classes.
 
-## Workflow Architecture: Human vs AI Scope
+## Workflow Architecture: Boundary for Human Review
 
-Every workflow, component and client is split into two scopes: a small human scope that is always reviewed, and an AI scope that is never manually reviewed.
+Every workflow, component and client has a clear boundary for human review. The scope of human review is kept intentionally narrow, and focused on alignment of product intent, eval metrics, cost metrics, and test coverage. The code and tests within each workflow/component/client are built and maintained by AI. 
 
 ![Human vs AI scope](docs/images/human-vs-ai-scope.svg)
 
