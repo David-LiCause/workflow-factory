@@ -1,0 +1,24 @@
+{
+  "counted_up_to": "2026-12-26",
+  "cases": [
+    {"name": "luminopia", "input": {"company_name": "Luminopia"},
+     "counts": {"de_novo": 1, "510k": 3}, "numbers": ["DEN210005"],
+     "applicants": ["Luminopia, Inc."]},
+    {"name": "pear_therapeutics", "input": {"company_name": "Pear Therapeutics"},
+     "counts": {"de_novo": 1, "510k": 2}, "numbers": ["DEN160018"],
+     "applicants": ["Pear Therapeutics, Inc."], "states": ["CA", "MA"]},
+    {"name": "viz_ai", "input": {"company_name": "Viz.ai"},
+     "total": 11, "applicants": ["Viz. Ai, Inc."]},
+    {"name": "paige", "input": {"company_name": "Paige"},
+     "total": 3, "numbers": ["DEN200080"], "applicants": ["Paige.Ai, Inc.", "Paige.Ai"]},
+    {"name": "aidoc", "input": {"company_name": "Aidoc"},
+     "total": 35, "applicants": ["Aidoc Medical , Ltd."], "page_size": 10},
+    {"name": "eko", "input": {"company_name": "Eko"},
+     "total": 10, "applicants": ["Eko Devices, Inc.", "Eko Health, Inc."],
+     "never_above_low": "Eko Scann AB"},
+    {"name": "dexcom", "input": {"company_name": "Dexcom"},
+     "counts": {"pma": 2, "510k_and_de_novo": 28}, "numbers": ["P050012", "P120005"],
+     "pma_records": 134, "applicants": ["Dexcom, Inc."]},
+    {"name": "abridge", "input": {"company_name": "Abridge"}, "total": 0}
+  ]
+}

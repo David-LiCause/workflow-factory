@@ -5271,6 +5271,10 @@ db = [
     { name = "pydantic" },
     { name = "sqlalchemy" },
 ]
+fda = [
+    { name = "httpx" },
+    { name = "pydantic" },
+]
 gemini = [
     { name = "genai-prices" },
     { name = "google-genai" },
@@ -5314,7 +5318,7 @@ dev = [
     { name = "python-dotenv" },
     { name = "ruff" },
     { name = "sqlglot" },
-    { name = "workflow-lab", extra = ["db", "gemini", "llm", "openai", "scraper", "sec", "storage"] },
+    { name = "workflow-lab", extra = ["db", "fda", "gemini", "llm", "openai", "scraper", "sec", "storage"] },
 ]
 
 [package.metadata]
@@ -5326,11 +5330,13 @@ requires-dist = [
     { name = "genai-prices", marker = "extra == 'llm'", specifier = ">=0.4.1" },
     { name = "genai-prices", marker = "extra == 'openai'", specifier = ">=0.4.1" },
     { name = "google-genai", marker = "extra == 'gemini'", specifier = ">=3.12.0" },
+    { name = "httpx", marker = "extra == 'fda'", specifier = ">=0.28.1" },
     { name = "httpx", marker = "extra == 'gemini'", specifier = ">=0.28.1" },
     { name = "httpx", marker = "extra == 'scraper'", specifier = ">=0.28.1" },
     { name = "httpx", marker = "extra == 'sec'", specifier = ">=0.28.1" },
     { name = "openai", marker = "extra == 'openai'", specifier = ">=3.59.0" },
     { name = "pydantic", marker = "extra == 'db'", specifier = ">=2.14.4" },
+    { name = "pydantic", marker = "extra == 'fda'", specifier = ">=2.14.4" },
     { name = "pydantic", marker = "extra == 'gemini'", specifier = ">=2.14.4" },
     { name = "pydantic", marker = "extra == 'llm'", specifier = ">=2.14.4" },
     { name = "pydantic", marker = "extra == 'openai'", specifier = ">=2.14.4" },
@@ -5340,7 +5346,7 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'openai'", specifier = ">=1.2.4" },
     { name = "sqlalchemy", marker = "extra == 'db'", specifier = ">=2.1.9" },
 ]
-provides-extras = ["storage", "db", "llm", "gemini", "openai", "scraper", "sec"]
+provides-extras = ["fda", "storage", "db", "llm", "gemini", "openai", "scraper", "sec"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -5354,7 +5360,7 @@ dev = [
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "ruff", specifier = ">=0.6" },
     { name = "sqlglot", specifier = ">=30.35.0" },
-    { name = "workflow-lab", extras = ["db", "gemini", "llm", "openai", "scraper", "sec", "storage"], editable = "." },
+    { name = "workflow-lab", extras = ["db", "fda", "gemini", "llm", "openai", "scraper", "sec", "storage"], editable = "." },
 ]
 
 [[package]]
