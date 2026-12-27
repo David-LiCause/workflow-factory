@@ -189,7 +189,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | Workflow | Runs | Does |
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
-| [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/` or `.claude/` changes |
+| [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
 | [`integration.yml`](.github/workflows/integration.yml) | By hand, from the Actions tab | Integration tests, which call live and paid services |
 
 ### Skills
