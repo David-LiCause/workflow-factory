@@ -151,21 +151,10 @@ Create the label if it doesn't exist. Then try the next issue. The owner answers
 
 ## 4. Open the pull request
 
-Write the description to a temporary file, using this format and keeping each part to a few lines:
-
-```markdown
-Closes #<issue>. **Stack:** <position> of <total>, merge after #<PR below>.
-
-## What changed
-
-## Assumptions
-<!-- Each choice the issue didn't settle, and why. "None" if there are none. -->
-
-## Acceptance criteria
-<!-- Each one from the issue, and how it was checked -->
-
-## Not run or left open
-```
+Write the description to a temporary file from the
+[pull request template](../../../.github/pull_request_template.md) (in the private repo,
+`workflow-factory/.github/pull_request_template.md`). Follow the limits in its comments, then delete
+the comments. Evals are paid, so mark them "Not run" and give the command.
 
 ```bash
 gh api repos/{owner}/{repo}/pulls -f title="<title>" -f head=<branch> \
