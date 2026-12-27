@@ -1,0 +1,5 @@
+{"hits":{"total":{"value":5,"relation":"eq"},"hits":[{"_id":"0001851745-21-000001:primary_doc.xml","_source":{"display_names":["Cohere Health Inc.  (CIK 0001851745)"],"file_date":"2021-04-14","form":"D","biz_locations":["Boston, MA"]}},
+{"_id":"0001851745-25-000001:primary_doc.xml","_source":{"display_names":["Cohere Health Inc.  (CIK 0001851745)"],"file_date":"2025-05-22","form":"D","biz_locations":["Boston, MA"]}},
+{"_id":"0001851745-24-000001:primary_doc.xml","_source":{"display_names":["Cohere Health Inc.  (CIK 0001851745)"],"file_date":"2024-02-01","form":"D","biz_locations":["Boston, MA"]}},
+{"_id":"0001715301-19-000002:primary_doc.xml","_source":{"display_names":["Medaptive Health, Inc.  (CIK 0001715301)"],"file_date":"2019-05-28","form":"D/A","biz_locations":["New York, NY"]}},
+{"_id":"0001715301-17-000001:primary_doc.xml","_source":{"display_names":["Medaptive Health, Inc.  (CIK 0001715301)"],"file_date":"2017-10-10","form":"D","biz_locations":["New York, NY"]}}]}}

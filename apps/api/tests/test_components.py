@@ -21,6 +21,7 @@ def test_lists_every_component():
     by_name = {c.name: c for c in components}
     assert set(by_name) == {
         "email_sender",
+        "sec_form_d",
         "text_to_structured_data",
         "web_research",
         "web_scraper",

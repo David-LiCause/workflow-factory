@@ -1,0 +1,9 @@
+{"hits":{"total":{"value":9,"relation":"eq"},"hits":[{"_id":"0001902685-22-000001:primary_doc.xml","_source":{"display_names":["EPQ LLC, Airtable FF PS  (CIK 0001902685)"],"file_date":"2022-01-05","form":"D","biz_locations":["Reno, NV"]}},
+{"_id":"0001734947-18-000001:primary_doc.xml","_source":{"display_names":["Caffeinated Capital Airtable SPV, LLC  (CIK 0001734947)"],"file_date":"2018-03-30","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001897014-21-000001:primary_doc.xml","_source":{"display_names":["Caffeinated Capital Airtable SPV V, LLC  (CIK 0001897014)"],"file_date":"2021-12-06","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001834821-20-000001:primary_doc.xml","_source":{"display_names":["Ethos Airtable, LLC  (CIK 0001834821)"],"file_date":"2020-12-09","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001806938-20-000001:primary_doc.xml","_source":{"display_names":["Caffeinated Capital Airtable SPV III, LLC  (CIK 0001806938)"],"file_date":"2020-03-18","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001847855-21-000001:primary_doc.xml","_source":{"display_names":["Caffeinated Capital Airtable SPV IV, LLC  (CIK 0001847855)"],"file_date":"2021-03-02","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001909141-22-000001:primary_doc.xml","_source":{"display_names":["Ethos Airtable Private Stock LLC  (CIK 0001909141)"],"file_date":"2022-03-23","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001753762-18-000001:primary_doc.xml","_source":{"display_names":["Caffeinated Capital Airtable SPV II, LLC  (CIK 0001753762)"],"file_date":"2018-11-05","form":"D","biz_locations":["San Francisco, CA"]}},
+{"_id":"0001834817-22-000001:primary_doc.xml","_source":{"display_names":["Ethos Astra Stock LLC  (CIK 0001834817)"],"file_date":"2022-03-28","form":"D","biz_locations":["San Francisco, CA"]}}]}}
