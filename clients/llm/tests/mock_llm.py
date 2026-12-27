@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, TypeVar
 
-from clients.llm import Message, Usage
+from clients.llm import Message, SearchResult, Usage
 
 S = TypeVar("S")
 
@@ -14,7 +14,9 @@ class MockLLM:
 
     ``replies`` answer ``complete``. ``structured_replies`` answer ``complete_structured``: each
     is an instance of the requested schema, a dict validated against it, or an exception to raise.
-    Every call of either kind is recorded in ``calls``, and adds ``input_tokens``,
+    ``search_replies`` answer ``search``: each is a ``SearchResult`` or an exception to raise. Its
+    searches are added to ``usage``, and its options are recorded in ``search_options``.
+    Every call of any kind is recorded in ``calls``, and adds ``input_tokens``,
     ``output_tokens`` and ``cost_usd`` (0 by default) to the ``usage`` it is given.
     """
 
@@ -23,6 +25,7 @@ class MockLLM:
         replies: list[Message | str] | None = None,
         *,
         structured_replies: list[Any] | None = None,
+        search_replies: list[SearchResult | BaseException] | None = None,
         model: str = "mock",
         input_tokens: int = 0,
         output_tokens: int = 0,
@@ -33,6 +36,8 @@ class MockLLM:
             for r in (replies or [])
         ]
         self._structured_replies = list(structured_replies or [])
+        self._search_replies = list(search_replies or [])
+        self.search_options: list[dict[str, Any]] = []
         self.model = model
         self.calls: list[list[Message]] = []
         self._per_call = Usage(
@@ -52,6 +57,30 @@ class MockLLM:
             raise reply
         if isinstance(reply, dict):
             return schema.model_validate(reply)  # type: ignore[attr-defined]
+        return reply
+
+    def search(
+        self,
+        messages: list[Message],
+        *,
+        max_searches: int,
+        allowed_domains: list[str] | None = None,
+        blocked_domains: list[str] | None = None,
+        usage: Usage | None = None,
+    ) -> SearchResult:
+        self._record(messages, usage)
+        self.search_options.append(
+            {
+                "max_searches": max_searches,
+                "allowed_domains": allowed_domains,
+                "blocked_domains": blocked_domains,
+            }
+        )
+        reply = self._search_replies.pop(0)
+        if isinstance(reply, BaseException):
+            raise reply
+        if usage is not None:
+            usage.searches += reply.searches
         return reply
 
     def _record(self, messages: list[Message], usage: Usage | None) -> None:

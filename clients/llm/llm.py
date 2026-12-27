@@ -1,4 +1,4 @@
-"""Claude client, using the Anthropic API's structured output."""
+"""Claude client, using the Anthropic API's structured output and web tools."""
 
 from __future__ import annotations
 
@@ -8,9 +8,13 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, Field
 
+from clients.llm.claude_search import search_claude
+from clients.llm.types import ClaudeError, SearchResult
+
 S = TypeVar("S", bound=BaseModel)
 
 DEFAULT_MODEL = "claude-haiku-5-5"
+SEARCH_FEE_USD = 0.01  # $10 per 1,000 web searches, on top of tokens
 
 _logger = logging.getLogger(__name__)
 
@@ -31,11 +35,8 @@ class Usage(BaseModel):
 
     input_tokens: int = Field(0, ge=0, description="Input tokens.")
     output_tokens: int = Field(0, ge=0, description="Output tokens, including thinking.")
-    cost_usd: float = Field(0.0, ge=0, description="Estimated cost in USD.")
-
-
-class ClaudeError(RuntimeError):
-    """Claude declined or could not finish the request."""
+    searches: int = Field(0, ge=0, description="Web searches that ran and were billed.")
+    cost_usd: float = Field(0.0, ge=0, description="Estimated cost in USD, with search fees.")
 
 
 class LLM:
@@ -109,9 +110,42 @@ class LLM:
             raise ClaudeError("Claude's reply had no text")
         return schema.model_validate_json(text)
 
-    def _add_usage(self, usage: Usage | None, response: Any) -> None:
-        """Add one request's tokens and cost to ``usage``. Priced per request, since some models
-        cost more per token for long prompts."""
+    def search(
+        self,
+        messages: list[Message],
+        *,
+        max_searches: int,
+        allowed_domains: list[str] | None = None,
+        blocked_domains: list[str] | None = None,
+        usage: Usage | None = None,
+    ) -> SearchResult:
+        """Answer ``messages`` by searching the web, with the sources of the answer.
+
+        At most ``max_searches`` searches are run. ``allowed_domains`` or ``blocked_domains``
+        (not both) limit the sites. Failed searches are returned in ``errors``, not raised.
+        The call's tokens, searches and cost are added to ``usage``, if given.
+        """
+        if max_searches < 1:
+            raise ValueError("max_searches must be at least 1")
+        if allowed_domains and blocked_domains:
+            raise ValueError("Set allowed_domains or blocked_domains, not both")
+
+        def record(response: Any, searches: int) -> None:
+            self._add_usage(usage, response, searches)
+            _check_stop(response)
+
+        return search_claude(
+            self._client,
+            {"model": self.model, "max_tokens": self.max_tokens, **_split(messages)},
+            max_searches=max_searches,
+            allowed_domains=allowed_domains,
+            blocked_domains=blocked_domains,
+            record=record,
+        )
+
+    def _add_usage(self, usage: Usage | None, response: Any, searches: int = 0) -> None:
+        """Add one request's tokens, searches and cost to ``usage``. Priced per request, since
+        some models cost more per token for long prompts."""
         if usage is None:
             return
         from genai_prices import Usage as PricedTokens
@@ -123,10 +157,12 @@ class LLM:
         )
         usage.input_tokens += response.usage.input_tokens
         usage.output_tokens += response.usage.output_tokens
+        usage.searches += searches
+        usage.cost_usd += searches * SEARCH_FEE_USD
         try:
             price = calc_price(tokens, self.model, provider_id="anthropic")
         except LookupError:
-            _logger.warning("No price for model %r; its cost is counted as 0", self.model)
+            _logger.warning("No price for model %r; its token cost is counted as 0", self.model)
             return
         usage.cost_usd += float(price.total_price)
 
