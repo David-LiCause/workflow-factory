@@ -6,16 +6,16 @@ requires_integration_tests: true  # talks to an API, website or database
 
 ## Description
 
-Claude through the Anthropic Messages API: plain text replies, structured replies validated
-against a Pydantic model, and answers from a web search with their sources. Components that need a model take it as a keyword-only `llm: LLM`
-parameter.
+Claude (through the Anthropic Messages API) or OpenAI models (through the Responses API): plain
+text replies, structured replies validated against a Pydantic model, and answers from a web search
+with their sources. Components that need a model take it as a keyword-only `llm: LLM` parameter.
 
 ## Use cases
 
 - Extract structured rows from text (`text_to_structured_data`).
 - Classify, summarize or answer questions inside a workflow node.
 - Answer a question from the web and say where the answer came from.
-- Switch models per workflow run through the `Context` model setting.
+- Switch models or providers per workflow run through the `Context` model setting.
 
 ## Interface
 
@@ -50,13 +50,15 @@ class LLM:
     ) -> SearchResult: ...
 ```
 
-Claude, through the Anthropic Messages API.
+Claude (the default) or an OpenAI model, chosen by the model name.
 
-``.env`` is loaded first if present. Credentials are then resolved by the Anthropic SDK, in
-order: ``api_key`` (if you pass one), ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the
-active ``ant auth login`` profile. So a key is optional on a machine signed in with ``ant``;
-set ``ANTHROPIC_API_KEY`` for unattended runs (CI, cloud jobs). Retries and timeouts are the
-Anthropic SDK's defaults.
+``"openai:<model>"`` uses the OpenAI Responses API; a name without a prefix is Claude,
+through the Anthropic Messages API. ``.env`` is loaded first if present. Claude credentials
+are resolved by the Anthropic SDK, in order: ``api_key`` (if you pass one),
+``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the active ``ant auth login`` profile. So a
+key is optional on a machine signed in with ``ant``; set ``ANTHROPIC_API_KEY`` for unattended
+runs (CI, cloud jobs). OpenAI needs ``api_key`` or ``OPENAI_API_KEY``. Retries and timeouts
+are the SDK's defaults.
 
 | Method | Description |
 | --- | --- |
@@ -93,7 +95,7 @@ Anthropic SDK's defaults.
 | --- | --- | --- | --- |
 | `url` | `str` | required | The page's address. |
 | `title` | `str` | `''` | The page's title. |
-| `quoted_text` | `str` | required | The text the answer quotes from the page. |
+| `quoted_text` | `str` | `''` | The text the answer quotes from the page. Empty with OpenAI. |
 
 **`Usage`**
 
@@ -107,6 +109,7 @@ Anthropic SDK's defaults.
 | Error | Raised when |
 | --- | --- |
 | `ClaudeError` | Claude declined or could not finish the request. |
+| `LLMError` | The model declined or could not finish the request, or the provider isn't set up. |
 | `WebSearchUnsupportedError` | The model or provider can't search the web, or web search is turned off. |
 
 <!-- interface:end -->
@@ -125,6 +128,28 @@ Anthropic SDK's defaults.
   [`genai-prices`](https://github.com/pydantic/genai-prices), not a bill. Without a `client=`, the
   latest prices are downloaded in the background; until then, or if that fails, the prices shipped
   with the package are used. A model it doesn't know counts tokens, with cost 0 and a warning.
+### Choosing a provider
+
+The model name picks the provider, so switching is one setting and callers don't change.
+
+| Model name | Provider | Install | Key |
+| --- | --- | --- | --- |
+| No prefix, e.g. `claude-haiku-5-5` (default) | Claude | `uv sync --extra llm` | `ANTHROPIC_API_KEY` or `ant auth login` |
+| `openai:<model>`, e.g. `openai:gpt-6-luna` | OpenAI | `uv sync --extra openai` | `OPENAI_API_KEY` |
+
+Any other prefix raises `ValueError`. There is no fallback from one provider to another.
+
+| Supports | Claude | OpenAI |
+| --- | --- | --- |
+| Text and structured replies | Yes | Yes (strict mode, so some schemas, such as free-form `dict` fields, are rejected) |
+| Web search, domain filters | Yes | Yes |
+| What `max_searches` caps | Searches; page fetches have their own limit | Searches, page opens and in-page finds together |
+| `Source.quoted_text` | The quoted page text | Empty: OpenAI cites a page without quoting it |
+| Refusal or cut-off reply raises | `ClaudeError` | `LLMError` |
+
+Catch `LLMError` to handle both. `web_research` catches only `ClaudeError`, so on OpenAI a refusal
+or cut-off reply raises out of it instead of returning `found=False`.
+
 ### Web search
 
 ```python
@@ -150,24 +175,29 @@ result.answer, result.sources, result.searches, result.errors
 - **Web pages are untrusted.** Tell the model in your system message not to follow instructions in
   them, and don't send secrets or private data in a search call: a page could try to make the
   model leak them through a search or fetch.
-- **Adding a provider:** `LLM.search` checks the arguments and returns the neutral types in
-  `types.py`. Everything Anthropic-specific is in `claude_search.py`. Write a matching adapter for
-  the new provider and choose it in `LLM.search`; callers don't change.
+- **OpenAI** uses its `web_search` tool. A search call is billed once, however many queries it
+  holds, and `searches` counts those calls. Opening a page isn't counted or charged a fee.
+- **Adding a provider:** add its prefix in `_choose_provider` (`llm.py`), write an adapter like
+  `openai_provider.py` that returns the neutral types in `types.py`, and choose it in `LLM`'s
+  methods. Callers don't change.
 
 ### Other notes
 
 - `model` is kept on the client (`llm.model`) for logging and cache keys.
-- `client=` takes a ready-made Anthropic client, for tests; normally leave it out.
+- `client=` takes a ready-made client of the model's provider, for tests; normally leave it out.
+- OpenAI requests are sent with `store=False`, so the replies aren't kept for retrieval.
 - Unit tests of code that uses an `LLM` pass `MockLLM` from
   `clients.llm.tests.mock_llm`: scripted replies, no API key.
 
 ## Dependencies
 
-- **Install:** `uv sync --extra llm`
-- **Packages:** `anthropic`, `genai-prices`, `pydantic`, `python-dotenv`
+- **Install:** `uv sync --extra llm` for Claude, `uv sync --extra openai` for OpenAI
+- **Packages:** `anthropic` (`llm` extra) or `openai` (`openai` extra), each with `genai-prices`,
+  `pydantic` and `python-dotenv`
 - **Env vars and services:** the Claude API. Credentials, in order: `api_key=...`,
   `ANTHROPIC_API_KEY` (in the environment or `.env`), `ANTHROPIC_AUTH_TOKEN`, or the active
-  `ant auth login` profile. Prices are downloaded from `genai-prices.pydantic.dev`.
+  `ant auth login` profile. For `openai:` models, the OpenAI API and `api_key=...` or
+  `OPENAI_API_KEY`. Prices are downloaded from `genai-prices.pydantic.dev`.
 
 ## Example
 

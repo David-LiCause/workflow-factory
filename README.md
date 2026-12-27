@@ -32,7 +32,7 @@ Each folder under `workflows/` and `apps/` is a uv workspace member with its own
 | Client | What it does | Extra |
 | --- | --- | --- |
 | [`database`](clients/database/README.md) | Store and read Pydantic rows in a SQL database: SQLite now, Postgres later by changing the URL | `db` |
-| [`llm`](clients/llm/README.md) | Claude through the Anthropic API: text and structured replies | `llm` |
+| [`llm`](clients/llm/README.md) | Claude or OpenAI: text, structured and web-search replies | `llm`, `openai` |
 | [`storage`](clients/storage/README.md) | Read, write and list files under one root: local path now, `s3://` / `gs://` later | `storage` |
 
 ### Components

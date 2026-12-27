@@ -12,7 +12,9 @@ class Source(BaseModel):
 
     url: str = Field(description="The page's address.")
     title: str = Field("", description="The page's title.")
-    quoted_text: str = Field(description="The text the answer quotes from the page.")
+    quoted_text: str = Field(
+        "", description="The text the answer quotes from the page. Empty with OpenAI."
+    )
 
 
 class SearchError(BaseModel):
@@ -31,7 +33,11 @@ class SearchResult(BaseModel):
     errors: list[SearchError] = Field([], description="Searches and page fetches that failed.")
 
 
-class ClaudeError(RuntimeError):
+class LLMError(RuntimeError):
+    """The model declined or could not finish the request, or the provider isn't set up."""
+
+
+class ClaudeError(LLMError):
     """Claude declined or could not finish the request."""
 
 
