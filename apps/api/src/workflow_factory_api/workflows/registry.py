@@ -16,7 +16,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from workflow_factory_api.components.catalog import without_header
+from workflow_factory_api.catalog import without_header
 
 ROOT_VAR = "WORKFLOW_FACTORY_ROOT"
 
@@ -37,7 +37,8 @@ class WorkflowEntry:
 
     @property
     def name(self) -> str:
-        return f"{_humanize(self.project)}: {_humanize(self.workflow)}"
+        """The workflow's one title: its folder name, which is also its README's first line."""
+        return self.project
 
     @property
     def readme(self) -> str:
@@ -48,11 +49,6 @@ class WorkflowEntry:
     @property
     def description(self) -> str:
         return readme_summary(self.readme)
-
-
-def _humanize(slug: str) -> str:
-    text = slug.replace("-", " ").replace("_", " ")
-    return text[:1].upper() + text[1:]
 
 
 def readme_summary(readme: str) -> str:

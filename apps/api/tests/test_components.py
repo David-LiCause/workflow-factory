@@ -3,21 +3,16 @@
 import pytest
 from fastapi.testclient import TestClient
 
-import clients
-from workflow_factory_api.components import catalog
-from workflow_factory_api.components.catalog import extra_name, summary_line
-from workflow_factory_api.contracts.components import (
-    ComponentDetail,
-    ComponentEvals,
-    ComponentSummary,
-)
+from workflow_factory_api.catalog import extra_name, summary_line
+from workflow_factory_api.contracts.catalog import CatalogDetail, CatalogSummary
+from workflow_factory_api.contracts.components import ComponentEvals
 from workflow_factory_api.main import app
 
 client = TestClient(app)
 
 
 def test_lists_every_component():
-    components = [ComponentSummary.model_validate(c) for c in client.get("/api/components").json()]
+    components = [CatalogSummary.model_validate(c) for c in client.get("/api/components").json()]
     by_name = {c.name: c for c in components}
     assert set(by_name) == {
         "email_sender",
@@ -35,28 +30,18 @@ def test_lists_every_component():
 
 
 def test_detail_has_readme_spec_and_signatures():
-    detail = ComponentDetail.model_validate(client.get("/api/components/web_scraper").json())
+    detail = CatalogDetail.model_validate(client.get("/api/components/web_scraper").json())
     assert detail.extra == "scraper"
     assert detail.readme.startswith("# web_scraper")
     assert detail.spec.startswith("# web_scraper")
     assert "WebScraperInput" in {s.name for s in detail.signatures}
 
 
-def test_class_signatures(monkeypatch):
-    # No component exports a class with methods or an exception, so read a client's.
-    monkeypatch.setattr(catalog, "components_pkg", clients)
-    sigs = {s.name: s for s in catalog.signatures("storage")}
-    assert "Storage" in sigs
-    # self dropped, string annotations unquoted
-    assert sigs["Storage.write_text"].signature == "(path: str, text: str) -> None"
-    assert "PathEscapesRootError" not in sigs  # exceptions skipped
-
-
 def test_entry_point_signatures():
-    detail = ComponentDetail.model_validate(client.get("/api/components/web_scraper").json())
+    detail = CatalogDetail.model_validate(client.get("/api/components/web_scraper").json())
     sigs = {s.name: s.signature for s in detail.signatures}
     assert sigs["web_scraper"] == "(input: WebScraperInput) -> Result[WebScraperOutput]"
-    detail = ComponentDetail.model_validate(
+    detail = CatalogDetail.model_validate(
         client.get("/api/components/text_to_structured_data").json()
     )
     assert "text_to_structured_data" in {s.name for s in detail.signatures}

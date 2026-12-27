@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class WorkflowSummary(BaseModel):
     id: str  # graph id in langgraph.json, e.g. "healthtech_news_collect"
     project: str  # folder under workflows/, e.g. "healthtech-news-events"
-    name: str  # display name
+    name: str  # title: the folder name, as in `project`
     description: str
 
 

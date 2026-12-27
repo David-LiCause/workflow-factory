@@ -1,6 +1,6 @@
-// App shell: a fixed sidebar with the name and the two tabs (a top bar on narrow screens), then the page.
+// App shell: a fixed sidebar with the name and the three tabs (a top bar on narrow screens), then the page.
 
-import { RiFlowChart, RiStackLine, type RemixiconComponentType } from "@remixicon/react"
+import { RiFlowChart, RiPlugLine, RiStackLine, type RemixiconComponentType } from "@remixicon/react"
 import { Link, NavLink, Outlet } from "react-router"
 
 import { cx, focusRing } from "@/lib/utils"
@@ -8,6 +8,7 @@ import { cx, focusRing } from "@/lib/utils"
 const navigation: { name: string; to: string; icon: RemixiconComponentType }[] = [
   { name: "Workflows", to: "/workflows", icon: RiFlowChart },
   { name: "Components", to: "/components", icon: RiStackLine },
+  { name: "Clients", to: "/clients", icon: RiPlugLine },
 ]
 
 function NavItems({ className }: { className?: string }) {

@@ -1,12 +1,24 @@
 // Renders Markdown (READMEs, SPECs, digests) in the app's style, with GitHub-flavored tables.
-// Styled per element, so no typography plugin is needed. `CollapsibleMarkdown` shows the first
+// Mermaid code blocks are drawn as graphs. Styled per element, so no typography plugin is needed. `CollapsibleMarkdown` shows the first
 // part of a long document, cut between blocks, never through a line.
 
 import { useState } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
+import { MermaidGraph } from "@/components/MermaidGraph"
 import { TextButton } from "@/components/ui"
+
+type MdNode = { type: string; value?: string; children?: MdNode[] }
+
+/** Drops HTML comments (such as the README generator's markers), which would show as text. */
+function remarkDropComments() {
+  const drop = (node: MdNode) => {
+    node.children = node.children?.filter((c) => !(c.type === "html" && /^\s*<!--[\s\S]*-->\s*$/.test(c.value ?? "")))
+    node.children?.forEach(drop)
+  }
+  return drop
+}
 
 const components: Components = {
   h1: ({ node: _, ...props }) => (
@@ -30,19 +42,30 @@ const components: Components = {
   code: ({ node: _, ...props }) => (
     <code className="rounded-[3px] bg-surface px-1 py-px font-mono text-[0.85em] [overflow-wrap:anywhere]" {...props} />
   ),
-  pre: ({ node: _, ...props }) => (
-    <pre
-      className="my-4 overflow-x-auto rounded-box bg-surface p-4 font-mono text-[13px]/5 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[13px] [&>code]:[overflow-wrap:normal]"
-      {...props}
-    />
-  ),
+  pre: ({ node, ...props }) => {
+    const code = node?.children[0]
+    if (code?.type === "element" && String(code.properties.className).includes("language-mermaid")) {
+      const source = code.children.map((c) => (c.type === "text" ? c.value : "")).join("")
+      return (
+        <div className="my-4 rounded-box border border-rule p-6 shadow-xs">
+          <MermaidGraph source={source} />
+        </div>
+      )
+    }
+    return (
+      <pre
+        className="my-4 overflow-x-auto rounded-box bg-surface p-4 font-mono text-[13px]/5 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[13px] [&>code]:[overflow-wrap:normal]"
+        {...props}
+      />
+    )
+  },
   blockquote: ({ node: _, ...props }) => (
     <blockquote className="my-4 max-w-[60ch] border-y border-rule py-2 text-quiet" {...props} />
   ),
   table: ({ node: _, ...props }) => (
     <div className="my-4 overflow-x-auto">
       <table
-        className="w-full min-w-max border-collapse text-left text-sm [&_code]:whitespace-nowrap [&_code]:[overflow-wrap:normal]"
+        className="w-full min-w-[640px] border-collapse text-left text-sm [&_code]:whitespace-nowrap [&_code]:[overflow-wrap:normal]"
         {...props}
       />
     </div>
@@ -60,7 +83,7 @@ const components: Components = {
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="min-w-0 text-detail text-ink">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkDropComments]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

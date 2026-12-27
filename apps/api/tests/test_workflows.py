@@ -78,7 +78,7 @@ def test_list_workflows(workspace):
     assert workflow == {
         "id": WORKFLOW_ID,
         "project": "healthtech-news-events",
-        "name": "Healthtech news events: Collect",
+        "name": "healthtech-news-events",
         "description": "Tracks funding rounds and layoffs, from news sites.",
     }
 

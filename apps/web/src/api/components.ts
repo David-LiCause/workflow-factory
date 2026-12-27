@@ -1,26 +1,10 @@
-// Components tab contracts: mirror apps/api/src/workflow_factory_api/contracts/components.py.
+// Components tab hooks, and evals contracts that mirror
+// apps/api/src/workflow_factory_api/contracts/components.py. The catalog contracts are in catalog.ts.
 
 import { useQuery } from "@tanstack/react-query"
 
+import type { CatalogDetail, CatalogSummary } from "@/api/catalog"
 import { apiGet } from "@/lib/api"
-
-export interface ComponentSummary {
-  name: string // package folder, e.g. "web_scraper"
-  summary: string
-  extra: string | null
-}
-
-export interface Signature {
-  name: string
-  signature: string
-  doc: string
-}
-
-export interface ComponentDetail extends ComponentSummary {
-  readme: string // Markdown
-  spec: string // Markdown
-  signatures: Signature[]
-}
 
 export interface EvalResult {
   name: string
@@ -39,14 +23,14 @@ export interface ComponentEvals {
 export function useComponents() {
   return useQuery({
     queryKey: ["components"],
-    queryFn: () => apiGet<ComponentSummary[]>("/components"),
+    queryFn: () => apiGet<CatalogSummary[]>("/components"),
   })
 }
 
 export function useComponent(name: string | undefined) {
   return useQuery({
     queryKey: ["components", name],
-    queryFn: () => apiGet<ComponentDetail>(`/components/${name}`),
+    queryFn: () => apiGet<CatalogDetail>(`/components/${name}`),
     enabled: !!name,
   })
 }

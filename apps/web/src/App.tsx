@@ -3,6 +3,7 @@
 import { Navigate, Route, Routes } from "react-router"
 
 import { AppLayout } from "@/components/layout/AppLayout"
+import ClientsPage from "@/pages/clients/ClientsPage"
 import ComponentsPage from "@/pages/components/ComponentsPage"
 import WorkflowsPage from "@/pages/workflows/WorkflowsPage"
 
@@ -13,6 +14,7 @@ export default function App() {
         <Route index element={<Navigate to="/workflows" replace />} />
         <Route path="workflows/:workflowId?" element={<WorkflowsPage />} />
         <Route path="components/:componentName?" element={<ComponentsPage />} />
+        <Route path="clients/:clientName?" element={<ClientsPage />} />
         <Route path="*" element={<Navigate to="/workflows" replace />} />
       </Route>
     </Routes>

@@ -37,7 +37,7 @@ out to be wrong.
 
 ## 2. Build
 
-1. Copy the template, following its [README](../../../standards/templates/client/README.md).
+1. Copy the template, following its [AGENTS.md](../../../standards/templates/client/AGENTS.md).
 2. Write the constructor and methods:
    - **Only the operations needed now,** usually one method for each official call.
    - **Official names** for methods, parameters and settings, in snake_case, and its usual env vars.

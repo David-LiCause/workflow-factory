@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, FastAPI
 
-from workflow_factory_api.routes import components, workflows
+from workflow_factory_api.routes import clients, components, workflows
 
 app = FastAPI(title="workflow-factory API")
 
@@ -16,4 +16,5 @@ def health() -> dict[str, str]:
 
 api.include_router(workflows.router)
 api.include_router(components.router)
+api.include_router(clients.router)
 app.include_router(api)

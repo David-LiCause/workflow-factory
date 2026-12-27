@@ -3,7 +3,7 @@
 
 import { Fragment, type ReactNode } from "react"
 
-import type { ComponentDetail } from "@/api/components"
+import type { CatalogDetail } from "@/api/catalog"
 import { Markdown } from "@/components/Markdown"
 import { Quiet, Section } from "@/components/ui"
 
@@ -42,7 +42,7 @@ function codeBlocks(markdown: string): string {
   return (markdown.match(/^```[\s\S]*?^```/gm) ?? []).join("\n\n")
 }
 
-export function ComponentDocs({ component }: { component: ComponentDetail }) {
+export function ComponentDocs({ component }: { component: CatalogDetail }) {
   const { sections } = readmeSections(component.readme)
   const useCases = sections["Use cases"]
   const signature = sections["Signature"] && codeBlocks(sections["Signature"])

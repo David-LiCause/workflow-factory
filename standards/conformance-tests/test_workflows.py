@@ -1,7 +1,7 @@
 """Conformance tests: every workflow project follows standards/docs/workflow.md and the template.
 
 Run: `make conformance-test`. Each test runs once per project under workflows/; a failure names
-the project and what to fix. README and test-file helpers are shared with test_components.py.
+the project and what to fix. Header, section and test-file helpers come from test_components.py.
 
 To check another repo's workflows, set WORKFLOW_ROOT to its root (see standards/docs/workflow.md).
 """
@@ -9,6 +9,8 @@ To check another repo's workflows, set WORKFLOW_ROOT to its root (see standards/
 from __future__ import annotations
 
 import importlib.util
+import re
+from fnmatch import fnmatchcase
 from pathlib import Path
 from types import ModuleType
 
@@ -28,17 +30,22 @@ def _load(name: str) -> ModuleType:
 interface = _load("workflow_interface")
 shared = _load("test_components")  # README parsing and test-file helpers
 
-TEMPLATE_README = (
-    interface.STANDARDS_ROOT / "standards/templates/workflow/{{project}}/README.md.jinja"
-)
-REQUIRED_SECTIONS = [
-    title for title, _ in shared.sections(shared.split_header(TEMPLATE_README.read_text())[1])
-]
+TEMPLATE = interface.STANDARDS_ROOT / "standards/templates/workflow/{{project}}"
+DOCS = ("README.md", "AGENTS.md")
+REQUIRED_SECTIONS = {
+    file: [
+        title
+        for title, _ in shared.sections(
+            shared.split_header((TEMPLATE / f"{file}.jinja").read_text())[1]
+        )
+    ]
+    for file in DOCS
+}
 WORKFLOW_FILES = ("__init__.py", "__main__.py", "graph.py", "state.py", "nodes.py")
 
 
 class Header(BaseModel):
-    """The README header: which test types the project needs."""
+    """The AGENTS.md header: which test types the project needs."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -53,15 +60,38 @@ def project_dir(project: str) -> Path:
     return interface.WORKFLOWS_DIR / project
 
 
+def doc_text(project: str, file: str) -> str:
+    path = project_dir(project) / file
+    if not path.is_file():
+        pytest.fail(f"{project}: no {file}")
+    return path.read_text()
+
+
 def header_of(project: str) -> Header:
-    """The project's parsed header, or fail pointing at test_readme_header."""
-    readme = project_dir(project) / "README.md"
-    raw = shared.split_header(readme.read_text())[0] if readme.is_file() else None
+    """The project's parsed header, or fail pointing at test_agents_header."""
+    raw = shared.split_header(doc_text(project, "AGENTS.md"))[0]
     try:
         return Header.model_validate(raw or {})
     except ValidationError:
         pass
-    pytest.fail(f"{project}: README.md header is missing or invalid; see test_readme_header")
+    pytest.fail(f"{project}: AGENTS.md header is missing or invalid; see test_agents_header")
+
+
+def listed_names(readme: str, section: str, column: str) -> list[str]:
+    """The `code` names in the first column of a README section's tables headed ``column``."""
+    content = dict(shared.sections(shared.split_header(readme)[1])).get(section, "")
+    names: list[str] = []
+    in_table = False
+    for line in content.splitlines():
+        if not line.startswith("|"):
+            in_table = False
+            continue
+        cell = line.strip("|").split("|")[0].strip()
+        if cell == column:
+            in_table = True
+        elif in_table:
+            names += re.findall(r"`([^`]+)`", cell)
+    return names
 
 
 def workflows_of(project: str) -> list[str]:
@@ -80,7 +110,7 @@ pytestmark = pytest.mark.parametrize("project", interface.projects())
 def test_required_files(project: str) -> None:
     package = interface.package_dir(project)
     required = [
-        project_dir(project) / "README.md",
+        *(project_dir(project) / file for file in DOCS),
         package / "__init__.py",
         package / "context.py",
         package / "models.py",
@@ -92,14 +122,11 @@ def test_required_files(project: str) -> None:
     assert not missing, f"{project}: missing {', '.join(missing)}"
 
 
-def test_readme_header(project: str) -> None:
-    readme = project_dir(project) / "README.md"
-    if not readme.is_file():
-        pytest.fail(f"{project}: no README.md")
-    raw = shared.split_header(readme.read_text())[0]
+def test_agents_header(project: str) -> None:
+    raw = shared.split_header(doc_text(project, "AGENTS.md"))[0]
     if raw is None:
         pytest.fail(
-            f"{project}: README.md has no header. Start it with a `---` block holding "
+            f"{project}: AGENTS.md has no header. Start it with a `---` block holding "
             "requires_integration_tests and requires_evals (true/false)."
         )
     try:
@@ -108,22 +135,46 @@ def test_readme_header(project: str) -> None:
         errors = "; ".join(f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in e.errors())
     else:
         return
-    pytest.fail(f"{project}: README.md header is invalid: {errors}")
+    pytest.fail(f"{project}: AGENTS.md header is invalid: {errors}")
 
 
-def test_readme_sections(project: str) -> None:
-    readme = project_dir(project) / "README.md"
-    if not readme.is_file():
-        pytest.fail(f"{project}: no README.md")
-    text = readme.read_text()
+def test_readme_title(project: str) -> None:
+    body = shared.split_header(doc_text(project, "README.md"))[1]
+    first = next((line.strip() for line in body.splitlines() if line.strip()), "")
+    assert first == f"# {project}", (
+        f"{project}: README.md must start with the folder name, `# {project}`. Found: {first!r}"
+    )
+
+
+@pytest.mark.parametrize("file", DOCS)
+def test_doc_sections(project: str, file: str) -> None:
+    text = doc_text(project, file)
     found = shared.sections(shared.split_header(text)[1])
     titles = [title for title, _ in found]
-    assert titles == REQUIRED_SECTIONS, (
-        f"{project}: README.md sections must be, in order: {REQUIRED_SECTIONS}. Found: {titles}"
+    assert titles == REQUIRED_SECTIONS[file], (
+        f"{project}: {file} sections must be, in order: {REQUIRED_SECTIONS[file]}. Found: {titles}"
     )
     empty = [title for title, content in found if not content]
-    assert not empty, f"{project}: README.md sections are empty: {empty}"
-    assert "TODO" not in text, f"{project}: README.md still has a TODO"
+    assert not empty, f"{project}: {file} sections are empty: {empty}"
+    assert "TODO" not in text, f"{project}: {file} still has a TODO"
+
+
+def test_steps_cover_every_node(project: str) -> None:
+    nodes = interface.node_names(project)
+    listed = listed_names(doc_text(project, "README.md"), "Steps", "Node")
+    missing = sorted(n for n in nodes if not any(fnmatchcase(n, name) for name in listed))
+    assert not missing, (
+        f"{project}: README.md's Steps table needs a row for: {', '.join(missing)}. "
+        "One row can cover similar nodes, e.g. `scrape_*`."
+    )
+    unknown = [name for name in listed if not any(fnmatchcase(n, name) for n in nodes)]
+    assert not unknown, f"{project}: README.md's Steps lists nodes not in a graph: {unknown}"
+
+
+def test_params_are_settings(project: str) -> None:
+    listed = listed_names(doc_text(project, "README.md"), "Params", "Param")
+    unknown = [p for p in listed if p not in interface.context_class(project).model_fields]
+    assert not unknown, f"{project}: README.md's Params aren't fields of Context: {unknown}"
 
 
 def test_registered(project: str) -> None:
@@ -204,12 +255,13 @@ def test_evals(project: str) -> None:
         )
 
 
-def test_readme_interface_current(project: str) -> None:
+@pytest.mark.parametrize("file", DOCS)
+def test_generated_docs_current(project: str, file: str) -> None:
     if not interface.conforms(project):
         pytest.fail(f"{project}: fix the shape first; see test_context_shape, test_workflow_shape")
-    text = (project_dir(project) / "README.md").read_text()
-    if interface.START not in text or interface.END not in text:
-        pytest.fail(f"{project}: README.md Interface section needs the markers from the template")
-    assert interface.update(text, project) == text, (
-        f"{project}: README.md Interface section is out of date. Run: make interface"
+    text = doc_text(project, file)
+    if not interface.has_markers(text, file):
+        pytest.fail(f"{project}: {file} needs the generated-block markers from the template")
+    assert interface.update(text, project, file) == text, (
+        f"{project}: {file}'s generated block is out of date. Run: make interface"
     )

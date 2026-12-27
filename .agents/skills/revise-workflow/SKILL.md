@@ -5,8 +5,8 @@ description: Revise an existing workflow-factory workflow, either to change its 
 
 # Revise workflow
 
-Read [`workflow.md`](../../../standards/docs/workflow.md), then the project's README, graph, nodes
-and tests.
+Read [`workflow.md`](../../../standards/docs/workflow.md), then the project's `README.md`,
+`AGENTS.md`, graph, nodes and tests.
 
 In a repo that includes workflow-factory as a submodule, such as `workflow-factory-private`, the files
 linked here are under `workflow-factory/`, for example `workflow-factory/standards/docs/workflow.md`.
@@ -34,7 +34,7 @@ workflow-factory repo.
    Agree a plan with the user first. Never drop or rebuild a table that holds data without their
    say-so.
 3. Update the tests first, and check the new ones fail. Then change the code until they pass.
-4. Update the project's README and build the agreed measures: add eval cases for new AI behavior, or
+4. Update the project's `README.md` and `AGENTS.md`, and build the agreed measures: add eval cases for new AI behavior, or
    known cases to the tests if there's no AI. Never edit the root `README.md`: it's written by a
    human. If the repo has the web app, check whether its dashboards
    (`apps/api/src/workflow_factory_api/workflows/dashboards.py`) use anything you changed.
@@ -58,7 +58,7 @@ between runs isn't a gain. Don't write code or prompts that only fit the eval ca
 ## Check
 
 ```bash
-make interface   # writes the README Interface section
+make interface   # writes the generated parts of README.md and AGENTS.md
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

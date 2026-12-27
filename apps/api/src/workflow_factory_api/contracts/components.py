@@ -1,27 +1,12 @@
-"""Components tab contracts. Mirrored in `apps/web/src/api/components.ts`."""
+"""Component evals contracts. Mirrored in `apps/web/src/api/components.ts`.
+
+The catalog itself (summaries and details) uses `contracts/catalog.py`.
+"""
 
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
-
-
-class ComponentSummary(BaseModel):
-    name: str  # package folder, e.g. "web_scraper"
-    summary: str  # one line
-    extra: str | None  # optional extra it needs, e.g. "scraper"
-
-
-class Signature(BaseModel):
-    name: str  # e.g. "Storage.write"
-    signature: str  # e.g. "(self, path: str, data: bytes) -> None"
-    doc: str
-
-
-class ComponentDetail(ComponentSummary):
-    readme: str  # Markdown
-    spec: str  # Markdown
-    signatures: list[Signature]
 
 
 class EvalResult(BaseModel):

@@ -1,7 +1,7 @@
 # apps
 
-The workflow-factory app: a read-only web UI with two tabs, **Workflows** (each workflow's results)
-and **Components** (the component catalog and its evals).
+The workflow-factory app: a read-only web UI with three tabs: **Workflows** (each workflow's
+results), **Components** (the component catalog and its evals) and **Clients** (the client catalog).
 
 ```
 api/   # FastAPI, uv workspace member (workflow-factory-api)
@@ -18,11 +18,13 @@ npm --prefix apps/web run build # typecheck + build
 ## What's built
 
 - **Workflows tab:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
-  dashboard (KPI cards and charts from a per-workflow config), a table browser over its database
-  (paged, searchable, read-only), its graph (Mermaid) and its README.
+  description and four tabs: **Docs** (its README from Steps on, with the graph drawn), and **Evals**, **Cost
+  metrics** and **Test coverage**, which are placeholders for now.
 - **Components tab:** each `components` component with an **Info** view (public
   signatures, README, SPEC) and an **Evals** view, which shows "Not built yet".
-- **API:** read-only routes for both tabs (see Contracts), with pytest tests against temp SQLite
+- **Clients tab:** each client in `clients` with its description, use cases, interface, example and
+  LangGraph usage, read from its README. Clients have no evals.
+- **API:** read-only routes for all tabs (see Contracts), with pytest tests against temp SQLite
   files.
 
 ## Planned (not built yet)
@@ -54,9 +56,11 @@ TypeScript types (with TanStack Query hooks) in `web/src/api/`. Change both side
 | `GET /api/workflows/{id}` | `WorkflowDetail` |
 | `GET /api/workflows/{id}/tables/{table}?page&page_size&search` | `TableRows` |
 | `GET /api/workflows/{id}/dashboard` | `Dashboard` |
-| `GET /api/components` | `ComponentSummary[]` |
-| `GET /api/components/{name}` | `ComponentDetail` |
+| `GET /api/components` | `CatalogSummary[]` |
+| `GET /api/components/{name}` | `CatalogDetail` |
 | `GET /api/components/{name}/evals` | `ComponentEvals` (`status: "not_built"` until evals exist) |
+| `GET /api/clients` | `CatalogSummary[]` |
+| `GET /api/clients/{name}` | `CatalogDetail` |
 
 ## File ownership
 
@@ -66,8 +70,9 @@ agreement.
 | Owner | Files |
 | --- | --- |
 | Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
-| Components | `api/src/workflow_factory_api/{contracts,routes}/components.py`, `api/src/workflow_factory_api/components/` (new modules), `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
-| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Components | `api/src/workflow_factory_api/{contracts,routes}/components.py`, `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
+| Clients | `api/src/workflow_factory_api/routes/clients.py`, `api/tests/test_clients.py`, `web/src/api/clients.ts`, `web/src/pages/clients/` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.
