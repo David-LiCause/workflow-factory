@@ -1,4 +1,4 @@
-// Workflows tab contracts: mirror apps/api/src/workflow_lab_api/contracts/workflows.py.
+// Workflows tab contracts: mirror apps/api/src/workflow_factory_api/contracts/workflows.py.
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 

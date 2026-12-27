@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Connection, Engine
 
 from clients.database.database import normalize_url
-from workflow_lab_api.contracts.workflows import ColumnInfo, TableInfo
+from workflow_factory_api.contracts.workflows import ColumnInfo, TableInfo
 
 
 class UnknownTableError(LookupError):

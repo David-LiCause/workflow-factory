@@ -15,7 +15,7 @@ from typing import Any, Literal
 from sqlalchemy.engine import Connection
 
 from clients.storage import Storage
-from workflow_lab_api.contracts.workflows import (
+from workflow_factory_api.contracts.workflows import (
     BarWidget,
     Dashboard,
     KpiWidget,
@@ -23,7 +23,7 @@ from workflow_lab_api.contracts.workflows import (
     TableWidget,
     Widget,
 )
-from workflow_lab_api.workflows.database import UnknownTableError, select_columns
+from workflow_factory_api.workflows.database import UnknownTableError, select_columns
 
 Where = Mapping[str, Any]  # column → required value (all must match)
 

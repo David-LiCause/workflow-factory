@@ -1,6 +1,6 @@
 ---
 name: revise-component
-description: Revise an existing workflow-lab component, either to change its scope (add or change a capability) or to improve its eval results (accuracy, cost, speed). Use when the user asks to extend, change, optimize or improve a component.
+description: Revise an existing workflow-factory component, either to change its scope (add or change a capability) or to improve its eval results (accuracy, cost, speed). Use when the user asks to extend, change, optimize or improve a component.
 ---
 
 # Revise component
@@ -8,8 +8,8 @@ description: Revise an existing workflow-lab component, either to change its sco
 Read [`component.md`](../../../standards/docs/component.md), then the component's README, code and
 tests. Find what uses it: `grep -rn "components.<name>" workflows components apps`.
 
-Components and clients live only in the public workflow-lab repo. In a repo that includes it as
-a submodule, stop and make the change in workflow-lab itself.
+Components and clients live only in the public workflow-factory repo. In a repo that includes it as
+a submodule, stop and make the change in workflow-factory itself.
 
 When [`build-next-issue`](../build-next-issue/SKILL.md) runs this skill, nobody is there to answer:
 follow its "Working unattended" rules wherever this one says to ask, agree or wait.

@@ -8,14 +8,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from clients.storage import Storage
-from workflow_lab_api.contracts.workflows import (
+from workflow_factory_api.contracts.workflows import (
     Dashboard,
     TableRows,
     WorkflowDetail,
     WorkflowSummary,
 )
-from workflow_lab_api.workflows import database, registry
-from workflow_lab_api.workflows.dashboards import build_dashboard
+from workflow_factory_api.workflows import database, registry
+from workflow_factory_api.workflows.dashboards import build_dashboard
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
 

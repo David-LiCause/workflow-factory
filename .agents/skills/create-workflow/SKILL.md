@@ -1,6 +1,6 @@
 ---
 name: create-workflow
-description: Create a new LangGraph workflow in workflow-lab from the workflow template, built from existing components. Use when the user asks to create, seed or scaffold a workflow.
+description: Create a new LangGraph workflow in workflow-factory from the workflow template, built from existing components. Use when the user asks to create, seed or scaffold a workflow.
 ---
 
 # Create workflow
@@ -9,8 +9,8 @@ Read [`workflow.md`](../../../standards/docs/workflow.md) and
 [`testing.md`](../../../standards/docs/testing.md) first. They define what a workflow must be; this
 skill is the order to work in.
 
-In a repo that includes workflow-lab as a submodule, such as `workflow-lab-private`, the files
-linked here are under `workflow-lab/`, for example `workflow-lab/standards/docs/workflow.md`.
+In a repo that includes workflow-factory as a submodule, such as `workflow-factory-private`, the files
+linked here are under `workflow-factory/`, for example `workflow-factory/standards/docs/workflow.md`.
 
 When [`build-next-issue`](../build-next-issue/SKILL.md) runs this skill, nobody is there to answer:
 follow its "Working unattended" rules wherever this one says to ask, agree or wait.
@@ -25,7 +25,7 @@ Start from the task issue if there is one, and ask only about what's missing:
 
 Read the READMEs of the existing components and clients, and plan to use them. If one is missing,
 stop and tell the user: components are built first, with `create-component`, in the public
-workflow-lab repo.
+workflow-factory repo.
 
 Show the graph as a small diagram with the output tables, and wait for the user's go-ahead. After
 that, work through to the end, stopping only if the scope turns out to be wrong.

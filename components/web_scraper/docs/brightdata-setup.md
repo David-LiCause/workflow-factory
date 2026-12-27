@@ -23,7 +23,7 @@ At about 100 pages a week (~400/month), usage stays inside the free tier.
 
 ## 2. Add credentials to the project
 
-From the `workflow-lab` project root:
+From the `workflow-factory` project root:
 
 ```bash
 cp .env.example .env        # .env is git-ignored; never commit it

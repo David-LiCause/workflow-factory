@@ -2,9 +2,9 @@
 
 from fastapi import APIRouter, FastAPI
 
-from workflow_lab_api.routes import components, workflows
+from workflow_factory_api.routes import components, workflows
 
-app = FastAPI(title="workflow-lab API")
+app = FastAPI(title="workflow-factory API")
 
 api = APIRouter(prefix="/api")
 

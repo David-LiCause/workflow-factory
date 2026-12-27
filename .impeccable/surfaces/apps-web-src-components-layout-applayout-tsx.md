@@ -5,7 +5,7 @@ primary_target: "apps/web/src/components/layout/AppLayout.tsx"
 related_targets: ["apps/web/src/pages/workflows/WorkflowsPage.tsx","apps/web/src/pages/components/ComponentsPage.tsx"]
 ---
 
-# workflow-lab app shell and tabs
+# workflow-factory app shell and tabs
 
 ## Scope and mode
 
@@ -26,7 +26,7 @@ OWN-WORLD: white ground, black ink, one yellow accent (#ffef3b) that only marks 
 
 STORY: the builder jumps to a record from the search box or the rail, reads its heading, count and description, scans the figure strip, then picks a table from the strip and reads rows, or follows the graph and README.
 
-FIRST VIEWPORT: header (workflow-lab, search box, Workflows/Components icon links); left 248px rail with the record list, the chosen row on yellow; at the right breadcrumbs, a mono small-caps line, the record's name at 56px with its count at the right, the description, then the Dashboard heading and its figure strip above the fold at 1440x900.
+FIRST VIEWPORT: header (workflow-factory, search box, Workflows/Components icon links); left 248px rail with the record list, the chosen row on yellow; at the right breadcrumbs, a mono small-caps line, the record's name at 56px with its count at the right, the description, then the Dashboard heading and its figure strip above the fold at 1440x900.
 
 FORM: user-pinned world, adapted for an Operate workbench. seed: none (pinned) "this is the UI that I want" (screenshots of natea/newenglandmusic PR #165) / "I probably want to change the font" (font delegated: Hanken Grotesk headings, Geist Mono labels).
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08T13:00:00Z",
-  "title": "Design System: workflow-lab",
+  "title": "Design System: workflow-factory",
   "extensions": {
     "colorMeta": {
       "accent": {
@@ -175,7 +175,7 @@
       },
       "logo": {
         "displayName": "Logo",
-        "purpose": "The workflow-lab wordmark in the header."
+        "purpose": "The workflow-factory wordmark in the header."
       },
       "name": {
         "displayName": "Name",

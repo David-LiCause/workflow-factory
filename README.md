@@ -1,4 +1,4 @@
-# workflow-lab
+# workflow-factory
 
 A workspace for building agentic workflows: reusable components, and LangGraph workflows built
 from them.
@@ -49,7 +49,7 @@ Each folder under `workflows/` and `apps/` is a uv workspace member with its own
 Import them by folder from anywhere in the workspace, e.g. `from clients.llm import LLM`. This works
 because `uv sync` installs the root project, which is only for local use and is never published. The
 extras are in the root `pyproject.toml`; each workflow lists the ones it needs, e.g.
-`workflow-lab[db,llm]`.
+`workflow-factory[db,llm]`.
 
 ## Workflows
 
@@ -170,18 +170,18 @@ uv run pytest -m integration clients/database   # one client
 #### Local Postgres for `database` integration tests
 
 ```bash
-docker run -d --rm --name workflow-lab-test-db -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=workflow_lab_test -p 5432:5432 postgres:17
+docker run -d --rm --name workflow-factory-test-db -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=workflow_factory_test -p 5432:5432 postgres:17
 ```
 
 Then put this in `.env` and run
 `uv run pytest -m integration clients/database`:
 
 ```
-TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/workflow_lab_test
+TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/workflow_factory_test
 ```
 
-Stop it with `docker stop workflow-lab-test-db` (`--rm` deletes the container). The tests
+Stop it with `docker stop workflow-factory-test-db` (`--rm` deletes the container). The tests
 create `it_*` tables with a random suffix and drop them afterwards.
 
 ### Pull request checks

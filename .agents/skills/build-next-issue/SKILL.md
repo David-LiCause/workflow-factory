@@ -1,6 +1,6 @@
 ---
 name: build-next-issue
-description: Make the changes the owner requested on open factory pull requests in workflow-lab or workflow-lab-private or, if there are none, build the next `[AI]` issue and open a pull request for it on top of the stack. Runs unattended on a daily schedule. Use when a scheduled task or the user asks to build the next issue.
+description: Make the changes the owner requested on open factory pull requests in workflow-factory or workflow-factory-private or, if there are none, build the next `[AI]` issue and open a pull request for it on top of the stack. Runs unattended on a daily schedule. Use when a scheduled task or the user asks to build the next issue.
 ---
 
 # Build next issue
@@ -12,8 +12,8 @@ Each run brings the open factory pull requests up to date, then does one of two 
 
 The owner merges them, from the bottom of the stack up: `main ← PR 1 ← PR 2 ← PR 3`.
 
-This works in two repos: the public `David-LiCause/workflow-lab` and the private
-`David-LiCause/workflow-lab-private`. Check `git remote get-url origin`, and stop if it's any other.
+This works in two repos: the public `David-LiCause/workflow-factory` and the private
+`David-LiCause/workflow-factory-private`. Check `git remote get-url origin`, and stop if it's any other.
 Each run works on that repo alone. In the private one, also follow
 [In the private repo](#in-the-private-repo).
 
@@ -43,13 +43,13 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 
 ## In the private repo
 
-Shared code, standards and skills come from the public repo, in the `workflow-lab/` submodule. Run
+Shared code, standards and skills come from the public repo, in the `workflow-factory/` submodule. Run
 `git submodule update --init` first, and again after switching branches. Follow the repo's
 `CLAUDE.md` for paths and commands. Then, on top of the rules above:
 
 - **Build workflows only,** with `create-workflow` or `revise-workflow`.
 - **Change nothing in the public repo.** Don't push, open issues or comment there, and don't edit
-  files in `workflow-lab/`. If an issue needs shared code that doesn't exist and has no `**Needs:**`
+  files in `workflow-factory/`. If an issue needs shared code that doesn't exist and has no `**Needs:**`
   line, block it and say what's missing.
 - **Check `**Needs:** <public issue URL>` lines.** Skip the issue, without blocking it, until every
   public issue it names is closed. Then, if the submodule doesn't have that code yet, run

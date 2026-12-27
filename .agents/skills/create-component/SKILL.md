@@ -1,6 +1,6 @@
 ---
 name: create-component
-description: Create a new reusable component in workflow-lab from the component template, test-first. Use when the user asks to create, seed or scaffold a component.
+description: Create a new reusable component in workflow-factory from the component template, test-first. Use when the user asks to create, seed or scaffold a component.
 ---
 
 # Create component
@@ -9,8 +9,8 @@ Read [`component.md`](../../../standards/docs/component.md) and
 [`testing.md`](../../../standards/docs/testing.md) first. They define what a component must be;
 this skill is the order to work in.
 
-Components and clients live only in the public workflow-lab repo. In a repo that includes it as
-a submodule, stop and make the change in workflow-lab itself.
+Components and clients live only in the public workflow-factory repo. In a repo that includes it as
+a submodule, stop and make the change in workflow-factory itself.
 
 When [`build-next-issue`](../build-next-issue/SKILL.md) runs this skill, nobody is there to answer:
 follow its "Working unattended" rules wherever this one says to ask, agree or wait.
@@ -37,8 +37,8 @@ After that, work through to the end, stopping only if the scope turns out to be 
    realistic inputs, including hard ones.
 6. Fill in the README, and add the component to the table in the root `README.md`.
 
-Add packages with `uv add --package workflow-lab --optional <extra> <package>`. Add a new extra to
-`workflow-lab[...]` in the root `pyproject.toml` dev group too, or the tests won't have it.
+Add packages with `uv add --package workflow-factory --optional <extra> <package>`. Add a new extra to
+`workflow-factory[...]` in the root `pyproject.toml` dev group too, or the tests won't have it.
 
 ## 3. Check
 

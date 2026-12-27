@@ -8,14 +8,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "workflow-lab"
+name = "workflow-factory"
 version = "0.1.0"
 description = "Reusable clients and components for agentic workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 
-# What each client or component needs. Workflows pick theirs, e.g. "workflow-lab[db,llm]".
+# What each client or component needs. Workflows pick theirs, e.g. "workflow-factory[db,llm]".
 [project.optional-dependencies]
 fda = [
     "httpx>=0.28.1",
@@ -66,7 +66,7 @@ members = ["workflows/*", "apps/*"]
 exclude = ["apps/web"]
 
 [tool.uv.sources]
-workflow-lab = { workspace = true }
+workflow-factory = { workspace = true }
 
 [tool.pytest.ini_options]
 # Clients and components keep their tests in their own folder (tests/unit, tests/integration).
@@ -100,5 +100,5 @@ dev = [
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",
-    "workflow-lab[db,fda,gemini,llm,openai,scraper,sec,storage]",
+    "workflow-factory[db,fda,gemini,llm,openai,scraper,sec,storage]",
 ]

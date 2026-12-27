@@ -23,7 +23,7 @@ def test_sends_a_real_email(require_env: Callable[..., dict[str, str]]) -> None:
     result = email_sender(
         EmailSenderInput(
             to=env["TEST_EMAIL_RECIPIENT"],
-            subject="workflow-lab email_sender integration test",
+            subject="workflow-factory email_sender integration test",
             text="Sent by the email_sender integration test.",
             html="<p>Sent by the <code>email_sender</code> integration test.</p>",
         )

@@ -1,4 +1,4 @@
-// Components tab contracts: mirror apps/api/src/workflow_lab_api/contracts/components.py.
+// Components tab contracts: mirror apps/api/src/workflow_factory_api/contracts/components.py.
 
 import { useQuery } from "@tanstack/react-query"
 
