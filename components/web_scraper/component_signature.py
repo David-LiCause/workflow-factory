@@ -1,7 +1,7 @@
 """web_scraper input and output types. See ``README.md``.
 
 These two models, with the entry point's signature, are the component's interface. The README's
-Interface section is generated from them, so every field needs a description. Both hold plain data
+Inputs and Outputs are generated from them, so every field needs a description. Both hold plain data
 only (they must have a JSON schema).
 """
 
@@ -109,6 +109,6 @@ class WebScraperOutput(BaseModel):
     )
     failures: list[str] = Field(
         default_factory=list,
-        description="Why each backend tried before this one failed, as '<backend>: <reason>'. "
+        description="Why each backend tried before this one failed, as `<backend>: <reason>`. "
         "When ok is false, why every backend failed.",
     )

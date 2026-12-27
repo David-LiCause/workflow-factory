@@ -39,7 +39,8 @@ wrong.
    never loosen one to get a pass.
 5. Write integration tests and evals if the README header calls for them. They must implement every
    agreed measure. Base cases on realistic inputs, including hard ones.
-6. Fill in the component's README, and add the component to the table in the root `AGENTS.md`.
+6. Fill in the component's `README.md` (its fixed sections only) and `AGENTS.md`
+   (everything else), and add the component to the table in the root `AGENTS.md`.
    Never edit the root `README.md`: it's written by a human.
 
 Add packages with `uv add --package workflow-factory --optional <extra> <package>`. Add a new extra to
@@ -48,7 +49,7 @@ Add packages with `uv add --package workflow-factory --optional <extra> <package
 ## 3. Check
 
 ```bash
-uv run python standards/conformance-tests/component_interface.py   # writes the README Interface section
+uv run python standards/conformance-tests/component_interface.py   # writes the README Inputs and Outputs
 uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```

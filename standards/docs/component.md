@@ -21,7 +21,7 @@ call. New components start from the template in
 ## Interface
 
 The interface is defined once, in code: the entry point's signature and its two models. Nothing
-else defines it. The README's Interface section is generated from it.
+else defines it. The README's Inputs and Outputs sections are generated from it.
 
 ```python
 # text_to_structured_data/component_signature.py
@@ -38,7 +38,11 @@ class TextToStructuredDataOutput(BaseModel):
 def text_to_structured_data(
     input: TextToStructuredDataInput, *, llm: LLM
 ) -> Result[TextToStructuredDataOutput]:
-    """Turn text into validated rows using an LLM."""
+    """Turn text into validated rows using an LLM.
+
+    Args:
+        llm: The LLM client to use.
+    """
 ```
 
 - **One function in `__all__`.** The other exports are Pydantic models and exceptions only. A
@@ -46,7 +50,7 @@ def text_to_structured_data(
 - **Named the same as the component.** The `web_scraper` component's function is
   `web_scraper()`, and its models are `WebScraperInput` and `WebScraperOutput`. Workflows and
   LangGraph nodes call it by that one name.
-- **Sync, with a docstring.** The docstring goes into the README.
+- **Sync, with a docstring.** Its `Args:` section describes each keyword-only parameter.
 - **First parameter: the input**, a Pydantic model of plain data. It must have a JSON schema, so it
   can be a cache key, a tool schema and an eval case.
 - **Other parameters are keyword-only and typed**: clients (`llm: LLM`) and other objects that
@@ -57,8 +61,9 @@ def text_to_structured_data(
 - **Errors:** expected failures (a rejected row, a blocked page) are part of the output. Unexpected
   ones raise.
 
-Generate the README's Interface section (signature, docstring, and a table of each model's fields
-with type, default and description) between its markers:
+Generate the README's Inputs and Outputs between its markers. Each is a table of fields:
+name, type in plain words, default (inputs only) and description. Outputs ends with a table of the
+metrics, which are the same for every component:
 
 ```bash
 uv run python standards/conformance-tests/component_interface.py
@@ -89,7 +94,8 @@ components/<name>/
   __init__.py             # public API
   component_signature.py  # input and output types (Pydantic)
   <name>.py               # the entry point
-  README.md               # header + sections below
+  README.md               # for people: header + sections below
+  AGENTS.md               # for agents: dependencies, LangGraph usage, notes
   tests/
     unit/                 # always
     integration/          # only when requires_integration_tests: true
@@ -132,8 +138,13 @@ requires_evals: false              # an AI model produces the output
 ---
 ```
 
-Sections, in order: **Description** (2–3 sentences), **Use cases**, **Interface** (generated,
-between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
+Sections, in order: **Description** (2–3 sentences), **Use cases**, **Inputs** and **Outputs**
+(generated, between markers), **Example**, **Limitations** (short bullets: gaps and failure modes a
+user of the output should know).
+
+Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
+sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and
+costs to know before changing it).
 
 ## Dependencies
 
@@ -141,7 +152,7 @@ between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
   Workflows install the extras they need, e.g. `workflow-factory[db,llm]`.
 - Import optional packages inside the component, and raise `ImportError` naming the extra to
   install if missing.
-- The README's Dependencies section lists the extra, its packages, other components used, and env
+- The Dependencies section of `AGENTS.md` lists the extra, its packages, other components used, and env
   vars or services needed.
 
 ## Tests and evals

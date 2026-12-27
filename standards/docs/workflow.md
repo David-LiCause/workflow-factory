@@ -119,12 +119,12 @@ uses the same name. Sections, in order:
 | Section | Holds |
 | --- | --- |
 | **Description** | 2–3 sentences: what it produces and from what |
-| **Steps** | The graph (generated), then a table with a row per node: what it does, the components and clients it uses (linked), and any custom logic |
-| **Params** | Only the settings a person would choose to change, with defaults. Leave out plumbing such as `run_date`, `storage_root` and `database_url`. If there are none, say "None." |
-| **Output** | The one result the workflow exists to produce: a table, a file or an action such as an email. Leave out by-products such as review queues and snapshots |
+| **Workflow steps** | The graph (generated), then a table with a row per node: what it does, the components and clients it uses (linked), and any custom logic |
+| **Workflow params** | Only the settings a person would choose to change, with defaults. Leave out plumbing such as `run_date`, `storage_root` and `database_url`. If there are none, say "None." |
+| **Workflow output** | The one result the workflow exists to produce: a table, a file or an action such as an email. Leave out by-products such as review queues and snapshots |
 | **Limitations** | Short bullets: gaps and failure modes a reader of the output should know |
 
-One Steps row can cover similar nodes, with a wildcard: `scrape_*`. In a project with several
+One Workflow steps row can cover similar nodes, with a wildcard: `scrape_*`. In a project with several
 workflows, give each its own table under the graphs.
 
 **`AGENTS.md`** is for whoever runs or changes the workflow, usually an agent. It starts with a
@@ -144,7 +144,7 @@ requires_evals: true               # an AI model produces the output
 | **Notes** | What to know before changing it |
 | **Reference** | Generated: every setting, and every table's columns |
 
-The conformance tests check the sections, that every node has a Steps row, and that every param is a
+The conformance tests check the sections, that every node has a Workflow steps row, and that every param is a
 field of `Context`.
 
 ## Tests and evals

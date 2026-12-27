@@ -1,0 +1,42 @@
+# {{name}}: working notes
+
+Details for using and changing this component. Start with [`README.md`](README.md).
+
+## Dependencies
+
+- **Install:** `uv sync --extra TODO` (or "no extra needed")
+- **Packages:** TODO (third-party packages the extra installs)
+- **Components:** TODO (other workflow-factory components it uses, or "none")
+- **Env vars and services:** TODO (credentials, outside services, or "none")
+
+## Using it in LangGraph
+
+A thin node: read from state, call the component, return a state update.
+
+```python
+from typing import TypedDict
+
+from langgraph.graph import StateGraph
+
+from components.{{name}} import {{Name}}Input, {{Name}}Output, {{name}}
+from components.metrics import Metrics
+
+
+class State(TypedDict, total=False):
+    TODO_input: {{Name}}Input
+    TODO_output: {{Name}}Output
+    TODO_metrics: Metrics
+
+
+def TODO_node(state: State) -> dict:
+    result = {{name}}(state["TODO_input"])
+    return {"TODO_output": result.output, "TODO_metrics": result.metrics}
+
+
+graph = StateGraph(State)
+graph.add_node("TODO_node", TODO_node)
+```
+
+## Notes
+
+- TODO (behavior, tests and costs to know before changing it, or "None yet.")

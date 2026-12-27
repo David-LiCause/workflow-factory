@@ -7,7 +7,7 @@ papers in AI/ML categories whose abstracts mention health terms, has Claude turn
 structured findings in `papers`, and writes `digests/digest_<run_date>.md`, grouped by clinical
 area.
 
-## Steps
+## Workflow steps
 
 <!-- graph:start (generated: standards/conformance-tests/workflow_interface.py) -->
 
@@ -41,7 +41,7 @@ graph TD;
 | `extract` | Turns each abstract into structured findings, or sends it to review | [`text_to_structured_data`](../../components/text_to_structured_data/README.md) | [`llm`](../../clients/llm/README.md) | – |
 | `export` | Saves the papers and the rows that need review, and writes the digest | – | [`database`](../../clients/database/README.md), [`storage`](../../clients/storage/README.md) | Digest layout, grouped by clinical area; keeps a paper's first-seen date |
 
-## Params
+## Workflow params
 
 | Param | Default | What it changes |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ graph TD;
 | `max_papers` | `50` | Most papers to fetch per run |
 | `model` | `claude-haiku-5-5` | Claude model that reads the abstracts |
 
-## Output
+## Workflow output
 
 **File:** the digest, `digests/digest_<run_date>.md` in the workflow's storage folder. It links each
 health AI paper with a one-line summary, grouped by clinical area.

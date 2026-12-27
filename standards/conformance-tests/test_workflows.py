@@ -161,20 +161,20 @@ def test_doc_sections(project: str, file: str) -> None:
 
 def test_steps_cover_every_node(project: str) -> None:
     nodes = interface.node_names(project)
-    listed = listed_names(doc_text(project, "README.md"), "Steps", "Node")
+    listed = listed_names(doc_text(project, "README.md"), "Workflow steps", "Node")
     missing = sorted(n for n in nodes if not any(fnmatchcase(n, name) for name in listed))
     assert not missing, (
-        f"{project}: README.md's Steps table needs a row for: {', '.join(missing)}. "
+        f"{project}: README.md's Workflow steps table needs a row for: {', '.join(missing)}. "
         "One row can cover similar nodes, e.g. `scrape_*`."
     )
     unknown = [name for name in listed if not any(fnmatchcase(n, name) for n in nodes)]
-    assert not unknown, f"{project}: README.md's Steps lists nodes not in a graph: {unknown}"
+    assert not unknown, f"{project}: Workflow steps lists nodes not in a graph: {unknown}"
 
 
 def test_params_are_settings(project: str) -> None:
-    listed = listed_names(doc_text(project, "README.md"), "Params", "Param")
+    listed = listed_names(doc_text(project, "README.md"), "Workflow params", "Param")
     unknown = [p for p in listed if p not in interface.context_class(project).model_fields]
-    assert not unknown, f"{project}: README.md's Params aren't fields of Context: {unknown}"
+    assert not unknown, f"{project}: Workflow params aren't fields of Context: {unknown}"
 
 
 def test_registered(project: str) -> None:

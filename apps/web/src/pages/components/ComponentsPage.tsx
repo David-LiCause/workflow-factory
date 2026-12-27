@@ -1,32 +1,49 @@
 // Components tab: /components is a grid of cards, one per component; /components/<name> is that
-// component's page, with Docs and Evals tabs. The tab is in the URL (?tab=evals), so links to
-// either can be shared.
+// component's page, with Docs (the default), Evals, Cost metrics and Test coverage tabs. The tab is
+// in the URL (?tab=evals, ?tab=cost, ?tab=coverage), so links to any of them can be shared.
 
 import { useParams, useSearchParams } from "react-router"
 
 import { useComponent, useComponents } from "@/api/components"
 import {
   Breadcrumbs,
-  Callout,
   Card,
   CardGrid,
   ErrorText,
-  FactLine,
+  Notice,
   PageHead,
   Quiet,
   Tabs,
-  Tag,
 } from "@/components/ui"
 
 import { ComponentEvalsView } from "./ComponentEvalsView"
 import { ComponentDocs, inlineCode, readmeDescription } from "./ComponentDocs"
 
-type Tab = "docs" | "evals"
+type Tab = "docs" | "evals" | "cost" | "coverage"
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "docs", label: "Docs" },
+  { key: "evals", label: "Evals" },
+  { key: "cost", label: "Cost metrics" },
+  { key: "coverage", label: "Test coverage" },
+]
+
+// Tabs with no data behind them yet.
+const PLACEHOLDERS = {
+  cost: {
+    title: "Cost metrics aren't built yet",
+    missing: "What this component's calls cost will show here.",
+  },
+  coverage: {
+    title: "Test coverage isn't built yet",
+    missing: "How much of this component's code its tests cover will show here.",
+  },
+}
 
 export default function ComponentsPage() {
   const { componentName } = useParams()
   const [searchParams] = useSearchParams()
-  const tab: Tab = searchParams.get("tab") === "evals" ? "evals" : "docs"
+  const tab = TABS.find((t) => t.key === searchParams.get("tab"))?.key ?? "docs"
   return componentName ? <ComponentView name={componentName} tab={tab} /> : <ComponentIndex />
 }
 
@@ -37,8 +54,8 @@ function ComponentIndex() {
     <>
       <PageHead title="Components" count={count !== undefined && `${count} component${count === 1 ? "" : "s"}`} />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
-        Reusable pieces under <code className="font-mono text-[0.9em]">components</code>. Open one for
-        its signatures, README, SPEC and evals.
+        Modular, reusable Python functions, each containing the logic for a single node in a LangGraph
+        workflow. Click into one to see its docs and evals.
       </p>
       {components.isPending && <Quiet>Loading components…</Quiet>}
       {components.error && <ErrorText>{components.error.message}</ErrorText>}
@@ -50,17 +67,10 @@ function ComponentIndex() {
               to={`/components/${c.name}`}
               name={<span className="font-mono text-[18px] font-semibold tracking-normal">{c.name}</span>}
               description={inlineCode(c.summary)}
-              foot={c.extra ? <>extra <Tag>{c.extra}</Tag></> : "no extra"}
             />
           ))}
         </CardGrid>
       )}
-      <div className="mt-10 max-w-md">
-        <Callout title="Adding a component">
-          Use the <code className="font-mono text-[13px]">create-component</code> skill: it writes the tests, code
-          and README.
-        </Callout>
-      </div>
     </>
   )
 }
@@ -75,32 +85,24 @@ function ComponentView({ name, tab }: { name: string; tab: Tab }) {
       <PageHead title={name} />
       {component.error && <ErrorText>{component.error.message}</ErrorText>}
       {component.data && (
-        <>
-          <FactLine
-            facts={[
-              `components.${name}`,
-              component.data.extra ? (
-                <span>
-                  extra <Tag>{component.data.extra}</Tag>
-                </span>
-              ) : (
-                "no extra"
-              ),
-            ]}
-          />
-          <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">{inlineCode(description ?? "")}</p>
-        </>
+        <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">{inlineCode(description ?? "")}</p>
       )}
       <Tabs
         className="mt-8"
         label="Component"
-        tabs={[
-          { key: "docs", label: "Docs", to: `/components/${name}`, current: tab === "docs" },
-          { key: "evals", label: "Evals", to: `/components/${name}?tab=evals`, current: tab === "evals" },
-        ]}
+        tabs={TABS.map(({ key, label }) => ({
+          key,
+          label,
+          to: key === "docs" ? `/components/${name}` : `/components/${name}?tab=${key}`,
+          current: tab === key,
+        }))}
       />
       {tab === "evals" ? (
         <ComponentEvalsView name={name} />
+      ) : tab === "cost" || tab === "coverage" ? (
+        <div className="max-w-xl pt-6">
+          <Notice title={PLACEHOLDERS[tab].title}>{PLACEHOLDERS[tab].missing}</Notice>
+        </div>
       ) : component.isPending ? (
         <Quiet>Loading…</Quiet>
       ) : (

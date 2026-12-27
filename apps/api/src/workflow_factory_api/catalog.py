@@ -1,8 +1,8 @@
 """Read the catalog of a package: `components` or `clients`.
 
-Each entry (one component or client) is a subpackage. Its summary and extra come
-from its `README.md`, its rules from `SPEC.md`, and its signatures from the names it exports
-(`__all__`), read with `inspect`.
+Each entry (one component or client) is a subpackage. Its summary comes from its `README.md`, its
+extra from `README.md` or `AGENTS.md`, its rules from `SPEC.md`, and its signatures from the names
+it exports (`__all__`), read with `inspect`.
 """
 
 import importlib
@@ -28,7 +28,7 @@ def entry_names(package: ModuleType) -> list[str]:
 
 
 def list_entries(package: ModuleType) -> list[CatalogSummary]:
-    return [_summary(name, _read(package, name, "README.md")) for name in entry_names(package)]
+    return [_summary(package, name) for name in entry_names(package)]
 
 
 def get_entry(package: ModuleType, name: str) -> CatalogDetail | None:
@@ -37,7 +37,7 @@ def get_entry(package: ModuleType, name: str) -> CatalogDetail | None:
         return None
     readme = without_header(_read(package, name, "README.md"))
     return CatalogDetail(
-        **_summary(name, readme).model_dump(),
+        **_summary(package, name).model_dump(),
         readme=readme,
         spec=_read(package, name, "SPEC.md"),
         signatures=signatures(package, name),
@@ -89,13 +89,16 @@ def summary_line(readme: str) -> str:
 
 
 def extra_name(readme: str) -> str | None:
-    """The optional extra the README says to install (`uv sync --extra <name>`)."""
+    """The optional extra the docs say to install (`uv sync --extra <name>`)."""
     match = _EXTRA.search(readme)
     return match.group(1) if match else None
 
 
-def _summary(name: str, readme: str) -> CatalogSummary:
-    return CatalogSummary(name=name, summary=summary_line(readme), extra=extra_name(readme))
+def _summary(package: ModuleType, name: str) -> CatalogSummary:
+    readme = _read(package, name, "README.md")
+    # Components list their dependencies in AGENTS.md, clients in README.md.
+    extra = extra_name(readme) or extra_name(_read(package, name, "AGENTS.md"))
+    return CatalogSummary(name=name, summary=summary_line(readme), extra=extra)
 
 
 def _read(package: ModuleType, name: str, filename: str) -> str:

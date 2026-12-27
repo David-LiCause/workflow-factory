@@ -16,13 +16,14 @@ OutputT = TypeVar("OutputT")
 class Metrics(BaseModel):
     """What one component call cost and how long it took."""
 
-    cost_usd: float = Field(0.0, ge=0, description="Total cost of all services called, in USD.")
-    duration_s: float = Field(0.0, ge=0, description="Wall-clock time of the call, in seconds.")
-    llm_calls: int = Field(0, ge=0, description="Number of LLM requests.")
-    input_tokens: int = Field(0, ge=0, description="LLM input tokens, all calls.")
-    output_tokens: int = Field(0, ge=0, description="LLM output tokens, all calls.")
+    cost_usd: float = Field(0.0, ge=0, description="Total cost of the call, in US dollars.")
+    duration_s: float = Field(0.0, ge=0, description="How long the call took, in seconds.")
+    llm_calls: int = Field(0, ge=0, description="How many LLM requests it made.")
+    input_tokens: int = Field(0, ge=0, description="LLM tokens sent.")
+    output_tokens: int = Field(0, ge=0, description="LLM tokens received.")
     service_calls: dict[str, int] = Field(
-        default_factory=dict, description='Requests per outside service, e.g. {"brightdata": 3}.'
+        default_factory=dict,
+        description='Requests to each outside service, such as `{"brightdata": 3}`.',
     )
 
 

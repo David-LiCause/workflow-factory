@@ -7,7 +7,7 @@ listing pages (Healthcare Dive, Fierce Healthcare, MedCity News; see `collect/so
 Claude extract the events, and merges the same story from several pages or sites into one row of
 `events`.
 
-## Steps
+## Workflow steps
 
 <!-- graph:start (generated: standards/conformance-tests/workflow_interface.py) -->
 
@@ -46,14 +46,14 @@ graph TD;
 | `merge` | Combines the same story from several pages or sites into one event | – | – | All of it: matches on company, event type and date, and fills gaps from any copy |
 | `export` | Saves the events, and the rows that need review | – | [`database`](../../clients/database/README.md) | Keeps an event's first-seen date and adds new sources to it |
 
-## Params
+## Workflow params
 
 | Param | Default | What it changes |
 | --- | --- | --- |
 | `model` | `claude-haiku-5-5` | Claude model that extracts the events |
 | `use_unlocker` | `False` | Uses Bright Data (paid) when a page is blocked |
 
-## Output
+## Workflow output
 
 **Table:** `events`, in the workflow's database. One row per company, event type and day, with the
 headline, a one-line summary, the amount or headcount when given, and links to every article.

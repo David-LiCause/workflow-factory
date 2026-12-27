@@ -22,7 +22,7 @@ To email the digest, set these in `.env`:
 
 - `IRL_EVENTS_DIGEST_RECIPIENT`: the one address it goes to. Left blank, nothing is sent.
 - `SMTP_USERNAME` and `SMTP_PASSWORD`: the sender's login. For Gmail, use an
-  [app password](../../components/email_sender/README.md#gmail-app-password).
+  [app password](../../components/email_sender/AGENTS.md#gmail-app-password).
 
 Runs from LangGraph Studio send too, unless `send_email` is turned off.
 

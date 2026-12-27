@@ -7,7 +7,7 @@ table. **Digest** fetches each calendar (see `digest/sources.py`), has Claude ex
 (Venture Lane's JSON API is parsed in code), saves them, and emails them as today's events and
 the rest of the week, with calendar links and the calendars it couldn't read.
 
-## Steps
+## Workflow steps
 
 <!-- graph:start (generated: standards/conformance-tests/workflow_interface.py) -->
 
@@ -79,7 +79,7 @@ graph TD;
 | `export` | Saves the digest, the events and the rows that need review | – | [`storage`](../../clients/storage/README.md), [`database`](../../clients/database/README.md) | Keeps an event's first-seen date |
 | `send_email` | Emails the digest | [`email_sender`](../../components/email_sender/README.md) | – | Skips sending when it's turned off or there is no recipient |
 
-## Params
+## Workflow params
 
 | Param | Default | What it changes |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ graph TD;
 | `use_unlocker` | `False` | Uses Bright Data (paid) when a page is blocked, except on sites that refuse automated requests |
 | `model` | `claude-haiku-5-5` | Claude model that extracts the events |
 
-## Output
+## Workflow output
 
 **Action:** an email to the address in `IRL_EVENTS_DIGEST_RECIPIENT`, listing today's events and the
 rest of the week, with sign-up and calendar links, and the calendars it couldn't read.

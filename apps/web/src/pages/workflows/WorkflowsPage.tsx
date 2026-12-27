@@ -12,7 +12,6 @@ import {
 import { Markdown } from "@/components/Markdown";
 import {
   Breadcrumbs,
-  Callout,
   Card,
   CardGrid,
   ErrorText,
@@ -92,9 +91,8 @@ function WorkflowIndex() {
         }
       />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
-        Each one is a LangGraph graph under{" "}
-        <code className="font-mono text-[0.9em]">workflows/</code>. Open one for
-        its docs, evals, cost metrics and test coverage.
+        LangGraph workflows built from the shared components and clients. Click
+        into one to see its docs, evals, cost metrics and test coverage.
       </p>
       {workflows.isPending && <Quiet>Loading workflows…</Quiet>}
       {workflows.error && <ErrorText>{workflows.error.message}</ErrorText>}
@@ -110,13 +108,6 @@ function WorkflowIndex() {
           ))}
         </CardGrid>
       )}
-      <div className="mt-10 max-w-md">
-        <Callout title="Runs aren't recorded yet">
-          Run a workflow from the command line or LangGraph Studio (
-          <code className="font-mono text-[13px]">make studio</code>). Its
-          results show up here.
-        </Callout>
-      </div>
     </>
   );
 }

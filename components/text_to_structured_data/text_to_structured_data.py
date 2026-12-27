@@ -51,6 +51,11 @@ def text_to_structured_data(
     same text, row model, instructions and model makes no LLM call.
 
     Raises ``ValueError`` if a row model field has no description; LLM errors propagate.
+
+    Args:
+        row_model: What one row looks like. Every field needs a description, which tells the LLM
+            what to put in it.
+        llm: The LLM client to use.
     """
     start = time.perf_counter()
     _require_field_descriptions(row_model)

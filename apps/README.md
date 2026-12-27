@@ -18,10 +18,10 @@ npm --prefix apps/web run build # typecheck + build
 ## What's built
 
 - **Workflows tab:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
-  description and four tabs: **Docs** (its README from Steps on, with the graph drawn), and **Evals**, **Cost
+  description and four tabs: **Docs** (its README from Workflow steps on, with the graph drawn), and **Evals**, **Cost
   metrics** and **Test coverage**, which are placeholders for now.
-- **Components tab:** each `components` component with an **Info** view (public
-  signatures, README, SPEC) and an **Evals** view, which shows "Not built yet".
+- **Components tab:** pick a component to see its description and four tabs: **Docs** (from its
+  README), and **Evals**, **Cost metrics** and **Test coverage**, which are placeholders for now.
 - **Clients tab:** each client in `clients` with its description, use cases, interface, example and
   LangGraph usage, read from its README. Clients have no evals.
 - **API:** read-only routes for all tabs (see Contracts), with pytest tests against temp SQLite
