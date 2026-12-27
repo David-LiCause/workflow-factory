@@ -1,6 +1,6 @@
 ---
 name: create-prd-and-tdd
-description: Create a PRD and a technical design doc (TDD) for a workflow-lab feature, saved as GitHub issues. Interviews the user to write the PRD, then works through an approved PRD in stages (architecture, task outline, then task issues one at a time). Use when the user wants to scope, plan or break down new work.
+description: Create a PRD and a technical design doc (TDD) for a workflow-factory feature, saved as GitHub issues. Interviews the user to write the PRD, then works through an approved PRD in stages (architecture, task outline, then task issues one at a time). Use when the user wants to scope, plan or break down new work.
 ---
 
 # Create PRD and TDD
@@ -22,8 +22,8 @@ Pick the mode, then read and follow its file:
 - **One issue at a time.** Define a task issue, get it approved and create it before you start on the
   next. Never draft or create several together.
 - **Pick the repo.** File issues where the code will change: shared clients, components, standards
-  and skills in the public workflow-lab repo; private workflows in their private repo. There, the
-  templates and `standards/` linked from the mode files are under `workflow-lab/`. In the `gh api`
+  and skills in the public workflow-factory repo; private workflows in their private repo. There, the
+  templates and `standards/` linked from the mode files are under `workflow-factory/`. In the `gh api`
   commands, `<owner>/<repo>` is that repo, not the one you're working in.
 - **Public or private is the user's call.** Ask about each new workflow unless they've said; don't
   infer it from the folder you're in. If it's still unclear, treat it as private: a public issue

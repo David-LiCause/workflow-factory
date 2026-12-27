@@ -1,6 +1,6 @@
 ---
 name: revise-workflow
-description: Revise an existing workflow-lab workflow, either to change its scope (add sources, steps or outputs) or to improve its eval results (accuracy, cost, speed). Use when the user asks to extend, change, optimize or improve a workflow.
+description: Revise an existing workflow-factory workflow, either to change its scope (add sources, steps or outputs) or to improve its eval results (accuracy, cost, speed). Use when the user asks to extend, change, optimize or improve a workflow.
 ---
 
 # Revise workflow
@@ -8,8 +8,8 @@ description: Revise an existing workflow-lab workflow, either to change its scop
 Read [`workflow.md`](../../../standards/docs/workflow.md), then the project's README, graph, nodes
 and tests.
 
-In a repo that includes workflow-lab as a submodule, such as `workflow-lab-private`, the files
-linked here are under `workflow-lab/`, for example `workflow-lab/standards/docs/workflow.md`.
+In a repo that includes workflow-factory as a submodule, such as `workflow-factory-private`, the files
+linked here are under `workflow-factory/`, for example `workflow-factory/standards/docs/workflow.md`.
 
 When [`build-next-issue`](../build-next-issue/SKILL.md) runs this skill, nobody is there to answer:
 follow its "Working unattended" rules wherever this one says to ask, agree or wait.
@@ -22,7 +22,7 @@ Pick one path. If the request needs both, finish the scope change first.
 | **B. Improve the results** | It should do the same thing better, cheaper or faster | Stay the same |
 
 If the change belongs inside a component, make it there with `revise-component`, in the public
-workflow-lab repo.
+workflow-factory repo.
 
 ## A. Change the scope
 
@@ -33,7 +33,7 @@ workflow-lab repo.
    say-so.
 3. Update the tests first, and check the new ones fail. Then change the code until they pass.
 4. Update the README and add eval cases for the new behavior. If the repo has the web app, check
-   whether its dashboards (`apps/api/src/workflow_lab_api/workflows/dashboards.py`) use anything
+   whether its dashboards (`apps/api/src/workflow_factory_api/workflows/dashboards.py`) use anything
    you changed.
 
 ## B. Improve the results

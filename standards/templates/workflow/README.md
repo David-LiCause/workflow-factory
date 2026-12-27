@@ -35,7 +35,7 @@ The project `README.md` has a header and these sections:
 ## Using it
 
 1. From the workspace root: `uv init --package workflows/{{project}}`, then
-   `uv add --package {{project}} langgraph pydantic python-dotenv "workflow-lab[db,llm,storage]"`
+   `uv add --package {{project}} langgraph pydantic python-dotenv "workflow-factory[db,llm,storage]"`
    (the extras the workflow needs).
 2. Copy the template's files into `workflows/{{project}}/`, replacing the generated `src/`.
    Replace the placeholders in file names and contents, and drop the `.jinja` suffix. Then

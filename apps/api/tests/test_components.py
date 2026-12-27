@@ -4,14 +4,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 import clients
-from workflow_lab_api.components import catalog
-from workflow_lab_api.components.catalog import extra_name, summary_line
-from workflow_lab_api.contracts.components import (
+from workflow_factory_api.components import catalog
+from workflow_factory_api.components.catalog import extra_name, summary_line
+from workflow_factory_api.contracts.components import (
     ComponentDetail,
     ComponentEvals,
     ComponentSummary,
 )
-from workflow_lab_api.main import app
+from workflow_factory_api.main import app
 
 client = TestClient(app)
 

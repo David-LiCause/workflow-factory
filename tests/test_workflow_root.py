@@ -21,12 +21,12 @@ def load_interface() -> ModuleType:
 
 
 def make_repo(root: Path, projects: list[str]) -> Path:
-    """A repo laid out like one that includes workflow-lab as a submodule."""
+    """A repo laid out like one that includes workflow-factory as a submodule."""
     for project in projects:
         (root / "workflows" / project).mkdir(parents=True)
         (root / "workflows" / project / "pyproject.toml").write_text("")
     (root / "workflows" / "notes").mkdir()  # no pyproject.toml: not a project
-    config = {"dependencies": ["./workflow-lab", *(f"./workflows/{p}" for p in projects)]}
+    config = {"dependencies": ["./workflow-factory", *(f"./workflows/{p}" for p in projects)]}
     (root / "langgraph.json").write_text(json.dumps(config))
     return root
 

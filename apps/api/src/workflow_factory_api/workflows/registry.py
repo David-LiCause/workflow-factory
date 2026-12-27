@@ -16,9 +16,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from workflow_lab_api.components.catalog import without_header
+from workflow_factory_api.components.catalog import without_header
 
-ROOT_VAR = "WORKFLOW_LAB_ROOT"
+ROOT_VAR = "WORKFLOW_FACTORY_ROOT"
 
 
 class UnknownWorkflowError(LookupError):
@@ -75,14 +75,16 @@ def readme_summary(readme: str) -> str:
 
 
 def workspace_root() -> Path:
-    """`WORKFLOW_LAB_ROOT`, else the nearest folder with `langgraph.json` above the cwd or here."""
+    """`WORKFLOW_FACTORY_ROOT`, else the nearest folder above cwd or here with `langgraph.json`."""
     if env := os.environ.get(ROOT_VAR):
         return Path(env).resolve()
     for start in (Path.cwd(), Path(__file__).resolve()):
         for folder in (start, *start.parents):
             if (folder / "langgraph.json").is_file():
                 return folder
-    raise FileNotFoundError("No langgraph.json found; set WORKFLOW_LAB_ROOT to the workspace root")
+    raise FileNotFoundError(
+        "No langgraph.json found; set WORKFLOW_FACTORY_ROOT to the workspace root"
+    )
 
 
 @cache

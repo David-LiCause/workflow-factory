@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-workflow-lab is a workspace for building agentic workflows: reusable clients and components (`clients/`, `components/`) and LangGraph workflows built from them (`workflows/`). The web app (`apps/web`, with the read-only API in `apps/api`) is its single workbench: one place to inspect components, check workflow output, understand and debug workflows, and eventually assemble new ones. Success is the builder answering "what does this do, did it work, and why" without leaving the app or reading code.
+workflow-factory is a workspace for building agentic workflows: reusable clients and components (`clients/`, `components/`) and LangGraph workflows built from them (`workflows/`). The web app (`apps/web`, with the read-only API in `apps/api`) is its single workbench: one place to inspect components, check workflow output, understand and debug workflows, and eventually assemble new ones. Success is the builder answering "what does this do, did it work, and why" without leaving the app or reading code.
 
 ## Positioning
 
@@ -35,7 +35,7 @@ A workbench over the builder's own repo, not a hosted orchestration platform: it
 
 ## Brand Commitments
 
-- Name: **workflow-lab**.
+- Name: **workflow-factory**.
 - Visual direction (user's request, 2026-12-08): a plain, default SaaS dashboard, styled after the Tremor "Dashboard" template the user supplied (project-docs/template-dashboard-main): white page, cool grey borders and text, indigo for links and what is chosen, cards with a light shadow, a fixed left sidebar with the two tabs, and each tab opening on a grid of cards. This replaces the earlier StageHopper-based look. Adapt, don't copy.
 - Fonts: Inter (the template's), with the system mono for code and paths.
 

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import ForwardRef
 
 import components as components_pkg
-from workflow_lab_api.contracts.components import ComponentDetail, ComponentSummary, Signature
+from workflow_factory_api.contracts.components import ComponentDetail, ComponentSummary, Signature
 
 log = logging.getLogger(__name__)
 

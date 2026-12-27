@@ -13,10 +13,10 @@ import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
-from workflow_lab_api.contracts.workflows import Dashboard, TableRows, WorkflowDetail
-from workflow_lab_api.main import app
-from workflow_lab_api.workflows import database
-from workflow_lab_api.workflows.dashboards import CountBy, LatestFile, build_dashboard
+from workflow_factory_api.contracts.workflows import Dashboard, TableRows, WorkflowDetail
+from workflow_factory_api.main import app
+from workflow_factory_api.workflows import database
+from workflow_factory_api.workflows.dashboards import CountBy, LatestFile, build_dashboard
 
 WORKFLOW_ID = "healthtech_news_collect"
 README = """# healthtech-news-events
@@ -59,7 +59,7 @@ def workspace(tmp_path, monkeypatch):
             }
         )
     )
-    monkeypatch.setenv("WORKFLOW_LAB_ROOT", str(tmp_path))
+    monkeypatch.setenv("WORKFLOW_FACTORY_ROOT", str(tmp_path))
     # Relative to the workspace root, like the Context defaults.
     monkeypatch.setenv("HEALTHTECH_NEWS_EVENTS_DATABASE_URL", "sqlite:///data/db/news/events.db")
     monkeypatch.setenv("HEALTHTECH_NEWS_EVENTS_STORAGE_ROOT", "data/storage/news")

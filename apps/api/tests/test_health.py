@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from workflow_lab_api.main import app
+from workflow_factory_api.main import app
 
 
 def test_health():

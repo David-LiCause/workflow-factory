@@ -105,7 +105,7 @@ between markers), **Dependencies**, **Example**, **Using it in LangGraph**.
 ## Dependencies
 
 - Third-party packages go in an optional extra in the root `pyproject.toml`, e.g.
-  `workflow-lab[db]`.
+  `workflow-factory[db]`.
 - Import optional packages inside the client, and raise `ImportError` naming the extra to install
   if missing.
 - The README's Dependencies section lists the extra, its packages, and env vars or services

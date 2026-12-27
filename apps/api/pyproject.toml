@@ -1,14 +1,14 @@
 [project]
-name = "workflow-lab-api"
+name = "workflow-factory-api"
 version = "0.1.0"
-description = "Read-only API for the workflow-lab app: workflow results and the component catalog."
+description = "Read-only API for the workflow-factory app: workflow results and the component catalog."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.165.2",
     "health-ai-research-digest",
     "healthtech-news-events",
     "pydantic>=2.14.4",
-    "workflow-lab[db,storage]",
+    "workflow-factory[db,storage]",
 ]
 
 [build-system]
@@ -16,6 +16,6 @@ requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-workflow-lab = { workspace = true }
+workflow-factory = { workspace = true }
 healthtech-news-events = { workspace = true }
 health-ai-research-digest = { workspace = true }

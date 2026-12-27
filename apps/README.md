@@ -1,10 +1,10 @@
 # apps
 
-The workflow-lab app: a read-only web UI with two tabs, **Workflows** (each workflow's results)
+The workflow-factory app: a read-only web UI with two tabs, **Workflows** (each workflow's results)
 and **Components** (the component catalog and its evals).
 
 ```
-api/   # FastAPI, uv workspace member (workflow-lab-api)
+api/   # FastAPI, uv workspace member (workflow-factory-api)
 web/   # React + Vite + TypeScript + Tailwind, Tremor components; Node project, not a uv member
 ```
 
@@ -44,7 +44,7 @@ npm --prefix apps/web run build # typecheck + build
 
 ## Contracts
 
-Every route has a response model in `api/src/workflow_lab_api/contracts/`, mirrored as
+Every route has a response model in `api/src/workflow_factory_api/contracts/`, mirrored as
 TypeScript types (with TanStack Query hooks) in `web/src/api/`. Change both sides together.
 
 | Route | Response |
@@ -65,13 +65,13 @@ agreement.
 
 | Owner | Files |
 | --- | --- |
-| Workflows | `api/src/workflow_lab_api/{contracts,routes}/workflows.py`, `api/src/workflow_lab_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
-| Components | `api/src/workflow_lab_api/{contracts,routes}/components.py`, `api/src/workflow_lab_api/components/` (new modules), `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
-| Shared | `api/src/workflow_lab_api/main.py` (router registration), `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
+| Components | `api/src/workflow_factory_api/{contracts,routes}/components.py`, `api/src/workflow_factory_api/components/` (new modules), `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.
 - `api/pyproject.toml` and `web/package.json` are shared: add dependencies with `uv add --package
-  workflow-lab-api` / `npm --prefix apps/web install`, and expect to resolve lockfile conflicts at
+  workflow-factory-api` / `npm --prefix apps/web install`, and expect to resolve lockfile conflicts at
   merge.
 - Use `NotBuilt` for any view whose backend doesn't exist yet.

@@ -3,7 +3,7 @@
 export type ColorUtility = "bg" | "stroke" | "fill" | "text"
 
 export const chartColors = {
-  // workflow-lab's roles (DESIGN.md): ink first, then link blue and a mid grey.
+  // workflow-factory's roles (DESIGN.md): ink first, then link blue and a mid grey.
   ink: { bg: "bg-ink", stroke: "stroke-ink", fill: "fill-ink", text: "text-ink" },
   link: { bg: "bg-link", stroke: "stroke-link", fill: "fill-link", text: "text-link" },
   quiet: { bg: "bg-gray-500", stroke: "stroke-gray-500", fill: "fill-gray-500", text: "text-gray-500" },

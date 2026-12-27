@@ -1,5 +1,5 @@
 ---
-name: workflow-lab
+name: workflow-factory
 description: "A workbench over your own repo, laid out like a listings site: a rail of records, one big heading, a strip of cells, ruled rows."
 colors:
   ground: "#ffffff"
@@ -130,7 +130,7 @@ components:
     textColor: "{colors.quiet}"
 ---
 
-# Design System: workflow-lab
+# Design System: workflow-factory
 
 ## Overview
 
@@ -193,7 +193,7 @@ Both families are self-hosted woff2 files in `public/fonts`; no page calls a fon
 - **Display** (800, 56px/56px, -0.04em; 36px/40px below `sm`): the record's name, once per page. A component's name sets in the mono face here.
 - **Section** (800, 28px/32px, -0.02em): section headings (Dashboard, Tables, Graph, README, Signatures, SPEC), always over the 2px rule.
 - **Figure** (800, 26px/32px, tabular): the value inside a strip cell.
-- **Logo** (800, 24px/30px, -0.03em): the `workflow-lab` wordmark in the header.
+- **Logo** (800, 24px/30px, -0.03em): the `workflow-factory` wordmark in the header.
 - **Name** (800, 20px/26px, -0.015em): widget titles on the dashboard, notice titles, Markdown h2.
 - **Lede** (400, 18px/28px, max 52ch): the record's one-sentence description under the fact line.
 - **Body** (400, 15px/22px, max 60ch for prose): table cells, Markdown, signatures' docs, quiet and error lines.

@@ -37,7 +37,7 @@ function NavItems({ className }: { className?: string }) {
 function Logo() {
   return (
     <Link to="/" className="text-logo font-semibold whitespace-nowrap text-ink no-underline">
-      workflow-lab
+      workflow-factory
     </Link>
   )
 }

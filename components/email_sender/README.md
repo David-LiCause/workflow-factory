@@ -70,7 +70,7 @@ Gmail refuses your normal password over SMTP. Create an app password instead:
 
 1. Turn on [2-Step Verification](https://myaccount.google.com/security) for the Google account.
 2. Open [App passwords](https://myaccount.google.com/apppasswords), enter a name such as
-   `workflow-lab`, and select **Create**.
+   `workflow-factory`, and select **Create**.
 3. Copy the 16-character password into `.env` as `SMTP_PASSWORD`, without the spaces, and set
    `SMTP_USERNAME` to the Gmail address.
 

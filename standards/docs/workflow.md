@@ -74,11 +74,11 @@ run the same checks on its own `workflows/` and `langgraph.json`. Set `WORKFLOW_
 and run the tests from there, so its workflow packages can be imported:
 
 ```bash
-WORKFLOW_ROOT=. uv run pytest workflow-lab/standards/conformance-tests/test_workflows.py -q
-WORKFLOW_ROOT=. uv run python workflow-lab/standards/conformance-tests/workflow_interface.py
+WORKFLOW_ROOT=. uv run pytest workflow-factory/standards/conformance-tests/test_workflows.py -q
+WORKFLOW_ROOT=. uv run python workflow-factory/standards/conformance-tests/workflow_interface.py
 ```
 
-`workflow-lab/` is the submodule's path. The standards and README template still come from the
+`workflow-factory/` is the submodule's path. The standards and README template still come from the
 submodule. `langgraph.json` paths are relative to that repo, so each project is listed as
 `./workflows/<project>`, beside any other entries it needs. Left unset, `WORKFLOW_ROOT` is this
 repo.

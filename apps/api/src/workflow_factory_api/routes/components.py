@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter, HTTPException
 
-from workflow_lab_api.components import catalog
-from workflow_lab_api.contracts.components import (
+from workflow_factory_api.components import catalog
+from workflow_factory_api.contracts.components import (
     ComponentDetail,
     ComponentEvals,
     ComponentSummary,
@@ -12,7 +12,7 @@ from workflow_lab_api.contracts.components import (
 router = APIRouter(prefix="/components", tags=["components"])
 
 EVALS_NOT_BUILT = (
-    "No evals exist yet. Needs the planned evals/ package in workflow-lab (golden cases and "
+    "No evals exist yet. Needs the planned evals/ package in workflow-factory (golden cases and "
     "scored runs per component) and a place to store eval results."
 )
 
