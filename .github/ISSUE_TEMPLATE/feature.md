@@ -18,7 +18,9 @@ title: "[Human] "
 
 ## Success measures
 
-<!-- Measurable, e.g. "under $1 a run" -->
+<!-- How well it must perform. One line each: measure, how it's checked, target.
+     e.g. "Funding rounds found: compared with 5 hand-labeled pages, at least 90%"
+     Cover quality, and cost or time where it matters. -->
 
 ## Out of scope
 

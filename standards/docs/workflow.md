@@ -104,8 +104,9 @@ workflows/<project>/
   evals/                    # only when requires_evals: true; eval_<workflow>.py per workflow
 ```
 
-Most workflows have the same shape: one node per source, run in parallel, then `merge`, then
-`export`. Start from it unless the work needs something else.
+Shape the graph for the work, and keep its diagram readable. A few distinct sources can each have a
+node, run in parallel, then `merge` and `export`. For many similar items, use one node that fans out
+with `Send`, or a loop, rather than a node for each.
 
 ## README
 
@@ -137,8 +138,3 @@ See [`testing.md`](testing.md) for the rules for each type.
 - **Evals** run the whole graph on saved inputs (page snapshots, report files) and score the
   rows it writes with code checks: expected rows found, no duplicates, fields right. LLM steps
   inside components are scored by the components' own evals.
-
-## Status
-
-None of the three projects meets this standard yet; the workflow conformance tests list what each
-needs.

@@ -22,13 +22,15 @@ Start from the task issue if there is one, and ask only about what's missing:
 - **Sources:** where the data comes from, and an example of each.
 - **Output:** the tables, their fields, and the key that makes a row unique.
 - **Limits:** cost per run, how often it runs, and what it should ignore.
+- **Measurement:** what is measured, how and the target. Use the issue's Measurement section, or start
+  from [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
 
 Read the READMEs of the existing components and clients, and plan to use them. If one is missing,
-stop and tell the user: components are built first, with `create-component`, in the public
+stop and tell the user: it's built first, with `create-component` or `create-client`, in the public
 workflow-factory repo.
 
-Show the graph as a small diagram with the output tables, and wait for the user's go-ahead. After
-that, work through to the end, stopping only if the scope turns out to be wrong.
+Show the graph as a small diagram with the output tables and measures, and wait for the user's
+go-ahead. After that, work through to the end, stopping only if the scope turns out to be wrong.
 
 ## 2. Build
 
@@ -41,6 +43,7 @@ that, work through to the end, stopping only if the scope turns out to be wrong.
 4. Write the nodes until they pass. Keep them thin, and record expected failures in `errors` so one
    bad source doesn't stop the run.
 5. Write integration tests and evals if the README header calls for them, using saved real inputs.
+   They must implement every agreed measure.
 6. Fill in the project's README, and add the project to the table in the root `AGENTS.md`.
    Never edit the root `README.md`: it's written by a human.
 
@@ -58,5 +61,5 @@ real run is worth suggesting, because it shows problems that fakes can't.
 
 ## 4. Report
 
-In a few lines: what it produces, how to run it, test results, cost per run if known, and anything
-not run or left open.
+In a few lines: what it produces, how to run it, test results, each measure against its target (or
+"not run"), cost per run if known, and anything not run or left open.

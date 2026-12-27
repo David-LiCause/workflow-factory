@@ -10,6 +10,7 @@ clients/      # shared connections to outside systems: database, LLM, file stora
 components/   # reusable functions that workflow nodes call, plus metrics.py (Result, Metrics)
 workflows/    # LangGraph workflows built from the components, one package per project
 apps/         # web app: workflow results and component catalog (see apps/README.md)
+standards/    # written standards, templates and conformance tests (see standards/README.md)
 dev/          # developer tools: marimo notebooks for querying workflow data (dev/notebooks/)
 data/         # git-ignored: workflow data from local runs (see "Workflow data")
 ```
@@ -151,13 +152,19 @@ uv run ruff check . && uv run ruff format .
 | Tier | Where | Runs | Needs |
 | --- | --- | --- | --- |
 | Unit | `{components,clients}/<name>/tests/unit/` | By default | Nothing: fakes, temp files, local SQLite |
-| Integration | `{components,clients}/<name>/tests/integration/` | Only with `-m integration` | Real services and keys from `.env` |
+| Integration | `{components,clients,workflows}/<name>/tests/integration/` | Only with `-m integration` | Real services and keys from `.env` |
+| Evals | `{components,workflows}/<name>/evals/` | By hand | Claude credentials; each run costs money |
 
 ```bash
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
-uv run pytest -m integration clients/database   # one client
+make integration-test name=database                # one client, component or workflow
+make evals name=web_research                       # one component or workflow
 ```
+
+`make evals` prints each case, then the number of cases, average scores and total cost. If a client,
+component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
+either command lists what it can run.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
 - `ANTHROPIC_API_KEY` is optional locally: if you are signed in with `ant auth login`, the
@@ -189,18 +196,18 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | Workflow | Runs | Does |
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
-| [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/` or `.claude/` changes |
+| [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
 | [`integration.yml`](.github/workflows/integration.yml) | By hand, from the Actions tab | Integration tests, which call live and paid services |
 
 ### Skills
 
-Work on this repo goes through these skills (`.agents/skills/`). Clients are created by hand, from
-their [template](standards/templates/client/README.md).
+Work on this repo goes through these skills (`.agents/skills/`).
 
 | Skill | Does |
 | --- | --- |
 | `create-prd-and-tdd` | Turns an idea into a PRD, then a technical design doc (TDD) and GitHub issues |
-| `create-component`, `create-workflow` | Build a new one from its template, tests first |
+| `create-client`, `create-component`, `create-workflow` | Build a new one from its template, tests first |
+| `revise-client` | Change what a client does, without breaking what uses it |
 | `revise-component`, `revise-workflow` | Change what one does, or improve its eval results |
 | `build-next-issue` | Runs daily: makes the changes you requested on its open pull requests or, if there are none, builds the oldest `[AI]` issue and opens a pull request for it |
 

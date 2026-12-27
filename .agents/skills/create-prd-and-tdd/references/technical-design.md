@@ -19,12 +19,15 @@ out the high-level design with the user, as a conversation:
   output. Add a small diagram if it helps.
 - **Hard problems and risks:** what could sink this, the options with their trade-offs, and which one
   you recommend.
+- **Measurement:** for each client, component and workflow to be created or changed, what is measured,
+  how, and the target. Start from [`measurement.md`](measurement.md), and show one table. Together
+  the measures must cover the PRD's success measures.
 
 Ask the user about any choice that is really theirs, such as a paid service. Stay at this level:
 no task list, issues or field-by-field detail yet.
 
-**Checkpoint: approve the architecture.** Sum it up in half a page or so, and revise it until the
-user approves it.
+**Checkpoint: approve the architecture.** Sum it up in half a page or so, plus the measurement table,
+and revise it until the user approves it. A part with no agreed measurement isn't ready to approve.
 
 ## 3. Outline the tasks
 
@@ -33,11 +36,13 @@ task is one pull request that can be reviewed on its own, and maps to one skill:
 
 | Work | Skill |
 | --- | --- |
+| New client | `create-client` |
+| Change a client | `revise-client` |
 | New component | `create-component` |
 | Change or improve a component | `revise-component` |
 | New workflow | `create-workflow` |
 | Change or improve a workflow | `revise-workflow` |
-| Anything else, such as a new or changed client, or a standards change | `none`: say so, the user handles it |
+| Anything else, such as a standards change | `none`: say so, the user handles it |
 
 Show one table in build order, so that whatever a task needs comes first: task, repo (public or
 private), skill, and what it depends on. One line per task; its scope is settled in section 4.
@@ -58,8 +63,11 @@ next ones look obvious.
 1. **Propose the issue.** Show a draft from the
    [task template](../../../../.github/ISSUE_TEMPLATE/task.md), with its title, its repo and what it
    depends on. Be careful about the scope: what's in, what's out, and acceptance criteria that can
-   be checked. Ask about anything unclear. Recommend a tag, and say why:
-   - `[AI]`: `build-next-issue` can build it unattended. It has one of the four skills, its scope is
+   be checked. Copy its measures from the approved architecture into Measurement, and settle the
+   cases: include them or link to them. Building the measurement is part of the task; a target that
+   takes a paid run to check isn't an acceptance criterion. Ask about anything unclear. Recommend a
+   tag, and say why:
+   - `[AI]`: `build-next-issue` can build it unattended. It has one of the six skills, its scope is
      settled, and it needs no paid calls to judge, so not "improve the eval results" tasks. It can be
      built the day it's created, with nobody to ask, so the issue must stand on its own.
    - `[Human]`: everything else.

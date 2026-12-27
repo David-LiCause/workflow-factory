@@ -5,9 +5,9 @@ title: "[Human] "
 ---
 
 <!-- Title: change [Human] to [AI] once this is scoped and OK to build now. The daily
-     build-next-issue run picks up [AI] issues, so they need one of the four skills below. -->
+     build-next-issue run picks up [AI] issues, so they need one of the six skills below. -->
 
-**Skill:** <!-- create-component, revise-component, create-workflow, revise-workflow or none -->
+**Skill:** <!-- create-client, revise-client, create-component, revise-component, create-workflow, revise-workflow or none -->
 
 ## Goal
 
@@ -20,5 +20,11 @@ title: "[Human] "
 ## Acceptance criteria
 
 - [ ] <!-- Something a reviewer can check -->
+
+## Measurement
+
+<!-- One line per measure of how well it performs: what, how (cases, and where the expected answers
+     come from), target. Include the cases or link to them. "None" only if no client, component or
+     workflow changes. -->
 
 ## Out of scope
