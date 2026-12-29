@@ -63,6 +63,9 @@ for filing in result.output.filings:
 
 ## Integration tests
 
+These run against an evaluation dataset of companies with known Form D filings:
+[`tests/cases.json`](tests/cases.json), with 8 companies so far.
+
 - **Finds the right filings:** looks up companies with known Form D filings. Passes when the
   expected filings are returned.
 - **Leaves out other companies:** passes when companies with similar names are never marked high
