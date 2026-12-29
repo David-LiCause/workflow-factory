@@ -62,6 +62,25 @@ for device in result.output.devices:
     print(device.decision_date, device.fda_number, device.device_name, device.match_confidence)
 ```
 
+## Integration tests
+
+These run against an evaluation dataset of companies with known FDA devices:
+[`tests/cases.json`](tests/cases.json), with 8 companies so far.
+
+- **Finds the right devices:** looks up companies with known FDA devices. Passes when the expected
+  devices are returned.
+- **Leaves out other companies:** passes when companies with similar names are dropped or marked low
+  confidence.
+
+## Evals
+
+**Not applicable:** no AI model produces the output.
+
+## Cost metrics
+
+**Not applicable:** openFDA is free. Without a key, it allows 1,000 requests a day, and each lookup
+uses at least 2.
+
 ## Limitations
 
 - A match can be another company with a similar name. Check `match_confidence` before using it.

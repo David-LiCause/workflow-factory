@@ -71,6 +71,20 @@ else:
 result.metrics  # cost_usd, duration_s, service_calls
 ```
 
+## Integration tests
+
+- **Sends an email:** sends one real email through Gmail. Passes when the server accepts it and
+  returns a message ID.
+
+## Evals
+
+**Not applicable:** no AI model produces the output.
+
+## Cost metrics
+
+**Not applicable:** Gmail, the default, doesn't charge per email. A paid mail server's fees
+aren't counted.
+
 ## Limitations
 
 - One recipient per call, with no cc, bcc or attachments.

@@ -1,14 +1,16 @@
 // Workflows tab: /workflows is a grid of cards, one per workflow; /workflows/<id> is that
-// workflow's page, with Docs (the default), Evals, Cost metrics and Test coverage tabs. The tab is
-// in the URL (?tab=evals, ?tab=cost, ?tab=coverage), so links to any of them can be shared.
+// workflow's page, with Docs (the default), Unit tests, Integration tests, Evals and Cost metrics tabs.
+// The tab is in the URL (?tab=evals), so links to any of them can be shared.
 
 import { useParams, useSearchParams } from "react-router";
 
+import type { CheckTab } from "@/api/checks";
 import {
   useWorkflow,
   useWorkflows,
   type WorkflowDetail,
 } from "@/api/workflows";
+import { CheckView } from "@/components/CheckView";
 import { CoverageView } from "@/components/CoverageView";
 import { Markdown } from "@/components/Markdown";
 import {
@@ -16,35 +18,20 @@ import {
   Card,
   CardGrid,
   ErrorText,
-  Notice,
   PageHead,
   Quiet,
   Tabs,
 } from "@/components/ui";
 
-type Tab = "docs" | "evals" | "cost" | "coverage";
+type Tab = "docs" | "coverage" | CheckTab;
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "docs", label: "Docs" },
+  { key: "coverage", label: "Unit tests" },
+  { key: "integration", label: "Integration tests" },
   { key: "evals", label: "Evals" },
   { key: "cost", label: "Cost metrics" },
-  { key: "coverage", label: "Test coverage" },
 ];
-
-// Tabs with no data behind them yet.
-const PLACEHOLDERS: Record<
-  Exclude<Tab, "docs" | "coverage">,
-  { title: string; missing: string }
-> = {
-  evals: {
-    title: "Evals aren't built yet",
-    missing: "This workflow's eval results will show here.",
-  },
-  cost: {
-    title: "Cost metrics aren't built yet",
-    missing: "What this workflow's runs cost will show here.",
-  },
-};
 
 /** The README without its title and Description section, which the top of the page already shows.
  *  Headings inside code fences don't count. */
@@ -89,7 +76,7 @@ function WorkflowIndex() {
       />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
         LangGraph workflows built from the shared components and clients. Click
-        into one to see its docs, evals, cost metrics and test coverage.
+        into one to see its docs, tests, evals and cost metrics.
       </p>
       {workflows.isPending && <Quiet>Loading workflows…</Quiet>}
       {workflows.error && <ErrorText>{workflows.error.message}</ErrorText>}
@@ -175,11 +162,7 @@ function WorkflowView({
       )}
 
       {tab !== "docs" && tab !== "coverage" && (
-        <div className="max-w-xl pt-6">
-          <Notice title={PLACEHOLDERS[tab].title}>
-            {PLACEHOLDERS[tab].missing}
-          </Notice>
-        </div>
+        <CheckView key={tab} kind="workflow" name={workflow.project} tab={tab} />
       )}
     </>
   );

@@ -67,6 +67,13 @@ db.upsert("companies", [Company(domain="acme.com", name="Acme", sources=["vc"])]
 new = db.read("companies", Company, where={"status": "new"})
 ```
 
+## Integration tests
+
+- **Saves rows to Postgres:** adds and updates rows in a real Postgres database. Passes when they
+  read back unchanged, and saving them again changes nothing.
+- **Never saves half a batch:** saves a batch with one bad row. Passes when none of the batch is
+  saved.
+
 ## Limitations
 
 - For Postgres, the URL must name the driver: `postgresql+psycopg://...`.

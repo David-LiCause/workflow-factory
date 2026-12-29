@@ -82,6 +82,29 @@ if result.output.found:
     ).output.rows
 ```
 
+## Integration tests
+
+- **Runs with a real web search:** asks one simple question. Passes when it returns an answer with a
+  source link.
+
+## Evals
+
+Scored on 10 questions with known answers, including one that has no answer.
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `Correct` | Share of answers with the right facts, or that correctly say nothing was found | 90% |
+| `HasSources` | Share of found answers that come with a source | 100% |
+| `SearchLimitHeld` | Share of questions that stayed within the search limit | 100% |
+| `SiteRulesFollowed` | Share of questions that used only allowed websites | 100% |
+| `duration_s` | Time per question, in seconds | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per question, in USD | TBD |
+
 ## Limitations
 
 - Returns text, not typed rows. To get typed fields, pass `answer` to `text_to_structured_data`, as in

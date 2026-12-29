@@ -61,6 +61,24 @@ for filing in result.output.filings:
     print(filing.filing_date, filing.total_offering_amount, filing.match_confidence, filing.url)
 ```
 
+## Integration tests
+
+These run against an evaluation dataset of companies with known Form D filings:
+[`tests/cases.json`](tests/cases.json), with 8 companies so far.
+
+- **Finds the right filings:** looks up companies with known Form D filings. Passes when the
+  expected filings are returned.
+- **Leaves out other companies:** passes when companies with similar names are never marked high
+  confidence, and investment funds are left out.
+
+## Evals
+
+**Not applicable:** no AI model produces the output.
+
+## Cost metrics
+
+**Not applicable:** SEC data is free. Lookups are limited to 5 requests a second.
+
 ## Limitations
 
 - A match can be another company with a similar name. Check `match_confidence` before using it.

@@ -1,10 +1,12 @@
 // Clients tab: /clients is a grid of cards, one per client; /clients/<name> is that
-// client's page, with Docs (the default) and Test coverage tabs (?tab=coverage). Clients have no
+// client's page, with Docs (the default), Unit tests (?tab=coverage) and Integration tests
+// (?tab=integration) tabs. Clients have no
 // evals or cost metrics: those belong to the components that use them.
 
 import { useParams, useSearchParams } from "react-router"
 
 import { useClient, useClients } from "@/api/clients"
+import { CheckView } from "@/components/CheckView"
 import { CoverageView } from "@/components/CoverageView"
 import {
   Breadcrumbs,
@@ -19,12 +21,18 @@ import { inlineCode, readmeDescription } from "@/pages/components/ComponentDocs"
 
 import { ClientDocs } from "./ClientDocs"
 
-type Tab = "docs" | "coverage"
+type Tab = "docs" | "coverage" | "integration"
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "docs", label: "Docs" },
+  { key: "coverage", label: "Unit tests" },
+  { key: "integration", label: "Integration tests" },
+]
 
 export default function ClientsPage() {
   const { clientName } = useParams()
   const [searchParams] = useSearchParams()
-  const tab: Tab = searchParams.get("tab") === "coverage" ? "coverage" : "docs"
+  const tab = TABS.find((t) => t.key === searchParams.get("tab"))?.key ?? "docs"
   return clientName ? <ClientView name={clientName} tab={tab} /> : <ClientIndex />
 }
 
@@ -36,7 +44,7 @@ function ClientIndex() {
       <PageHead title="Clients" count={count !== undefined && `${count} client${count === 1 ? "" : "s"}`} />
       <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
         Modular, reusable Python classes that connect workflows to outside systems, such as LLMs or
-        databases. Click into one to see its docs and test coverage.
+        databases. Click into one to see its docs and tests.
       </p>
       {clients.isPending && <Quiet>Loading clients…</Quiet>}
       {clients.error && <ErrorText>{clients.error.message}</ErrorText>}
@@ -72,18 +80,17 @@ function ClientView({ name, tab }: { name: string; tab: Tab }) {
       <Tabs
         className="mt-8"
         label="Client"
-        tabs={[
-          { key: "docs", label: "Docs", to: `/clients/${name}`, current: tab === "docs" },
-          {
-            key: "coverage",
-            label: "Test coverage",
-            to: `/clients/${name}?tab=coverage`,
-            current: tab === "coverage",
-          },
-        ]}
+        tabs={TABS.map(({ key, label }) => ({
+          key,
+          label,
+          to: key === "docs" ? `/clients/${name}` : `/clients/${name}?tab=${key}`,
+          current: tab === key,
+        }))}
       />
       {tab === "coverage" ? (
         <CoverageView kind="client" name={name} />
+      ) : tab === "integration" ? (
+        <CheckView kind="client" name={name} tab={tab} />
       ) : client.isPending ? (
         <Quiet>Loading…</Quiet>
       ) : (

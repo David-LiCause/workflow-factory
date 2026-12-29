@@ -86,6 +86,29 @@ for bad in result.output.rejected:
 result.metrics.llm_calls  # 1
 ```
 
+## Integration tests
+
+- **Runs with a real LLM:** gives it a short table of 3 companies. Passes when exactly those 3 are
+  returned.
+
+## Evals
+
+**Planned:** these scores need an evaluation dataset of about 20 real articles with known answers.
+Today's evals use 3 made-up examples and score slightly different things.
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `RowsFound` | Share of the rows in the article that it found | 95% |
+| `NoExtraRows` | Share of the rows it returned that are really in the article | 95% |
+| `DetailsCorrect` | Share of details, such as a funding amount, that are right in the rows it found | 95% |
+| `duration_s` | Time per article, in seconds | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per article, in USD | TBD |
+
 ## Limitations
 
 - Confidence is the LLM's own estimate, so a confident row can still be wrong.

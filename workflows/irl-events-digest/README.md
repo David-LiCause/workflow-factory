@@ -92,6 +92,31 @@ graph TD;
 **Action:** an email to the address in `IRL_EVENTS_DIGEST_RECIPIENT`, listing today's events and the
 rest of the week, with sign-up and calendar links, and the calendars it couldn't read.
 
+## Integration tests
+
+- **Runs from start to finish:** runs the workflow on one real calendar with a real model, without
+  sending the email. Passes when the calendar is read with no errors.
+
+## Evals
+
+**Planned:** an evaluation dataset of 8 calendars with known answers, one for each calendar that can be
+read and needs the LLM. Today's evals use excerpts from 3 of them, and don't score `NoExtraEvents`
+yet.
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `EventsFound` | Share of the calendar's real events that it found | 95% |
+| `NoExtraEvents` | Share of the events it saved that are on the calendar, in the right week | 95% |
+| `DateAndTimeCorrect` | Share of the events it found with the right date and start time | 98% |
+| `NoDuplicates` | Share of calendars with no event listed twice | 100% |
+| `duration_s` | Time per run, in seconds | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per workflow run with the default settings, in USD (all 12 calendars, paid scraper off) | TBD |
+
 ## Limitations
 
 - Unread as of 2026-12-24, because the site refuses automated requests: Harvard Book Store, MIT

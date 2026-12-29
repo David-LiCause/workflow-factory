@@ -12,6 +12,8 @@ The Gemini tests need GEMINI_API_KEY and fail without it. Run only them with `-k
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 from pydantic import BaseModel
 
@@ -32,14 +34,21 @@ def llm(require_anthropic_credentials) -> LLM:
     return LLM(MODEL, max_tokens=4000)
 
 
+@pytest.fixture
+def usage(record_property) -> Iterator[Usage]:
+    """Counts a test's calls, and reports their cost to ``make integration-test``."""
+    counted = Usage()
+    yield counted
+    record_property("cost_usd", counted.cost_usd)
+
+
 def assert_counted(usage: Usage) -> None:
     assert usage.input_tokens > 0
     assert usage.output_tokens > 0
     assert usage.cost_usd > 0
 
 
-def test_complete_returns_text(llm):
-    usage = Usage()
+def test_complete_returns_text(llm, usage):
     reply = llm.complete(
         [
             Message(role="system", content="Answer in one word."),
@@ -53,8 +62,7 @@ def test_complete_returns_text(llm):
     assert_counted(usage)
 
 
-def test_complete_structured_returns_schema_instance(llm):
-    usage = Usage()
+def test_complete_structured_returns_schema_instance(llm, usage):
     result = llm.complete_structured(
         [
             Message(
@@ -71,8 +79,7 @@ def test_complete_structured_returns_schema_instance(llm):
     assert_counted(usage)
 
 
-def test_search_runs_one_real_search_and_cites_it(llm):
-    usage = Usage()
+def test_search_runs_one_real_search_and_cites_it(llm, usage):
     result = llm.search(
         [
             Message(
@@ -100,16 +107,15 @@ def openai_llm(require_env) -> LLM:
     return LLM(OPENAI_MODEL, max_tokens=4000)
 
 
-def test_openai_complete_returns_text(openai_llm):
-    test_complete_returns_text(openai_llm)
+def test_openai_complete_returns_text(openai_llm, usage):
+    test_complete_returns_text(openai_llm, usage)
 
 
-def test_openai_complete_structured_returns_schema_instance(openai_llm):
-    test_complete_structured_returns_schema_instance(openai_llm)
+def test_openai_complete_structured_returns_schema_instance(openai_llm, usage):
+    test_complete_structured_returns_schema_instance(openai_llm, usage)
 
 
-def test_openai_search_runs_one_real_search_and_cites_it(openai_llm):
-    usage = Usage()
+def test_openai_search_runs_one_real_search_and_cites_it(openai_llm, usage):
     result = openai_llm.search(
         [
             Message(
@@ -137,16 +143,15 @@ def gemini_llm(require_env) -> LLM:
     return LLM(GEMINI_MODEL, max_tokens=4000)
 
 
-def test_gemini_complete_returns_text(gemini_llm):
-    test_complete_returns_text(gemini_llm)
+def test_gemini_complete_returns_text(gemini_llm, usage):
+    test_complete_returns_text(gemini_llm, usage)
 
 
-def test_gemini_complete_structured_returns_schema_instance(gemini_llm):
-    test_complete_structured_returns_schema_instance(gemini_llm)
+def test_gemini_complete_structured_returns_schema_instance(gemini_llm, usage):
+    test_complete_structured_returns_schema_instance(gemini_llm, usage)
 
 
-def test_gemini_search_runs_a_real_search_and_cites_it(gemini_llm):
-    usage = Usage()
+def test_gemini_search_runs_a_real_search_and_cites_it(gemini_llm, usage):
     result = gemini_llm.search(
         [
             Message(

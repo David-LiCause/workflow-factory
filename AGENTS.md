@@ -166,14 +166,15 @@ make coverage                                      # unit tests; saves results a
 make coverage name=llm                             # the same, for one (a workflow includes what it uses)
 make integration-test name=database                # one client, component or workflow
 make evals name=web_research                       # one component or workflow
+make run-workflow name=irl-events-digest           # one whole workflow, with its default settings
 ```
 
-`make evals` prints each case, then the number of cases, average scores and total cost. If a client,
+The last three call real, often paid services, and save their results, time and cost. `make evals` prints each case, then the number of cases, average scores and total cost. Targets are read from the tables in each README. `make run-workflow` uses temporary storage and sends no email. Integration tests report a cost with pytest's `record_property("cost_usd", ...)`. If a client,
 component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
 either command lists what it can run.
 
 Each client, component and workflow is measured by its own unit tests only. `make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main`, and the
-app's Run tests button, run it in GitHub Actions, which saves to Supabase. Metrics tables are defined in `metrics/store.py` and in
+app's Run tests button, run it in GitHub Actions, which saves to Supabase. The app starts the other three in GitHub Actions too, but nothing runs them automatically. Metrics tables are defined in `metrics/store.py` and in
 `supabase/migrations/`; change both together.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
@@ -208,7 +209,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
 | [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
 | [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main`, and the app's Run tests button | Runs the unit tests and saves the results to Supabase |
-| [`integration.yml`](.github/workflows/integration.yml) | By hand, from the Actions tab | Integration tests, which call live and paid services |
+| [`paid-checks.yml`](.github/workflows/paid-checks.yml) | Only by hand, from the app or the Actions tab | Integration tests, evals or a full workflow run for one client, component or workflow, and saves the results to Supabase. The file lists the secrets it needs |
 
 ### Skills
 

@@ -56,6 +56,7 @@ def test_source_in_github_actions() -> None:
         ("runs", store.Run),
         ("coverage", store.Coverage),
         ("test_results", store.TestResults),
+        ("measurements", store.Measurement),
     ],
 )
 def test_model_matches_migration(table: str, model: type) -> None:

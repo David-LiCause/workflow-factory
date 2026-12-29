@@ -54,6 +54,31 @@ graph TD;
 **File:** the digest, `digests/digest_<run_date>.md` in the workflow's storage folder. It links each
 health AI paper with a one-line summary, grouped by clinical area.
 
+## Integration tests
+
+- **Fetches papers:** searches arXiv for the last week's papers. Passes when each paper returned has
+  an ID, title and abstract.
+- **Runs from start to finish (planned):** runs the whole workflow on 2 real papers, to keep the cost
+  low. Passes when a digest is written with no errors.
+
+## Evals
+
+**Planned:** an evaluation dataset of about 30 real papers with known answers. Today's evals use one
+set of 5 example papers.
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `EveryPaperHasARow` | Share of papers processed, not set aside for manual review | 95% |
+| `HealthAICorrect` | Share of papers classified correctly as health AI or not | 90% |
+| `FieldsCorrect` | Share of details, such as the clinical area, that are right | 90% |
+| `duration_s` | Time per run, in seconds | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per workflow run with the default settings, in USD (up to 50 papers) | TBD |
+
 ## Limitations
 
 - One arXiv request per run, capped at `max_papers`: a busy week can be cut off.

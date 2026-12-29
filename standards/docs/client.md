@@ -106,8 +106,13 @@ requires_integration_tests: true   # talks to an API, website or database
 ```
 
 Sections, in order: **Description** (2–3 sentences), **Use cases**, **Class** (generated,
-between markers: how to create it, Parameters, Methods), **Example**, **Limitations** (short bullets: gaps and failure modes a
-user of the client should know).
+between markers: how to create it, Parameters, Methods), **Example**, **Integration tests**, **Limitations**
+(short bullets: gaps and failure modes a user of the client should know).
+
+**Integration tests** lists the 1–3 checks that matter most: the ones that would make the client
+useless if they failed. Write each as `- **<What must work>:** <what the test does, and when it
+passes>.` Edge cases stay in the test code. If it uses no outside service, write
+`**Not applicable:** <reason>`.
 
 Keep the README to these sections. Everything else goes in the client's `AGENTS.md`, whose sections
 are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and costs to

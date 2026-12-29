@@ -139,8 +139,21 @@ requires_evals: false              # an AI model produces the output
 ```
 
 Sections, in order: **Description** (2–3 sentences), **Use cases**, **Inputs** and **Outputs**
-(generated, between markers), **Example**, **Limitations** (short bullets: gaps and failure modes a
-user of the output should know).
+(generated, between markers), **Example**, **Integration tests**, **Evals**, **Cost metrics**,
+**Limitations** (short bullets: gaps and failure modes a user of the output should know).
+
+**Integration tests** lists the 1–3 checks that matter most: the ones that would make the component
+useless if they failed. Write each as `- **<What must work>:** <what the test does, and when it
+passes>.` Edge cases stay in the test code. If it uses no outside service, write
+`**Not applicable:** <reason>`.
+
+**Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
+metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Time per run
+(`duration_s`) goes under Evals; Cost metrics holds only cost. Write "TBD" for a target not yet set.
+
+Never leave out a section that doesn't apply. Replace its table with one line, so a reader can tell
+it was a decision: `**Not applicable:** <reason>`. Evals don't apply when no AI model produces the
+output. Cost metrics don't apply when it calls no paid service.
 
 Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
 sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and

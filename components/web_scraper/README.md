@@ -87,6 +87,39 @@ else:
 result.metrics  # cost_usd, duration_s, service_calls
 ```
 
+## Integration tests
+
+- **Reads pages that need JavaScript:** loads test pages in a real browser. Passes when content
+  added by JavaScript, scrolling or "load more" is captured.
+- **Works on the live web:** fetches a real page with the local browser, and again with Bright Data.
+  Passes when each returns the page's text.
+- **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
+  which is simulated in this test.
+
+**Planned:** a small evaluation dataset of real websites, about 3 per level to keep the cost low,
+grouped by how strongly they block scrapers. Passes when each page's main text is returned.
+
+| Level | Protection |
+| --- | --- |
+| Easy | None |
+| Medium | Basic bot checks, or content that needs JavaScript |
+| Hard | Strong bot protection, such as a challenge page |
+
+## Evals
+
+**Not applicable:** no AI model produces the output.
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd`, easy | Average cost per easy page, in USD | None, reported only |
+| `cost_usd`, medium | Average cost per medium page, in USD | None, reported only |
+| `cost_usd`, hard | Average cost per hard page, in USD | None, reported only |
+
+A page is free unless it needs Bright Data, which costs $0.0015 per request. These will be measured on
+the planned dataset above.
+
 ## Limitations
 
 - Page actions, such as scrolling or clicking "load more", work only in the local browser. Bright Data

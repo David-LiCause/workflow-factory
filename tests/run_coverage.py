@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from metrics.parts import used_by
-from metrics.store import WRITE_URL_VAR, Coverage, TestResults, open_store, record_run
+from metrics.store import WRITE_URL_VAR, Coverage, Run, TestResults, key, open_store, record_run
 from tests.folders import ROOT, find, targets
 
 WORKERS = min(4, os.cpu_count() or 1)
@@ -65,31 +65,36 @@ def measure(folder: str) -> Measured:
         return parse(folder, json.loads(lines.read_text()), tests.read_text())
 
 
+def count_tests(junit: str) -> tuple[int, int]:
+    """Passed and failed tests in pytest's JUnit report. Crashed tests count as failed."""
+    suite = ET.fromstring(junit).find("testsuite")
+    total, failures, errors, skipped = (
+        int(suite.get(name)) for name in ("tests", "failures", "errors", "skipped")
+    )
+    return total - failures - errors - skipped, failures + errors
+
+
 def parse(folder: str, coverage: dict, junit: str) -> Measured:
     """Read coverage.py's JSON report (tests and evals are left out by pyproject.toml) and
     pytest's JUnit report."""
-    suite = ET.fromstring(junit).find("testsuite")
-    total, failures, errors, skipped = (
-        int(suite.get(key)) for key in ("tests", "failures", "errors", "skipped")
-    )
+    passed, failed = count_tests(junit)
     if not coverage["totals"]["num_statements"]:
         raise ValueError(f"No code was measured in {folder}")
     return Measured(
         folder=folder,
-        passed=total - failures - errors - skipped,
-        failed=failures + errors,
+        passed=passed,
+        failed=failed,
         lines_covered=coverage["totals"]["covered_lines"],
         lines_total=coverage["totals"]["num_statements"],
     )
 
 
-def rows(run_id: str, m: Measured) -> tuple[TestResults, Coverage]:
-    kind, name = m.folder.split("/")
-    key = {"run_id": run_id, "kind": kind.removesuffix("s"), "name": name}
+def rows(run: Run, m: Measured) -> tuple[TestResults, Coverage]:
+    columns = key(run, m.folder)
     return (
-        TestResults(**key, passed=m.passed, failed=m.failed),
+        TestResults(**columns, passed=m.passed, failed=m.failed),
         Coverage(
-            **key,
+            **columns,
             lines_covered=m.lines_covered,
             lines_total=m.lines_total,
             percent=round(100 * m.lines_covered / m.lines_total, 2),
@@ -107,7 +112,7 @@ def main(name: str = "") -> int:
         with record_run(db, type="unit_tests", target=folders[0] if name else "all") as run:
             with ThreadPoolExecutor(WORKERS) as pool:
                 measured = list(pool.map(measure, folders))
-            results, coverage = zip(*(rows(run.id, m) for m in measured), strict=True)
+            results, coverage = zip(*(rows(run, m) for m in measured), strict=True)
             db.upsert("test_results", results)
             db.upsert("coverage", coverage)
             for m, c in zip(measured, coverage, strict=True):

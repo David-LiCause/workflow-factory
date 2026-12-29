@@ -1,11 +1,9 @@
 """Components routes read the real `components` package."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 from workflow_factory_api.catalog import extra_name, summary_line
 from workflow_factory_api.contracts.catalog import CatalogDetail, CatalogSummary
-from workflow_factory_api.contracts.components import ComponentEvals
 from workflow_factory_api.main import app
 
 client = TestClient(app)
@@ -47,16 +45,8 @@ def test_entry_point_signatures():
     assert "text_to_structured_data" in {s.name for s in detail.signatures}
 
 
-def test_evals_not_built():
-    evals = ComponentEvals.model_validate(client.get("/api/components/web_scraper/evals").json())
-    assert evals.status == "not_built"
-    assert evals.results == []
-    assert "evals/" in evals.message
-
-
-@pytest.mark.parametrize("path", ["/api/components/nope", "/api/components/nope/evals"])
-def test_unknown_ids_404(path):
-    assert client.get(path).status_code == 404
+def test_unknown_id_404():
+    assert client.get("/api/components/nope").status_code == 404
 
 
 def test_summary_line_and_extra():

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -44,7 +46,7 @@ def _names(kind: Kind, root: Path) -> list[str]:
     return catalog.entry_names(clients_pkg if kind == "client" else components_pkg)
 
 
-def _check_name(kind: Kind, name: str, root: Path) -> None:
+def check_name(kind: Kind, name: str, root: Path) -> None:
     if name not in _names(kind, root):
         raise HTTPException(404, f"Unknown {kind}: {name}")
 
@@ -105,32 +107,47 @@ def _folders(kind: Kind, name: str, root: Path) -> list[tuple[Kind, str]]:
     return [(kind, name), *((k.removesuffix("s"), n) for k, n in (p.split("/") for p in used))]
 
 
-def _can_run() -> bool:
+def can_run() -> bool:
     """Only with a shared database: that is where GitHub Actions saves results."""
     return os.environ.get(CAN_RUN_VAR) == "1" and bool(os.environ.get(URL_VAR))
 
 
-@router.get("/{kind}/{name}", response_model=CoverageReport)
-def get_coverage(kind: Kind, name: str, root: Root) -> CoverageReport:
-    """The latest results on main, from the shared database. Without one, your latest local run."""
-    _check_name(kind, name, root)
+def check_may_run(sec_fetch_site: str | None) -> None:
+    """Refuse to start a run from a hosted app or another website."""
+    if not can_run():
+        raise HTTPException(403, f"Needs an app started with `make app`, and {URL_VAR} in .env.")
+    if sec_fetch_site == "cross-site":  # another website open in the same browser
+        raise HTTPException(403, "Tests can only be run from the app itself.")
+
+
+@contextmanager
+def metrics_database(root: Path) -> Iterator[tuple[str, str | None]]:
+    """Where to read results, and the branch to show: main in the shared database or, without one,
+    any branch in your local file. Answers 503 if it can't be read."""
     shared = os.environ.get(URL_VAR)
-    url = registry.resolve_database_url(shared or LOCAL_URL, root)
     try:
-        latest = _latest(url, _folders(kind, name, root), branch="main" if shared else None)
+        yield registry.resolve_database_url(shared or LOCAL_URL, root), "main" if shared else None
     except sa.exc.SQLAlchemyError as exc:
         log.warning("Can't read the metrics database: %s", getattr(exc, "orig", type(exc)))
         raise HTTPException(
             503, "Can't read the metrics database. If it's on Supabase, it may be paused."
         ) from None
-    return CoverageReport(kind=kind, name=name, latest=latest, can_run=_can_run())
+
+
+@router.get("/{kind}/{name}", response_model=CoverageReport)
+def get_coverage(kind: Kind, name: str, root: Root) -> CoverageReport:
+    """The latest results on main, from the shared database. Without one, your latest local run."""
+    check_name(kind, name, root)
+    with metrics_database(root) as (url, branch):
+        latest = _latest(url, _folders(kind, name, root), branch)
+    return CoverageReport(kind=kind, name=name, latest=latest, can_run=can_run())
 
 
 @router.get("/{kind}/{name}/runs/latest", response_model=TestRun | None)
 def get_latest_run(kind: Kind, name: str, root: Root) -> TestRun | None:
     """The latest run started for this client, component or workflow alone."""
-    _check_name(kind, name, root)
-    if not _can_run():
+    check_name(kind, name, root)
+    if not can_run():
         return None
     try:
         return github.latest(root, f"{kind}s/{name}")
@@ -144,11 +161,8 @@ def start_run(
 ) -> TestRun:
     """Run this client, component or workflow's unit tests on GitHub Actions, on main. A workflow
     also runs those of the clients and components it uses."""
-    if not _can_run():
-        raise HTTPException(403, f"Needs an app started with `make app`, and {URL_VAR} in .env.")
-    if sec_fetch_site == "cross-site":  # another website open in the same browser
-        raise HTTPException(403, "Tests can only be run from the app itself.")
-    _check_name(kind, name, root)
+    check_may_run(sec_fetch_site)
+    check_name(kind, name, root)
     try:
         return github.start(root, f"{kind}s/{name}")
     except github.GitHubError as exc:
