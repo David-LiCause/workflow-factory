@@ -69,7 +69,7 @@ new = db.read("companies", Company, where={"status": "new"})
 
 ## Limitations
 
-- Postgres works by changing the URL, but its driver isn't included, so add one first.
+- For Postgres, the URL must name the driver: `postgresql+psycopg://...`.
 - A table can't be changed once it exists. If the model's fields or key change, `ensure_table` raises
   an error.
 - `read` filters only on exact values, and not on fields stored as JSON (lists, dicts, nested models).

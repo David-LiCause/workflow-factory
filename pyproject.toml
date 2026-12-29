@@ -25,6 +25,7 @@ storage = [
     "fsspec>=2026.9.0",
 ]
 db = [
+    "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
     "sqlalchemy>=2.1.9",
 ]
@@ -75,7 +76,15 @@ testpaths = ["tests", "clients", "components", "workflows/*/tests", "apps/*/test
 addopts = "-m 'not integration' --import-mode=importlib"  # run them with: pytest -m integration
 markers = ["integration: calls a real external service or browser; deselected by default"]
 asyncio_mode = "auto"
+pythonpath = ["."]  # so tests/ can import the top-level evals, metrics and tests packages
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+omit = ["*/tests/*", "*/evals/*", "components/test_*.py"]
+
+[tool.coverage.report]
+# Count files no test imports, including in workflow folders, which have no __init__.py.
+include_namespace_packages = true
 
 [tool.ruff]
 line-length = 100
@@ -94,9 +103,9 @@ dev = [
     "langgraph-cli[inmem]>=0.4.43",
     "marimo>=0.26.0",
     "polars>=2.2.0",
-    "psycopg[binary]>=3.3.9",
     "pytest>=8",
     "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",

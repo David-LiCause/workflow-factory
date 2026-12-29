@@ -112,12 +112,12 @@ def test_composite_key_upsert(live: Live) -> None:
     name = live.table("edges")
     live.db.ensure_table(name, Edge, key=["src", "dst"])
 
-    assert live.db.upsert(name, [Edge(src="a", dst="b"), Edge(src="a", dst="c")]) == (2, 0)
-    assert live.db.upsert(name, [Edge(src="a", dst="b", weight=5), Edge(src="b", dst="a")]) == (
-        1,
-        1,
-    )
-    assert live.db.upsert(name, [Edge(src="a", dst="b", weight=5)]) == (0, 0)
+    result = live.db.upsert(name, [Edge(src="a", dst="b"), Edge(src="a", dst="c")])
+    assert result == UpsertResult(inserted=2, updated=0)
+    result = live.db.upsert(name, [Edge(src="a", dst="b", weight=5), Edge(src="b", dst="a")])
+    assert result == UpsertResult(inserted=1, updated=1)
+    result = live.db.upsert(name, [Edge(src="a", dst="b", weight=5)])
+    assert result == UpsertResult(inserted=0, updated=0)
     assert [(e.src, e.dst, e.weight) for e in live.db.read(name, Edge)] == [
         ("a", "b", 5),
         ("a", "c", 1),
