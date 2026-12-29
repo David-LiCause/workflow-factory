@@ -1,7 +1,7 @@
 """Run the eval cases in ``../cases.json`` against the real SEC. No paid service.
 
-Run all 8: ``uv run pytest -m integration components/sec_form_d``
-Run one:   ``uv run pytest -m integration components/sec_form_d -k "live[figma]"``
+Run all: ``uv run pytest -m integration components/sec_form_d``
+Run one: ``uv run pytest -m integration components/sec_form_d -k "live[figma]"``
 Needs: SEC_USER_AGENT in .env (see .env.example). Missing, the test fails rather than skips.
 """
 
