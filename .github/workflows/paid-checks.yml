@@ -27,6 +27,11 @@ on:
 permissions:
   contents: read
 
+# One run at a time, and the rest wait: together they go over Claude's limit on simultaneous requests.
+concurrency:
+  group: paid-checks
+  queue: max # without this, a new run cancels the one that is waiting
+
 env:
   UV_LOCKED: "1" # fail if uv.lock is out of date, rather than updating it
 

@@ -209,7 +209,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
 | [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
 | [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main`, and the app's Run tests button | Runs the unit tests and saves the results to Supabase |
-| [`paid-checks.yml`](.github/workflows/paid-checks.yml) | Only by hand, from the app or the Actions tab | Integration tests, evals or a full workflow run for one client, component or workflow, and saves the results to Supabase. The file lists the secrets it needs |
+| [`paid-checks.yml`](.github/workflows/paid-checks.yml) | Only by hand, from the app or the Actions tab | Integration tests, evals or a full workflow run for one client, component or workflow, and saves the results to Supabase. One runs at a time and the rest wait. The file lists the secrets it needs |
 
 ### Skills
 
