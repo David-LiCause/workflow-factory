@@ -99,9 +99,12 @@ rest of the week, with sign-up and calendar links, and the calendars it couldn't
 
 ## Evals
 
-**Planned:** an evaluation dataset of 8 calendars with known answers, one for each calendar that can be
-read and needs the LLM. Today's evals use excerpts from 3 of them, and don't score `NoExtraEvents`
-yet.
+The dataset is 8 calendars with known answers, one for each calendar that can be read and needs the
+LLM. The pages were saved on 2026-12-29 and cut down to event names, dates, times, places and links.
+Each has a fixed "today" and lists events both inside and outside that week.
+
+A saved event matches a known one when the titles match, ignoring case and punctuation, or when one
+title contains the other. If a title repeats, the closest date and time is matched first.
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
@@ -109,7 +112,7 @@ yet.
 | `NoExtraEvents` | Share of the events it saved that are on the calendar, in the right week | 95% |
 | `DateAndTimeCorrect` | Share of the events it found with the right date and start time | 98% |
 | `NoDuplicates` | Share of calendars with no event listed twice | 100% |
-| `duration_s` | Time per run, in seconds | TBD |
+| `duration_s` | Time per calendar, in seconds | TBD |
 
 ## Cost metrics
 
