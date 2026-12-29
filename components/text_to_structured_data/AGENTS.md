@@ -63,3 +63,15 @@ are 0 on a cache hit.
 - The cache key is the text, the row model's schema, the instructions and the model name. The
   cache holds the LLM's raw output, so changing `min_confidence` reuses it. Changing
   `max_chunk_chars` does not invalidate it.
+
+### Evals and tests
+
+- **Run the evals:** `make evals name=text_to_structured_data`. To run only some articles, use the
+  command at the top of `evals/eval_text_to_structured_data.py`.
+- **Add an article:** put its title, date and relevant paragraphs in `evals/cases/<name>.md`, word
+  for word, and its URL, licence and answers in `evals/articles.py`. Use only public-domain or openly
+  licensed text. Write the answers from the article, never from the component's output.
+- **Row models:** `Award`, `Settlement` and `Deal`, in `evals/articles.py`.
+- **Scoring rules** are plain functions in `evals/scoring.py`, unit-tested for free in
+  `tests/unit/test_eval_scoring.py`.
+- **Integration test:** one API call. Chunking and the cache are covered by unit tests.
