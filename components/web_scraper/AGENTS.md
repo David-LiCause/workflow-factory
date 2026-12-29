@@ -73,6 +73,29 @@ To keep a snapshot, write the page with the `storage` client, for example
 
 ### Tests
 
-Integration tests use real Chromium, a local server, one Crawl4AI fetch of `https://example.com`
-and one Bright Data request (free tier) to the same page. They fail, rather than skip, when
-Chromium or the Bright Data env vars are missing.
+Integration tests use real Chromium, a local server, one Crawl4AI fetch of `https://example.com`,
+one Bright Data request (free tier) to the same page, and the 9 real websites below. They fail,
+rather than skip, when Chromium or the Bright Data env vars are missing.
+
+#### Real websites
+
+The pages and their expected text are in `tests/integration/test_websites_live.py`. Each is fetched
+once, as Markdown only, so a run normally makes 3 Bright Data requests here (about $0.0045), one per
+hard page. Levels were checked on 2026-12-29 with a plain HTTP request and with the local browser.
+
+| Level | Site | Why it is at this level | Why we may fetch it |
+| --- | --- | --- | --- |
+| Easy | RFC Editor | A plain request gets the page | `robots.txt` allows it |
+| Easy | Python PEPs | A plain request gets the page | No `robots.txt`; PEP 20 is public domain |
+| Easy | NIST | A plain request gets the page | `robots.txt` allows it; US government page |
+| Medium | Quotes to Scrape | JavaScript adds the quotes | A practice site for scrapers |
+| Medium | medRxiv | A plain request gets a 403; the local browser gets the page | `robots.txt` allows it; its FAQ welcomes machine analysis |
+| Medium | EUR-Lex | A plain request gets an empty page with a JavaScript check, which the local browser passes | Its legal notice allows reuse; `robots.txt` is behind the same check, so unread |
+| Hard | ScrapingCourse | Cloudflare challenge blocks the local browser | A practice page for this; `robots.txt` allows it |
+| Hard | Council of the EU | Cloudflare challenge blocks the local browser | Its copyright notice allows reuse; `robots.txt` is blocked too, so unread |
+| Hard | Légifrance | Cloudflare challenge blocks the local browser | Its content has an open licence (Etalab 2.0); `robots.txt` is blocked too, so unread |
+
+- The easy and medium texts were read on the pages. The hard ones come from search results and
+  other copies of the text, since the pages can't be opened without Bright Data.
+- If a page fails, open it first: the site may have changed its text or its protection. Replace a
+  page that has moved to another level, since its cost counts towards that level's average.

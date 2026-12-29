@@ -95,15 +95,14 @@ result.metrics  # cost_usd, duration_s, service_calls
   Passes when each returns the page's text.
 - **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
   which is simulated in this test.
+- **Reads real websites:** fetches 9 public pages, 3 per level of bot protection. Bright Data is used
+  only if the local browser fails. Passes when each page's main text is returned.
 
-**Planned:** a small evaluation dataset of real websites, about 3 per level to keep the cost low,
-grouped by how strongly they block scrapers. Passes when each page's main text is returned.
-
-| Level | Protection |
-| --- | --- |
-| Easy | None |
-| Medium | Basic bot checks, or content that needs JavaScript |
-| Hard | Strong bot protection, such as a challenge page |
+| Level | Protection | Websites |
+| --- | --- | --- |
+| Easy | None | RFC Editor, Python PEPs, NIST |
+| Medium | Basic bot checks, or content that needs JavaScript | Quotes to Scrape, medRxiv, EUR-Lex |
+| Hard | Strong bot protection, such as a challenge page | ScrapingCourse, Council of the EU, Légifrance |
 
 ## Evals
 
@@ -117,8 +116,8 @@ grouped by how strongly they block scrapers. Passes when each page's main text i
 | `cost_usd`, medium | Average cost per medium page, in USD | None, reported only |
 | `cost_usd`, hard | Average cost per hard page, in USD | None, reported only |
 
-A page is free unless it needs Bright Data, which costs $0.0015 per request. These will be measured on
-the planned dataset above.
+A page is free unless it needs Bright Data, which costs $0.0015 per request. These are measured
+on the 9 real websites above.
 
 ## Limitations
 

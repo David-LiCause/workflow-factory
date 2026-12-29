@@ -178,8 +178,8 @@ A failed fetch is not an error: it is recorded in `failures` (R4 to R8).
 - Env vars (Bright Data fallback only): `BRIGHTDATA_API_KEY`, `BRIGHTDATA_ZONE`. See
   `.env.example`. The component reads the environment and does not load `.env` itself.
 - Tests: unit tests use fakes and `httpx.MockTransport`. Integration tests need Chromium and are
-  deselected by default (`uv run pytest -m integration`); the live Bright Data test also needs the
-  env vars and uses free-tier quota.
+  deselected by default (`uv run pytest -m integration`); the live Bright Data and
+  real-website tests also need the env vars and use free-tier quota.
 - Setup and cost notes for Bright Data: `docs/brightdata-setup.md`.
 
 ## 7. Out of scope
