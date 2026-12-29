@@ -58,6 +58,21 @@ graph TD;
 **Table:** `events`, in the workflow's database. One row per company, event type and day, with the
 headline, a one-line summary, the amount or headcount when given, and links to every article.
 
+## Evals
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `EventsFound` | Share of expected events found (recall) | TBD |
+| `NoExtraEvents` | Share of found events that were expected (precision) | TBD |
+| `FieldsCorrect` | Share of expected field values that match, on the events found | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per run, in USD | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
+
 ## Limitations
 
 - Reads headlines and summaries on listing pages, not full articles.

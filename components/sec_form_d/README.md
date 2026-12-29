@@ -61,6 +61,14 @@ for filing in result.output.filings:
     print(filing.filing_date, filing.total_offering_amount, filing.match_confidence, filing.url)
 ```
 
+## Evals
+
+Not applicable: no AI model produces the output.
+
+## Cost metrics
+
+Not applicable: it calls no paid service. SEC data is free.
+
 ## Limitations
 
 - A match can be another company with a similar name. Check `match_confidence` before using it.

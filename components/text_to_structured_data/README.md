@@ -86,6 +86,20 @@ for bad in result.output.rejected:
 result.metrics.llm_calls  # 1
 ```
 
+## Evals
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `SameCompanies` | Every expected company is found, and nothing else | TBD |
+| `FundingCorrect` | Share of expected companies whose funding amount is exactly right | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per run, in USD | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
+
 ## Limitations
 
 - Confidence is the LLM's own estimate, so a confident row can still be wrong.

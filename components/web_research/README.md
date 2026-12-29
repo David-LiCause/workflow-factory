@@ -82,6 +82,22 @@ if result.output.found:
     ).output.rows
 ```
 
+## Evals
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `Correct` | The expected facts are in the answer or, with none expected, nothing was found | TBD |
+| `HasSources` | A found answer has sources | TBD |
+| `SearchLimitHeld` | No more searches ran than were allowed | TBD |
+| `SiteRulesFollowed` | Every source is on an allowed site and none is on a blocked one | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per run, in USD | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
+
 ## Limitations
 
 - Returns text, not typed rows. To get typed fields, pass `answer` to `text_to_structured_data`, as in

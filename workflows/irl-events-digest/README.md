@@ -92,6 +92,21 @@ graph TD;
 **Action:** an email to the address in `IRL_EVENTS_DIGEST_RECIPIENT`, listing today's events and the
 rest of the week, with sign-up and calendar links, and the calendars it couldn't read.
 
+## Evals
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `EventsFound` | Share of expected events found, by title | TBD |
+| `DateAndTimeCorrect` | Share of the expected events found whose date and time are right | TBD |
+| `NoDuplicates` | No title appears twice on one day | TBD |
+
+## Cost metrics
+
+| Metric | What it measures | Target |
+| --- | --- | --- |
+| `cost_usd` | Cost per run, in USD | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
+
 ## Limitations
 
 - Unread as of 2026-12-24, because the site refuses automated requests: Harvard Book Store, MIT

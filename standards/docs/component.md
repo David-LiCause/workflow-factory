@@ -139,8 +139,13 @@ requires_evals: false              # an AI model produces the output
 ```
 
 Sections, in order: **Description** (2–3 sentences), **Use cases**, **Inputs** and **Outputs**
-(generated, between markers), **Example**, **Limitations** (short bullets: gaps and failure modes a
-user of the output should know).
+(generated, between markers), **Example**, **Evals**, **Cost metrics**, **Limitations** (short
+bullets: gaps and failure modes a user of the output should know).
+
+**Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
+metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Write "TBD"
+for a target not yet set. If no AI model produces the output, or it calls no paid service, the
+section says "Not applicable" and why.
 
 Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
 sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and

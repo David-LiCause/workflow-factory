@@ -62,6 +62,14 @@ for device in result.output.devices:
     print(device.decision_date, device.fda_number, device.device_name, device.match_confidence)
 ```
 
+## Evals
+
+Not applicable: no AI model produces the output.
+
+## Cost metrics
+
+Not applicable: it calls no paid service. FDA data is free.
+
 ## Limitations
 
 - A match can be another company with a similar name. Check `match_confidence` before using it.
