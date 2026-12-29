@@ -134,7 +134,7 @@ The README header says which test types apply:
 ```yaml
 ---
 requires_integration_tests: true   # talks to an API, website or database
-requires_evals: false              # an AI model produces the output
+requires_evals: false              # an AI model produces the output, or it can return wrong matches
 ---
 ```
 
@@ -147,8 +147,12 @@ metric after its evaluator in `evals/`, and each cost metric after its `Metrics`
 for a target not yet set.
 
 Never leave out a section that doesn't apply. Replace its table with one line, so a reader can tell
-it was a decision: `**Not applicable:** <reason>`. Evals don't apply when no AI model produces the
-output. Cost metrics don't apply when it calls no paid service.
+it was a decision: `**Not applicable:** <reason>`. Evals apply when an AI model produces the
+output or it can return wrong matches (see [`testing.md`](testing.md#evals)). Cost metrics apply
+when it calls a paid service.
+
+If evals apply but aren't built yet, write `**Planned:** <what they will check, and on what data>`,
+and keep `requires_evals: false` until `evals/` exists.
 
 Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
 sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and

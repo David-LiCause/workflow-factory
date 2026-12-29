@@ -1,6 +1,6 @@
 ---
 requires_integration_tests: true  # talks to an API, website or database
-requires_evals: true  # an AI model produces the output
+requires_evals: true  # an AI model produces the output, or it can return wrong matches
 ---
 
 # irl-events-digest: working notes

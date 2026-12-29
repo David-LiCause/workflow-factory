@@ -1,6 +1,6 @@
 ---
 requires_integration_tests: {{requires_integration_tests}}  # talks to an API, website or database
-requires_evals: {{requires_evals}}  # an AI model produces the output
+requires_evals: {{requires_evals}}  # an AI model produces the output, or it can return wrong matches
 ---
 
 # {{name}}
@@ -41,9 +41,9 @@ result.metrics  # Metrics: cost_usd, duration_s, ...
 | --- | --- | --- |
 | `TODO_Check` | TODO | TODO |
 
-TODO: if no AI model produces the output, replace the table with this line:
+TODO: if evals don't apply, replace the table with this line:
 
-**Not applicable:** no AI model produces the output.
+**Not applicable:** no AI model produces the output, and it can't return wrong matches.
 
 ## Cost metrics
 

@@ -52,6 +52,6 @@ What goes in each section of `README.md` and `AGENTS.md` is in
 | `{{Workflow}}` | The workflow in PascalCase, prefix of its state | `Collect` (`CollectState`) |
 | `{{description}}` | 2–3 sentence description | `Tracks funding rounds and layoffs in health tech, from news sites.` |
 | `{{requires_integration_tests}}` | Talks to an API, website or database (`true` / `false`) | `true` |
-| `{{requires_evals}}` | An AI model produces the output (`true` / `false`) | `true` |
+| `{{requires_evals}}` | An AI model produces the output, or it can return wrong matches (`true` / `false`) | `true` |
 
 Placeholders use Jinja syntax and files carry the `.jinja` suffix, as in the component template.
