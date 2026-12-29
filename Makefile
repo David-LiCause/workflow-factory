@@ -4,7 +4,7 @@
 # :5173, which proxies /api to it. Ctrl-C stops both. First time: npm --prefix apps/web install
 app: ## Start the workflow-factory app (http://127.0.0.1:5173)
 	@trap 'kill 0' EXIT; \
-	uv run fastapi dev apps/api/src/workflow_factory_api/main.py --port 8000 & \
+	uv run $(if $(wildcard .env),--env-file .env) fastapi dev apps/api/src/workflow_factory_api/main.py --port 8000 & \
 	npm --prefix apps/web run dev & \
 	wait
 

@@ -5,12 +5,12 @@
 import { useParams, useSearchParams } from "react-router"
 
 import { useClient, useClients } from "@/api/clients"
+import { CoverageView } from "@/components/CoverageView"
 import {
   Breadcrumbs,
   Card,
   CardGrid,
   ErrorText,
-  Notice,
   PageHead,
   Quiet,
   Tabs,
@@ -83,11 +83,7 @@ function ClientView({ name, tab }: { name: string; tab: Tab }) {
         ]}
       />
       {tab === "coverage" ? (
-        <div className="max-w-xl pt-6">
-          <Notice title="Test coverage isn't built yet">
-            How much of this client's code its tests cover will show here.
-          </Notice>
-        </div>
+        <CoverageView kind="client" name={name} />
       ) : client.isPending ? (
         <Quiet>Loading…</Quiet>
       ) : (

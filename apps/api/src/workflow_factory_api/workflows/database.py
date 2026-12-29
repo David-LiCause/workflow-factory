@@ -51,7 +51,9 @@ def _engine(url: str) -> Engine:
         )
     if backend == "postgresql":
         return sa.create_engine(
-            parsed, connect_args={"options": "-c default_transaction_read_only=on"}
+            parsed,
+            connect_args={"options": "-c default_transaction_read_only=on", "connect_timeout": 10},
+            pool_pre_ping=True,  # hosted databases drop idle connections
         )
     raise UnsupportedDatabaseError(f"Read-only access isn't set up for {backend!r} databases")
 

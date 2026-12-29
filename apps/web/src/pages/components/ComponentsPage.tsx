@@ -5,6 +5,7 @@
 import { useParams, useSearchParams } from "react-router"
 
 import { useComponent, useComponents } from "@/api/components"
+import { CoverageView } from "@/components/CoverageView"
 import {
   Breadcrumbs,
   Card,
@@ -33,10 +34,6 @@ const PLACEHOLDERS = {
   cost: {
     title: "Cost metrics aren't built yet",
     missing: "What this component's calls cost will show here.",
-  },
-  coverage: {
-    title: "Test coverage isn't built yet",
-    missing: "How much of this component's code its tests cover will show here.",
   },
 }
 
@@ -99,7 +96,9 @@ function ComponentView({ name, tab }: { name: string; tab: Tab }) {
       />
       {tab === "evals" ? (
         <ComponentEvalsView name={name} />
-      ) : tab === "cost" || tab === "coverage" ? (
+      ) : tab === "coverage" ? (
+        <CoverageView kind="component" name={name} />
+      ) : tab === "cost" ? (
         <div className="max-w-xl pt-6">
           <Notice title={PLACEHOLDERS[tab].title}>{PLACEHOLDERS[tab].missing}</Notice>
         </div>
