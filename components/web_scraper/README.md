@@ -96,6 +96,15 @@ result.metrics  # cost_usd, duration_s, service_calls
 - **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
   which is simulated in this test.
 
+**Planned:** an evaluation dataset of real websites, grouped by how strongly they block scrapers.
+Passes when each page's main text is returned.
+
+| Level | Protection |
+| --- | --- |
+| Easy | None |
+| Medium | Basic bot checks, or content that needs JavaScript |
+| Hard | Strong bot protection, such as a challenge page |
+
 ## Evals
 
 **Not applicable:** no AI model produces the output.
@@ -104,7 +113,12 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per run, in USD. Zero unless a page needs Bright Data | TBD |
+| `cost_usd`, easy | Average cost per easy page, in USD | None, reported only |
+| `cost_usd`, medium | Average cost per medium page, in USD | None, reported only |
+| `cost_usd`, hard | Average cost per hard page, in USD | None, reported only |
+
+A page is free unless it needs Bright Data, which costs $0.0015 per request. These will be measured on
+the planned dataset above.
 
 ## Limitations
 
