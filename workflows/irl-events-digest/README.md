@@ -99,18 +99,23 @@ rest of the week, with sign-up and calendar links, and the calendars it couldn't
 
 ## Evals
 
+**Planned:** an evaluation dataset of 8 calendars with known answers, one for each calendar that can be
+read and needs the LLM. Today's evals use excerpts from 3 of them, and don't score `NoExtraEvents`
+yet.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `EventsFound` | Share of expected events found, by title | TBD |
-| `DateAndTimeCorrect` | Share of the expected events found whose date and time are right | TBD |
-| `NoDuplicates` | No title appears twice on one day | TBD |
+| `EventsFound` | Share of the calendar's real events that it found | 95% |
+| `NoExtraEvents` | Share of the events it saved that are on the calendar, in the right week | 95% |
+| `DateAndTimeCorrect` | Share of the events it found with the right date and start time | 98% |
+| `NoDuplicates` | Share of calendars with no event listed twice | 100% |
 | `duration_s` | Time per run, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per workflow run with the default settings, in USD | TBD |
+| `cost_usd` | Cost per workflow run with the default settings, in USD (all 12 calendars, paid scraper off) | TBD |
 
 ## Limitations
 
