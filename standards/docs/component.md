@@ -144,8 +144,11 @@ bullets: gaps and failure modes a user of the output should know).
 
 **Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
 metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Write "TBD"
-for a target not yet set. If no AI model produces the output, or it calls no paid service, the
-section says "Not applicable" and why.
+for a target not yet set.
+
+Never leave out a section that doesn't apply. Replace its table with one line, so a reader can tell
+it was a decision: `**Not applicable:** <reason>`. Evals don't apply when no AI model produces the
+output. Cost metrics don't apply when it calls no paid service.
 
 Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
 sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and

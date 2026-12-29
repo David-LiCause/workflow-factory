@@ -73,11 +73,12 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 ## Evals
 
-Not applicable: no AI model produces the output.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 
-Not applicable: it calls no paid service.
+**Not applicable:** Gmail, the default, doesn't charge per email. A paid mail server's fees
+aren't counted.
 
 ## Limitations
 

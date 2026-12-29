@@ -122,8 +122,8 @@ uses the same name. Sections, in order:
 | **Workflow steps** | The graph (generated), then a table with a row per node: what it does, the components and clients it uses (linked), and any custom logic |
 | **Workflow params** | Only the settings a person would choose to change, with defaults. Leave out plumbing such as `run_date`, `storage_root` and `database_url`. If there are none, say "None." |
 | **Workflow output** | The one result the workflow exists to produce: a table, a file or an action such as an email. Leave out by-products such as review queues and snapshots |
-| **Evals** | A table of metric, what it measures and target. Name each metric after its evaluator in `evals/`. Write "TBD" for a target not yet set. If no AI model produces the output, say "Not applicable" and why |
-| **Cost metrics** | The same table for cost and time per run, named after the `Metrics` fields. If it calls no paid service, say "Not applicable" and why |
+| **Evals** | A table of metric, what it measures and target. Name each metric after its evaluator in `evals/`. Write "TBD" for a target not yet set. If no AI model produces the output, write `**Not applicable:** <reason>` instead of the table |
+| **Cost metrics** | The same table for cost and time per run, named after the `Metrics` fields. If it calls no paid service, write `**Not applicable:** <reason>` instead of the table |
 | **Limitations** | Short bullets: gaps and failure modes a reader of the output should know |
 
 One Workflow steps row can cover similar nodes, with a wildcard: `scrape_*`. In a project with several

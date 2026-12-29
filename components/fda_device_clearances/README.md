@@ -64,11 +64,11 @@ for device in result.output.devices:
 
 ## Evals
 
-Not applicable: no AI model produces the output.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 
-Not applicable: it calls no paid service. FDA data is free.
+**Not applicable:** it calls no paid service. FDA data is free.
 
 ## Limitations
 

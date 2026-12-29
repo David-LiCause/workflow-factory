@@ -89,7 +89,7 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 ## Evals
 
-Not applicable: no AI model produces the output.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 

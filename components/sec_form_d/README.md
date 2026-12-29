@@ -63,11 +63,11 @@ for filing in result.output.filings:
 
 ## Evals
 
-Not applicable: no AI model produces the output.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 
-Not applicable: it calls no paid service. SEC data is free.
+**Not applicable:** it calls no paid service. SEC data is free.
 
 ## Limitations
 
