@@ -76,7 +76,7 @@ headline, a one-line summary, the amount or headcount when given, and links to e
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per run, in USD | TBD |
+| `cost_usd` | Cost per workflow run with the default settings, in USD | TBD |
 
 ## Limitations
 

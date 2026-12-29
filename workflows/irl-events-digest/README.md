@@ -110,7 +110,7 @@ rest of the week, with sign-up and calendar links, and the calendars it couldn't
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per run, in USD | TBD |
+| `cost_usd` | Cost per workflow run with the default settings, in USD | TBD |
 
 ## Limitations
 

@@ -96,8 +96,8 @@ result.metrics  # cost_usd, duration_s, service_calls
 - **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
   which is simulated in this test.
 
-**Planned:** an evaluation dataset of real websites, grouped by how strongly they block scrapers.
-Passes when each page's main text is returned.
+**Planned:** a small evaluation dataset of real websites, about 3 per level to keep the cost low,
+grouped by how strongly they block scrapers. Passes when each page's main text is returned.
 
 | Level | Protection |
 | --- | --- |

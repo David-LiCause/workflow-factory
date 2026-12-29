@@ -41,9 +41,11 @@ LLM client and live data sources like arXiv. Pure logic, such as storage on loca
   output quality is the job of evals.
 - Fail, rather than skip, when a required env var is missing (the `require_env` fixture).
 - Mark them `integration` so they stay out of the default run.
-- Keep them few and cheap: one or two cases per service.
+- Keep them few and cheap: one or two cases per service, on the least data that shows it works, such
+  as one page, two papers or one short question. Use the cheapest model. Larger datasets that cost
+  money belong in evals.
 - **Exception:** a component with no AI is measured here, on its known real cases. It may run them
-  all and check that each answer is right, as `sec_form_d` does with `tests/cases.json`.
+  all, keeping the set small if the service is paid, and check that each answer is right, as `sec_form_d` does with `tests/cases.json`.
 
 ## Evals
 
