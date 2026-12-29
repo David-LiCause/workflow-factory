@@ -84,24 +84,26 @@ if result.output.found:
 
 ## Integration tests
 
-- **Answers with sources:** asks one question with a real web search. Passes when it returns an
-  answer with a source link.
+- **Runs with a real web search:** asks one simple question. Passes when it returns an answer with a
+  source link.
 
 ## Evals
 
+Scored on 10 questions with known answers, including one that has no answer.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `Correct` | The expected facts are in the answer or, with none expected, nothing was found | TBD |
-| `HasSources` | A found answer has sources | TBD |
-| `SearchLimitHeld` | No more searches ran than were allowed | TBD |
-| `SiteRulesFollowed` | Every source is on an allowed site and none is on a blocked one | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
+| `Correct` | Share of answers with the right facts, or that correctly say nothing was found | 90% |
+| `HasSources` | Share of found answers that come with a source | 100% |
+| `SearchLimitHeld` | Share of questions that stayed within the search limit | 100% |
+| `SiteRulesFollowed` | Share of questions that used only allowed websites | 100% |
+| `duration_s` | Time per question, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per run, in USD | TBD |
+| `cost_usd` | Cost per question, in USD | TBD |
 
 ## Limitations
 
