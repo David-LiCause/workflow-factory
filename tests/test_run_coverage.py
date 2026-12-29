@@ -41,13 +41,23 @@ def test_no_measured_code_is_an_error() -> None:
 
 def test_one_folder(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_measure(monkeypatch, failed=0)
-    assert run_coverage.main("irl-events-digest") == 0
+    assert run_coverage.main("web_research") == 0
     (run,) = db.read("runs", store.Run)
-    assert (run.status, run.target) == ("passed", "workflows/irl-events-digest")
+    assert (run.status, run.target) == ("passed", "components/web_research")
     (tests,) = db.read("test_results", store.TestResults)
-    assert (tests.kind, tests.name, tests.passed) == ("workflow", "irl-events-digest", 8)
+    assert (tests.kind, tests.name, tests.passed) == ("component", "web_research", 8)
     (coverage,) = db.read("coverage", store.Coverage)
     assert coverage.percent == 90.0
+
+
+def test_workflow_runs_what_it_uses_too(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_measure(monkeypatch, failed=0)
+    monkeypatch.setattr(run_coverage, "used_by", lambda root, folder: ["clients/llm"])
+    assert run_coverage.main("irl-events-digest") == 0
+    (run,) = db.read("runs", store.Run)
+    assert run.target == "workflows/irl-events-digest"
+    saved = {(t.kind, t.name) for t in db.read("test_results", store.TestResults)}
+    assert saved == {("workflow", "irl-events-digest"), ("client", "llm")}
 
 
 def test_every_folder(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:

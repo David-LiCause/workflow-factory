@@ -28,7 +28,7 @@ npm --prefix apps/web run build # typecheck + build
 - **Test coverage:** coverage and passed and failed unit tests, from the latest run on `main`, in
   Supabase (needs `METRICS_DATABASE_URL` in `.env`; without it, your latest local `make coverage`).
   **Run tests** starts a GitHub Actions job (`metrics.yml`) that tests that one client, component or
-  workflow on `main` and saves the results, and the page updates when it finishes. It uses your `gh`
+  workflow on `main` (for a workflow, also the components and clients it uses) and saves the results, and the page updates when it finishes. It uses your `gh`
   sign-in, or `GITHUB_TOKEN`. It works only when `ALLOW_TEST_RUNS=1`, which `make app` sets; a hosted
   app needs a login first.
 - **API:** routes for all tabs (see Contracts), with pytest tests against temp SQLite

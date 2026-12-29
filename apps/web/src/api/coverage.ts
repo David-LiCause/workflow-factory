@@ -7,12 +7,22 @@ import { apiGet, apiPost } from "@/lib/api"
 
 export type CoverageKind = "client" | "component" | "workflow"
 
-export interface CoverageRun {
+export interface CoverageResults {
   percent: number
   lines_covered: number
   lines_total: number
   tests_passed: number | null // null for runs saved before tests were counted
   tests_failed: number | null
+}
+
+/** The workflow itself, or a client or component it uses. */
+export interface CoveragePart extends CoverageResults {
+  kind: CoverageKind
+  name: string
+}
+
+export interface CoverageRun extends CoverageResults {
+  parts: CoveragePart[] // workflows only: what the results add up, the workflow first
   branch: string
   commit_sha: string
   run_at: string // ISO datetime

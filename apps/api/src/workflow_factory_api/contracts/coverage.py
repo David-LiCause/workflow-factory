@@ -8,14 +8,26 @@ from pydantic import BaseModel, field_validator
 Kind = Literal["client", "component", "workflow"]
 
 
-class CoverageRun(BaseModel):
-    """One run of a client, component or workflow's unit tests."""
-
+class Results(BaseModel):
     percent: float
     lines_covered: int
     lines_total: int
     tests_passed: int | None  # None for runs saved before tests were counted
     tests_failed: int | None
+
+
+class CoveragePart(Results):
+    """The workflow itself, or a client or component it uses, measured by its own tests."""
+
+    kind: Kind
+    name: str
+
+
+class CoverageRun(Results):
+    """One run of a client, component or workflow's unit tests. A workflow's results include the
+    clients and components it uses."""
+
+    parts: list[CoveragePart]  # workflows only: what the results add up, the workflow first
     branch: str
     commit_sha: str
     run_at: datetime

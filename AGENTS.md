@@ -163,7 +163,7 @@ uv run ruff check . && uv run ruff format .
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
 make coverage                                      # unit tests; saves results and coverage per folder
-make coverage name=llm                             # the same, for one client, component or workflow
+make coverage name=llm                             # the same, for one (a workflow includes what it uses)
 make integration-test name=database                # one client, component or workflow
 make evals name=web_research                       # one component or workflow
 ```

@@ -1,9 +1,11 @@
 // The Test coverage tab of a client, component or workflow: its latest unit test results on main,
-// and a button that runs its tests on GitHub Actions. The results stay up while a run is going.
+// and a button that runs its tests on GitHub Actions. A workflow's results include the components and
+// clients it uses, listed below the totals. The results stay up while a run is going.
 
 import { RiLoader4Line } from "@remixicon/react"
+import { Link } from "react-router"
 
-import { useCoverage, useTestRun, type CoverageKind, type CoverageRun } from "@/api/coverage"
+import { useCoverage, useTestRun, type CoverageKind, type CoveragePart, type CoverageRun } from "@/api/coverage"
 import { Button } from "@/components/tremor/Button"
 import { ErrorText, FactLine, Quiet, Section, Strip, WarnText } from "@/components/ui"
 
@@ -64,6 +66,46 @@ function Results({ run }: { run: CoverageRun }) {
         ]}
       />
       <FactLine facts={[run.branch, run.commit_sha.slice(0, 7), new Date(run.run_at).toLocaleString()]} />
+      {run.parts.length > 0 && <Parts parts={run.parts} />}
     </>
+  )
+}
+
+/** What a workflow's totals add up: its own tests, then those of each component and client. */
+function Parts({ parts }: { parts: CoveragePart[] }) {
+  const cell = "border-b border-rule py-2.5 pr-6"
+  return (
+    <div className="mt-8 overflow-x-auto">
+      <table className="w-full border-collapse text-left text-detail tabular-nums">
+        <caption className="pb-2 text-left text-sm text-quiet">
+          The totals include this workflow and the components and clients it uses.
+        </caption>
+        <thead>
+          <tr>
+            {["Name", "Type", "Coverage", "Lines covered", "Passed", "Failed"].map((h) => (
+              <th key={h} scope="col" className="border-b border-rule py-3 pr-6 align-bottom text-sm font-semibold text-ink">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {parts.map((p) => (
+            <tr key={`${p.kind}/${p.name}`}>
+              <td className={`${cell} font-mono`}>
+                {p.kind === "workflow" ? p.name : (
+                  <Link to={`/${p.kind}s/${p.name}?tab=coverage`} className="text-link hover:underline">{p.name}</Link>
+                )}
+              </td>
+              <td className={`${cell} text-quiet`}>{p.kind}</td>
+              <td className={cell}>{p.percent.toFixed(1)}%</td>
+              <td className={cell}>{p.lines_covered.toLocaleString()} of {p.lines_total.toLocaleString()}</td>
+              <td className={cell}>{p.tests_passed ?? "–"}</td>
+              <td className={cell}>{p.tests_failed ? <span className="font-semibold text-danger">{p.tests_failed}</span> : (p.tests_failed ?? "–")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

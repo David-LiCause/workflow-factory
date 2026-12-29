@@ -1,8 +1,9 @@
 """Run the unit tests and save the results of each client, component and workflow: how many tests
 passed and failed, and how much of its code they cover.
 
-``make coverage`` runs them all; ``make coverage name=llm`` runs one. Each is measured by its own
-tests only. Saves to a local SQLite file, or to Supabase from GitHub Actions.
+``make coverage`` runs them all; ``make coverage name=llm`` runs one, and for a workflow also the
+components and clients it uses. Each is measured by its own tests only.
+Saves to a local SQLite file, or to Supabase from GitHub Actions.
 
 Exits with 1 if a test failed, and 2 if tests couldn't run at all.
 """
@@ -19,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from metrics.parts import used_by
 from metrics.store import WRITE_URL_VAR, Coverage, TestResults, open_store, record_run
 from tests.folders import ROOT, find, targets
 
@@ -98,6 +100,8 @@ def rows(run_id: str, m: Measured) -> tuple[TestResults, Coverage]:
 def main(name: str = "") -> int:
     chosen = [find(name, "coverage")] if name else targets()
     folders = [folder.relative_to(ROOT).as_posix() for folder in chosen]
+    if name and folders[0].startswith("workflows/"):
+        folders += used_by(ROOT, folders[0])
     db = open_store()
     try:
         with record_run(db, type="unit_tests", target=folders[0] if name else "all") as run:

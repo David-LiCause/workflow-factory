@@ -92,6 +92,7 @@ def test_latest_finished_run_on_main(workspace: Path) -> None:
         "tests_failed": 1,
         "branch": "main",
         "commit_sha": "sha-new",
+        "parts": [],
     }
     assert body["can_run"] is True
 
@@ -116,9 +117,25 @@ def test_runs_saved_before_tests_were_counted(workspace: Path) -> None:
     assert get()["latest"]["percent"] == 90
 
 
-def test_workflow_uses_its_folder_name(workspace: Path) -> None:
-    save(workspace / "shared.db", "r", kind="workflow", name="news-digest")
-    assert get("workflow/news-digest")["latest"]["percent"] == 90
+def test_workflow_adds_up_the_parts_it_uses(workspace: Path) -> None:
+    (workspace / "workflows/news-digest/src/news_digest/nodes.py").write_text(
+        "from clients.llm import LLM\nfrom clients.storage import Storage\n"
+    )
+    for name in ("llm", "storage"):
+        (workspace / "clients" / name).mkdir(parents=True)
+        (workspace / "clients" / name / "README.md").touch()
+    shared = workspace / "shared.db"
+    save(shared, "r", day=1, kind="workflow", name="news-digest")
+    save(shared, "r", day=1, kind="client", name="llm", failed=2)
+    save(shared, "r", day=1, kind="client", name="database")  # not used by the workflow
+    save(shared, "later", day=2, kind="client", name="llm")  # another run
+    latest = get("workflow/news-digest")["latest"]
+    assert [(p["name"], p["tests_failed"]) for p in latest["parts"]] == [
+        ("news-digest", 0),
+        ("llm", 2),  # storage has no results in this run
+    ]
+    assert (latest["lines_covered"], latest["lines_total"], latest["percent"]) == (18, 20, 90)
+    assert (latest["tests_passed"], latest["tests_failed"]) == (10, 2)
 
 
 @pytest.mark.parametrize("path", ["client/nope", "component/llm", "workflow/news"])
