@@ -74,6 +74,11 @@ new = db.read("companies", Company, where={"status": "new"})
 - **Never saves half a batch:** saves a batch with one bad row. Passes when none of the batch is
   saved.
 
+**Planned:**
+
+- **Handles parallel saves:** several threads share one client and save different rows to the same
+  Postgres table at once. Passes when every row is saved once, with no errors.
+
 ## Limitations
 
 - For Postgres, the URL must name the driver: `postgresql+psycopg://...`.
