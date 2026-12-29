@@ -58,7 +58,7 @@ sec = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["clients*", "components*"]
+include = ["clients*", "components*", "metrics*"]
 exclude = ["*.tests", "*.tests.*", "*.evals", "*.evals.*"]
 
 [tool.uv.workspace]

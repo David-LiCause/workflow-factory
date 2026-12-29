@@ -41,7 +41,7 @@ class Run(BaseModel):
 
 
 class Coverage(BaseModel):
-    """How much of one client, component or workflow the unit tests ran."""
+    """How much of one client, component or workflow its unit tests ran."""
 
     run_id: str
     kind: Literal["client", "component", "workflow"]
@@ -51,11 +51,24 @@ class Coverage(BaseModel):
     percent: float
 
 
+class TestResults(BaseModel):
+    """How many unit tests of one client, component or workflow passed and failed."""
+
+    __test__ = False  # not a test class
+
+    run_id: str
+    kind: Literal["client", "component", "workflow"]
+    name: str
+    passed: int
+    failed: int  # includes tests that crashed
+
+
 def open_store() -> Database:
     """The metrics database: ``METRICS_WRITE_DATABASE_URL`` if set, else a local SQLite file."""
     db = Database(os.environ.get(WRITE_URL_VAR) or LOCAL_URL)
     db.ensure_table("runs", Run, key="id")
     db.ensure_table("coverage", Coverage, key=("run_id", "kind", "name"))
+    db.ensure_table("test_results", TestResults, key=("run_id", "kind", "name"))
     return db
 
 

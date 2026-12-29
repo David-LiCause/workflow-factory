@@ -9,7 +9,9 @@ KINDS = ("clients", "components", "workflows")
 CHECKS = {
     "evals": ("evals", "eval_*.py"),
     "integration-test": ("tests/integration", "test_*.py"),
+    "coverage": ("tests", "**/test_*.py"),
 }
+LABELS = {"evals": "evals", "integration-test": "integration tests", "coverage": "tests"}
 
 
 def check_files(folder: Path, check: str) -> list[Path]:
@@ -49,7 +51,6 @@ def find(name: str, check: str, root: Path = ROOT) -> Path:
         raise SystemExit(f"More than one is called '{name}'. Use {options}.")
     folder = matches[0]
     if not check_files(folder, check):
-        what = "evals" if check == "evals" else "integration tests"
         why = " Clients never do." if check == "evals" and folder.parent.name == "clients" else ""
-        raise SystemExit(f"{paths[folder]} has no {what}.{why} {choices}")
+        raise SystemExit(f"{paths[folder]} has no {LABELS[check]}.{why} {choices}")
     return folder

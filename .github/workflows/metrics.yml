@@ -1,11 +1,20 @@
-# After each merge to main: runs the unit tests and saves their coverage to Supabase, for the web
-# app to show. Separate from ci.yml, so a Supabase outage can't block a pull request.
-# The logs are public: print only status lines, never the database URL.
+# Runs the unit tests and saves the results and coverage to Supabase, for the web app to show.
+# Runs for everything after each merge to main, and for one client, component or workflow when
+# someone clicks Run tests in the app. Separate from ci.yml, so a Supabase outage can't block a
+# pull request. The logs are public: print only status lines, never the database URL.
 name: Metrics
+# The app finds a run by this title (apps/api, github.py). Change both together.
+run-name: "Unit tests: ${{ inputs.name || 'all' }}"
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: What to test, e.g. clients/llm. Blank runs all.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -15,7 +24,7 @@ env:
 
 jobs:
   coverage:
-    name: Save test coverage
+    name: Save test results
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: metrics # holds the secret; only main can use it
@@ -25,7 +34,9 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --all-packages
+      # What `make coverage` runs, but without make, which would run shell code in the input.
       # Without the secret, results would go to a local file and be lost, so stop instead.
-      - run: test -n "$METRICS_WRITE_DATABASE_URL" && make coverage
+      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync python -m tests.run_coverage "$TARGET"
         env:
+          TARGET: ${{ inputs.name }}
           METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}

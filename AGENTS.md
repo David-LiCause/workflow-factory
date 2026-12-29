@@ -162,7 +162,8 @@ uv run ruff check . && uv run ruff format .
 ```bash
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
-make coverage                                      # unit tests; saves coverage per folder
+make coverage                                      # unit tests; saves results and coverage per folder
+make coverage name=llm                             # the same, for one (a workflow includes what it uses)
 make integration-test name=database                # one client, component or workflow
 make evals name=web_research                       # one component or workflow
 ```
@@ -171,8 +172,8 @@ make evals name=web_research                       # one component or workflow
 component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
 either command lists what it can run.
 
-`make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main` runs it in
-GitHub Actions, which saves to Supabase. Metrics tables are defined in `metrics/store.py` and in
+Each client, component and workflow is measured by its own unit tests only. `make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main`, and the
+app's Run tests button, run it in GitHub Actions, which saves to Supabase. Metrics tables are defined in `metrics/store.py` and in
 `supabase/migrations/`; change both together.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
@@ -206,7 +207,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
 | [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
-| [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main` | Runs `make coverage` and saves the results to Supabase |
+| [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main`, and the app's Run tests button | Runs the unit tests and saves the results to Supabase |
 | [`integration.yml`](.github/workflows/integration.yml) | By hand, from the Actions tab | Integration tests, which call live and paid services |
 
 ### Skills

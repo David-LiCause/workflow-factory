@@ -9,6 +9,7 @@ import {
   useWorkflows,
   type WorkflowDetail,
 } from "@/api/workflows";
+import { CoverageView } from "@/components/CoverageView";
 import { Markdown } from "@/components/Markdown";
 import {
   Breadcrumbs,
@@ -32,7 +33,7 @@ const TABS: { key: Tab; label: string }[] = [
 
 // Tabs with no data behind them yet.
 const PLACEHOLDERS: Record<
-  Exclude<Tab, "docs">,
+  Exclude<Tab, "docs" | "coverage">,
   { title: string; missing: string }
 > = {
   evals: {
@@ -42,10 +43,6 @@ const PLACEHOLDERS: Record<
   cost: {
     title: "Cost metrics aren't built yet",
     missing: "What this workflow's runs cost will show here.",
-  },
-  coverage: {
-    title: "Test coverage isn't built yet",
-    missing: "How much of this workflow's code its tests cover will show here.",
   },
 };
 
@@ -173,7 +170,11 @@ function WorkflowView({
         </div>
       )}
 
-      {tab !== "docs" && (
+      {tab === "coverage" && (
+        <CoverageView kind="workflow" name={workflow.project} />
+      )}
+
+      {tab !== "docs" && tab !== "coverage" && (
         <div className="max-w-xl pt-6">
           <Notice title={PLACEHOLDERS[tab].title}>
             {PLACEHOLDERS[tab].missing}

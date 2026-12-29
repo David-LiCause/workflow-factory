@@ -15,7 +15,14 @@ export async function apiGet<T>(path: string, params?: Record<string, string | n
     if (value !== undefined && value !== "") query.set(key, String(value))
   }
   const url = `/api${path}${query.size ? `?${query}` : ""}`
-  const response = await fetch(url)
+  return readJson<T>(await fetch(url))
+}
+
+export async function apiPost<T>(path: string): Promise<T> {
+  return readJson<T>(await fetch(`/api${path}`, { method: "POST" }))
+}
+
+async function readJson<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new ApiError(response.status, body?.detail ?? `${response.status} ${response.statusText}`)

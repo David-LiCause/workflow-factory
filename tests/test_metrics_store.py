@@ -50,7 +50,14 @@ def test_source_in_github_actions() -> None:
     }
 
 
-@pytest.mark.parametrize(("table", "model"), [("runs", store.Run), ("coverage", store.Coverage)])
+@pytest.mark.parametrize(
+    ("table", "model"),
+    [
+        ("runs", store.Run),
+        ("coverage", store.Coverage),
+        ("test_results", store.TestResults),
+    ],
+)
 def test_model_matches_migration(table: str, model: type) -> None:
     sql = "\n".join(p.read_text() for p in sorted(MIGRATIONS.glob("*.sql")))
     body = re.search(rf"create table metrics\.{table} \((.*?)\n\);", sql, re.DOTALL).group(1)

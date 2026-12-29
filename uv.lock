@@ -5498,6 +5498,7 @@ dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "health-ai-research-digest" },
     { name = "healthtech-news-events" },
+    { name = "httpx" },
     { name = "pydantic" },
     { name = "workflow-factory", extra = ["db", "storage"] },
 ]
@@ -5507,6 +5508,7 @@ requires-dist = [
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.2" },
     { name = "health-ai-research-digest", editable = "workflows/health-ai-research-digest" },
     { name = "healthtech-news-events", editable = "workflows/healthtech-news-events" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "workflow-factory", extras = ["db", "storage"], editable = "." },
 ]
