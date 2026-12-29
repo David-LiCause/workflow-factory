@@ -135,8 +135,8 @@ Pydantic validation errors are wrapped in `RowMismatchError`.
 ## 6. Config and dependencies
 
 - Env var: `DATABASE_URL`, used when no `url` is passed.
-- Optional extra `db`: `sqlalchemy`, `pydantic`. Install with `uv sync --extra db`.
-- No Postgres driver is installed. To use Postgres, add one (for example `psycopg`) and set the URL.
+- Optional extra `db`: `sqlalchemy`, `pydantic`, `psycopg`. Install with `uv sync --extra db`.
+- To use Postgres, set a URL that names the driver: `postgresql+psycopg://...`.
 
 ## 7. Out of scope
 

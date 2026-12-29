@@ -1,4 +1,4 @@
-.PHONY: studio notebook app conformance-test interface evals integration-test
+.PHONY: studio notebook app conformance-test interface coverage evals integration-test
 
 # API on :8000 (run from the workspace root, so workflow data paths resolve) and the web app on
 # :5173, which proxies /api to it. Ctrl-C stops both. First time: npm --prefix apps/web install
@@ -24,9 +24,12 @@ interface: ## Write the generated parts of every client, component and workflow'
 	uv run python standards/conformance-tests/component_interface.py
 	uv run python standards/conformance-tests/workflow_interface.py
 
+coverage: ## Run the unit tests and save how much of each client, component and workflow they cover
+	@uv run python -m tests.run_coverage
+
 # These two call real, often paid services, so they only run by hand.
 evals: ## Run the evals of one component or workflow: make evals name=web_research
-	@uv run --with pydantic-evals python dev/run_checks.py evals "$(name)"
+	@uv run --with pydantic-evals python -m evals.run_evals "$(name)"
 
 integration-test: ## Run the integration tests of one client, component or workflow: make integration-test name=database
-	@uv run python dev/run_checks.py integration-test "$(name)"
+	@uv run python -m tests.run_integration "$(name)"

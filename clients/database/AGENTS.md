@@ -5,12 +5,11 @@ Details for using and changing this client. Start with [`README.md`](README.md).
 ## Dependencies
 
 - **Install:** `uv sync --extra db`
-- **Packages:** `sqlalchemy`, `pydantic`
+- **Packages:** `sqlalchemy`, `pydantic`, `psycopg` (the Postgres driver)
 - **Env vars and services:** `DATABASE_URL` (or pass a URL). Integration tests need
   `TEST_DATABASE_URL`, a dedicated test database (see `.env.example`).
 
-No Postgres driver is included. To move to Postgres, add one (for example
-`uv add "psycopg[binary]"`) and set `DATABASE_URL` to
+To move to Postgres, set `DATABASE_URL` to
 `postgresql+psycopg://user:pass@host:5432/dbname`. Name the driver in the URL: a plain
 `postgresql://` or `postgres://` URL (Supabase) makes SQLAlchemy look for `psycopg2` instead.
 

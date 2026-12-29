@@ -11,7 +11,11 @@ components/   # reusable functions that workflow nodes call, plus metrics.py (Re
 workflows/    # LangGraph workflows built from the components, one package per project
 apps/         # web app: workflow results, component and client catalogs (see apps/README.md)
 standards/    # written standards, templates and conformance tests (see standards/AGENTS.md)
-dev/          # developer tools: marimo notebooks for querying workflow data (dev/notebooks/)
+tests/        # tests of the repo's own tooling, and the scripts behind `make coverage` and `make integration-test`
+evals/        # the script behind `make evals`
+metrics/      # shared code that saves test, eval and workflow results to the metrics database
+supabase/     # Supabase settings and database migrations
+dev/          # marimo notebooks for querying workflow data (dev/notebooks/)
 data/         # git-ignored: workflow data from local runs (see "Workflow data")
 ```
 
@@ -158,6 +162,7 @@ uv run ruff check . && uv run ruff format .
 ```bash
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
+make coverage                                      # unit tests; saves coverage per folder
 make integration-test name=database                # one client, component or workflow
 make evals name=web_research                       # one component or workflow
 ```
@@ -165,6 +170,10 @@ make evals name=web_research                       # one component or workflow
 `make evals` prints each case, then the number of cases, average scores and total cost. If a client,
 component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
 either command lists what it can run.
+
+`make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main` runs it in
+GitHub Actions, which saves to Supabase. Metrics tables are defined in `metrics/store.py` and in
+`supabase/migrations/`; change both together.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
 - `ANTHROPIC_API_KEY` is optional locally: if you are signed in with `ant auth login`, the
@@ -197,6 +206,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | --- | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
 | [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
+| [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main` | Runs `make coverage` and saves the results to Supabase |
 | [`integration.yml`](.github/workflows/integration.yml) | By hand, from the Actions tab | Integration tests, which call live and paid services |
 
 ### Skills
