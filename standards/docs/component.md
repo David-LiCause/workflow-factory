@@ -148,8 +148,8 @@ passes>.` Edge cases stay in the test code. If it uses no outside service, write
 `**Not applicable:** <reason>`.
 
 **Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
-metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Write "TBD"
-for a target not yet set.
+metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Time per run
+(`duration_s`) goes under Evals; Cost metrics holds only cost. Write "TBD" for a target not yet set.
 
 Never leave out a section that doesn't apply. Replace its table with one line, so a reader can tell
 it was a decision: `**Not applicable:** <reason>`. Evals don't apply when no AI model produces the

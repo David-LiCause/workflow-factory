@@ -105,7 +105,6 @@ result.metrics  # cost_usd, duration_s, service_calls
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per run, in USD. Zero unless a page needs Bright Data | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
 
 ## Limitations
 

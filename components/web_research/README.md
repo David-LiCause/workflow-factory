@@ -95,13 +95,13 @@ if result.output.found:
 | `HasSources` | A found answer has sources | TBD |
 | `SearchLimitHeld` | No more searches ran than were allowed | TBD |
 | `SiteRulesFollowed` | Every source is on an allowed site and none is on a blocked one | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per run, in USD | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
 
 ## Limitations
 

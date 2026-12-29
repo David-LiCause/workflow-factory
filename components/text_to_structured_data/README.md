@@ -88,26 +88,26 @@ result.metrics.llm_calls  # 1
 
 ## Integration tests
 
-- **Extracts the right rows:** reads a table of 3 companies with a real model. Passes when exactly
-  those 3 are returned.
-- **Handles long text:** splits the same table into chunks. Passes when the same 3 companies are
+- **Runs with a real LLM:** gives it a short table of 3 companies. Passes when exactly those 3 are
   returned.
-- **Reuses saved results:** repeats a call with the cache on. Passes when it makes no new model
-  call.
 
 ## Evals
 
+**Planned:** these scores need an evaluation dataset of about 20 real articles with known answers.
+Today's evals use 3 made-up examples and score slightly different things.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `SameCompanies` | Every expected company is found, and nothing else | TBD |
-| `FundingCorrect` | Share of expected companies whose funding amount is exactly right | TBD |
+| `RowsFound` | Share of the rows in the article that it found | 95% |
+| `NoExtraRows` | Share of the rows it returned that are really in the article | 95% |
+| `DetailsCorrect` | Share of details, such as a funding amount, that are right in the rows it found | 95% |
+| `duration_s` | Time per article, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per run, in USD | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
+| `cost_usd` | Cost per article, in USD | TBD |
 
 ## Limitations
 

@@ -33,8 +33,8 @@ The component `README.md` has a header and these sections:
 | Outputs | Generated between the same markers: what it returns, then the standard metrics |
 | Example | Minimal usage |
 | Integration tests | The 1–3 checks that matter most, or `**Not applicable:** <reason>` |
-| Evals | Each eval metric, what it measures and its target, or `**Not applicable:** <reason>` |
-| Cost metrics | The same for cost and time per run, or `**Not applicable:** <reason>` |
+| Evals | Each eval metric and time per run, what it measures and its target, or `**Not applicable:** <reason>` |
+| Cost metrics | The same for cost per run, or `**Not applicable:** <reason>` |
 | Limitations | Short bullets: gaps and failure modes a user of the output should know |
 
 Anything else goes in the component's `AGENTS.md`:

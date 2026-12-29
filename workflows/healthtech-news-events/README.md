@@ -70,13 +70,13 @@ headline, a one-line summary, the amount or headcount when given, and links to e
 | `EventsFound` | Share of expected events found (recall) | TBD |
 | `NoExtraEvents` | Share of found events that were expected (precision) | TBD |
 | `FieldsCorrect` | Share of expected field values that match, on the events found | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per run, in USD | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
 
 ## Limitations
 

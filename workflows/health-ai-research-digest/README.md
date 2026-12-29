@@ -66,13 +66,13 @@ health AI paper with a one-line summary, grouped by clinical area.
 | `EveryPaperHasARow` | Share of the feed's papers saved to `papers`, not sent to the review queue | TBD |
 | `HealthAICorrect` | Share of papers classified correctly as health AI or not | TBD |
 | `FieldsCorrect` | Share of the other expected fields that match | TBD |
+| `duration_s` | Time per run, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per run, in USD | TBD |
-| `duration_s` | Time per run, in seconds | TBD |
 
 ## Limitations
 
