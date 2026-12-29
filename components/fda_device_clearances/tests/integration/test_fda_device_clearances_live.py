@@ -1,6 +1,6 @@
-"""Run the eval cases in ``../cases.json`` against the real openFDA. No paid service.
+"""Run the cases in ``../cases.json`` against the real openFDA. No paid service.
 
-Run all 8: ``uv run pytest -m integration components/fda_device_clearances``
+Run all:   ``uv run pytest -m integration components/fda_device_clearances``
 Run one:   ``uv run pytest -m integration components/fda_device_clearances -k "live[eko]"``
 Needs no key. OPENFDA_API_KEY is sent if it's set.
 """
