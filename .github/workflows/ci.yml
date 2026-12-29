@@ -1,5 +1,5 @@
 # Checks that must pass before a pull request can merge.
-# Integration tests aren't here: they call paid services. Run them by hand (integration.yml).
+# Integration tests aren't here: they call paid services. Run them by hand (paid-checks.yml).
 name: CI
 
 on:

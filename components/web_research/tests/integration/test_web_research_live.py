@@ -15,11 +15,12 @@ from components.web_research import WebResearchInput, web_research
 pytestmark = pytest.mark.integration
 
 
-def test_answers_with_sources(require_anthropic_credentials: None) -> None:
+def test_answers_with_sources(require_anthropic_credentials: None, record_property) -> None:
     question = WebResearchInput(
         question="What year did the Eiffel Tower open to the public?", max_searches=1
     )
     result = web_research(question, llm=LLM())
+    record_property("cost_usd", result.metrics.cost_usd)
     assert result.output.found, result.output.failure
     assert result.output.answer
     assert result.output.sources[0].url.startswith("http")

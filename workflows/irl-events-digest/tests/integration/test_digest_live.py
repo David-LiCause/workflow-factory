@@ -16,7 +16,7 @@ from irl_events_digest.digest.sources import SOURCES
 pytestmark = pytest.mark.integration
 
 
-def test_one_source_live(tmp_path, require_anthropic_credentials) -> None:
+def test_one_source_live(tmp_path, require_anthropic_credentials, record_property) -> None:
     source = next(s for s in SOURCES if s.name == "mit_open_learning")
     context = Context(
         storage_root=str(tmp_path / "storage"),
@@ -25,6 +25,7 @@ def test_one_source_live(tmp_path, require_anthropic_credentials) -> None:
     )
 
     state = build_graph([source]).invoke({}, context=context)
+    record_property("cost_usd", sum(m.cost_usd for m in state.get("metrics", [])))
 
     assert not state.get("errors")
     assert state["sources"][source.name]["read"]

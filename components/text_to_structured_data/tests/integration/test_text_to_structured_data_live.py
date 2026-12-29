@@ -91,7 +91,8 @@ def baseline(llm, tmp_path_factory) -> dict:
     return _BASELINE
 
 
-def test_extracts_three_known_companies(baseline):
+def test_extracts_three_known_companies(baseline, record_property):
+    record_property("cost_usd", baseline["metrics"].cost_usd)
     result = baseline["result"]
 
     assert names(result) == EXPECTED
@@ -104,11 +105,13 @@ def test_extracts_three_known_companies(baseline):
     assert baseline["metrics"].cost_usd > 0
 
 
-def test_multi_chunk_gives_same_companies(llm):
+def test_multi_chunk_gives_same_companies(llm, record_property):
     max_chars = 100  # header + first row in chunk one; the other rows in chunk two
     assert len(split_into_chunks(TABLE, max_chars)) >= 2
 
-    result = run(llm, max_chunk_chars=max_chars)
+    extracted = call(llm, max_chunk_chars=max_chars)
+    record_property("cost_usd", extracted.metrics.cost_usd)
+    result = extracted.output
 
     assert names(result) == EXPECTED
     assert llm.calls >= 2
