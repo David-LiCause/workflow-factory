@@ -1,6 +1,7 @@
 // Test coverage hooks. Mirrors apps/api/src/workflow_factory_api/contracts/coverage.py.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useEffect, useRef } from "react"
 
 import { apiGet, apiPost } from "@/lib/api"
 
@@ -20,11 +21,19 @@ export interface CoverageRun {
 export interface CoverageReport {
   kind: CoverageKind
   name: string // folder name
-  main: CoverageRun | null
-  main_error: string | null // why main's results can't be read, if they can't
-  local: CoverageRun | null
-  can_run: boolean // only in a local app
+  latest: CoverageRun | null // null until a run has been saved
+  can_run: boolean
 }
+
+/** A run of the unit test job on GitHub Actions. */
+export interface TestRun {
+  id: number
+  status: "running" | "completed" // "running" includes waiting to start
+  url: string
+  started_at: string // ISO datetime
+}
+
+const POLL_MS = 4000
 
 export function useCoverage(kind: CoverageKind, name: string) {
   return useQuery({
@@ -33,11 +42,27 @@ export function useCoverage(kind: CoverageKind, name: string) {
   })
 }
 
-/** Runs the unit tests of one client, component or workflow on this machine. */
-export function useRunTests(kind: CoverageKind, name: string) {
+/** Starts the unit tests on GitHub Actions and follows the run, then reloads the results. */
+export function useTestRun(kind: CoverageKind, name: string, enabled: boolean) {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: () => apiPost<CoverageReport>(`/coverage/${kind}/${name}/runs`),
-    onSuccess: (report) => queryClient.setQueryData(["coverage", kind, name], report),
+  const runKey = ["test-run", kind, name]
+  const run = useQuery({
+    queryKey: runKey,
+    queryFn: () => apiGet<TestRun | null>(`/coverage/${kind}/${name}/runs/latest`),
+    enabled,
+    refetchInterval: (query) => (query.state.data?.status === "running" ? POLL_MS : false),
   })
+  const start = useMutation({
+    mutationFn: () => apiPost<TestRun>(`/coverage/${kind}/${name}/runs`),
+    onSuccess: (started) => queryClient.setQueryData(runKey, started),
+  })
+
+  const running = run.data?.status === "running"
+  const wasRunning = useRef(false)
+  useEffect(() => {
+    if (wasRunning.current && !running) queryClient.invalidateQueries({ queryKey: ["coverage", kind, name] })
+    wasRunning.current = running
+  }, [running, queryClient, kind, name])
+
+  return { run: run.data, running, starting: start.isPending, start: start.mutate, error: start.error ?? run.error }
 }

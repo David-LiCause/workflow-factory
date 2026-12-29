@@ -25,10 +25,12 @@ npm --prefix apps/web run build # typecheck + build
 - **Clients tab:** pick a client to see its description and two tabs: **Docs** (from its README) and
   **Test coverage**. Clients have no evals or cost metrics: those belong to
   the components that use them.
-- **Test coverage:** coverage and passed and failed unit tests, from the latest run on `main` (in
-  Supabase; needs `METRICS_DATABASE_URL` in `.env`) and from your latest run on this machine.
-  **Run tests** runs that one client, component or workflow's unit tests on this machine. It works
-  only when `ALLOW_TEST_RUNS=1`, which `make app` sets; never set it on a hosted app.
+- **Test coverage:** coverage and passed and failed unit tests, from the latest run on `main`, in
+  Supabase (needs `METRICS_DATABASE_URL` in `.env`; without it, your latest local `make coverage`).
+  **Run tests** starts a GitHub Actions job (`metrics.yml`) that tests that one client, component or
+  workflow on `main` and saves the results, and the page updates when it finishes. It uses your `gh`
+  sign-in, or `GITHUB_TOKEN`. It works only when `ALLOW_TEST_RUNS=1`, which `make app` sets; a hosted
+  app needs a login first.
 - **API:** routes for all tabs (see Contracts), with pytest tests against temp SQLite
   files.
 
@@ -67,7 +69,8 @@ TypeScript types (with TanStack Query hooks) in `web/src/api/`. Change both side
 | `GET /api/clients` | `CatalogSummary[]` |
 | `GET /api/clients/{name}` | `CatalogDetail` |
 | `GET /api/coverage/{kind}/{name}` | `CoverageReport` |
-| `POST /api/coverage/{kind}/{name}/runs` | `CoverageReport`, after running the tests |
+| `POST /api/coverage/{kind}/{name}/runs` | `TestRun`: starts the tests on GitHub Actions |
+| `GET /api/coverage/{kind}/{name}/runs/latest` | `TestRun`, or null |
 
 ## File ownership
 
@@ -79,7 +82,7 @@ agreement.
 | Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
 | Components | `api/src/workflow_factory_api/{contracts,routes}/components.py`, `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
 | Clients | `api/src/workflow_factory_api/routes/clients.py`, `api/tests/test_clients.py`, `web/src/api/clients.ts`, `web/src/pages/clients/` |
-| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/coverage.py`, `web/src/api/coverage.ts`, `web/src/components/CoverageView.tsx`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/coverage.py`, `web/src/api/coverage.ts`, `web/src/components/CoverageView.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.

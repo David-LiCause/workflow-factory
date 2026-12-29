@@ -1,15 +1,17 @@
-"""Coverage routes against temp SQLite files written by `metrics.store`, as `make coverage` does."""
+"""Coverage routes against temp SQLite files written by `metrics.store`, as `make coverage` does,
+and a fake GitHub."""
 
 import json
-import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
+from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from metrics import store
+from workflow_factory_api import github
 from workflow_factory_api.main import app
 from workflow_factory_api.routes import coverage
 from workflow_factory_api.workflows import registry
@@ -30,6 +32,8 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv(registry.ROOT_VAR, str(tmp_path))
     monkeypatch.setenv(coverage.URL_VAR, f"sqlite:///{tmp_path / 'shared.db'}")
     monkeypatch.setenv(coverage.CAN_RUN_VAR, "1")
+    monkeypatch.setenv("GITHUB_TOKEN", "secret-token")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
     return tmp_path
 
 
@@ -72,15 +76,15 @@ def get(path: str = "client/llm") -> dict:
     return response.json()
 
 
-def test_main_shows_the_latest_finished_run_on_main(workspace: Path) -> None:
+def test_latest_finished_run_on_main(workspace: Path) -> None:
     shared = workspace / "shared.db"
     save(shared, "old", day=1)
     save(shared, "new", day=2, status="failed", failed=1)
     save(shared, "running", day=3, status="running")
     save(shared, "other-branch", day=4, branch="my-branch")
     body = get()
-    assert datetime.fromisoformat(body["main"].pop("run_at")) == START + timedelta(days=2)
-    assert body["main"] == {
+    assert datetime.fromisoformat(body["latest"].pop("run_at")) == START + timedelta(days=2)
+    assert body["latest"] == {
         "percent": 90,
         "lines_covered": 9,
         "lines_total": 10,
@@ -89,14 +93,17 @@ def test_main_shows_the_latest_finished_run_on_main(workspace: Path) -> None:
         "branch": "main",
         "commit_sha": "sha-new",
     }
-    assert body["local"] is None
+    assert body["can_run"] is True
 
 
-def test_local_shows_any_branch(workspace: Path) -> None:
+def test_without_a_shared_database_shows_local_runs(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     save(local_db(workspace), "mine", branch="my-branch")
-    body = get()
-    assert body["local"]["branch"] == "my-branch"
-    assert body["main"] is None
+    assert get()["latest"] is None
+    monkeypatch.delenv(coverage.URL_VAR)
+    assert get()["latest"]["branch"] == "my-branch"
+    assert get()["can_run"] is False
 
 
 def test_runs_saved_before_tests_were_counted(workspace: Path) -> None:
@@ -105,13 +112,13 @@ def test_runs_saved_before_tests_were_counted(workspace: Path) -> None:
     save(workspace / "shared.db", "old")
     with sqlite3.connect(workspace / "shared.db") as conn:
         conn.execute("drop table test_results")
-    assert get()["main"]["tests_passed"] is None
-    assert get()["main"]["percent"] == 90
+    assert get()["latest"]["tests_passed"] is None
+    assert get()["latest"]["percent"] == 90
 
 
 def test_workflow_uses_its_folder_name(workspace: Path) -> None:
     save(workspace / "shared.db", "r", kind="workflow", name="news-digest")
-    assert get("workflow/news-digest")["main"]["percent"] == 90
+    assert get("workflow/news-digest")["latest"]["percent"] == 90
 
 
 @pytest.mark.parametrize("path", ["client/nope", "component/llm", "workflow/news"])
@@ -120,50 +127,82 @@ def test_unknown_name_404(path: str) -> None:
     assert client.post(f"/api/coverage/{path}/runs").status_code == 404
 
 
-def test_unreachable_database_still_shows_local(
-    workspace: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    save(local_db(workspace), "mine")
+def test_unreachable_database_503(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(coverage.URL_VAR, "postgresql+psycopg://u:secret@127.0.0.1:1/x")
-    body = get()
-    assert "Can't read" in body["main_error"]
-    assert "secret" not in str(body)
-    assert body["local"]["commit_sha"] == "sha-mine"
+    response = client.get("/api/coverage/client/llm")
+    assert response.status_code == 503
+    assert "secret" not in response.text
 
 
-def test_run_returns_the_new_result(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    (workspace / ".env").write_text("SOME_KEY=from-env-file\n")
-    monkeypatch.setenv("SOME_KEY", "from-env-file")
-    monkeypatch.setenv(store.WRITE_URL_VAR, "postgresql://shared")
-    calls = []
+class FakeGitHub:
+    """Lists runs, and adds one when the job is started."""
 
-    def run(command: list[str], **kwargs: object) -> SimpleNamespace:
-        calls.append((command, kwargs))
-        save(local_db(workspace), "mine", status="failed", failed=2)
-        return SimpleNamespace(returncode=1)
+    def __init__(self) -> None:
+        self.runs: list[dict[str, Any]] = []
+        self.started: list[dict[str, Any]] = []
 
-    monkeypatch.setattr(subprocess, "run", run)
+    def add(self, title: str, status: str = "queued") -> None:
+        run = {"id": len(self.runs) + 1, "display_title": title, "status": status}
+        run |= {"html_url": "https://github.com/run", "created_at": START.isoformat()}
+        self.runs.insert(0, run)  # newest first
+
+    def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        assert "/repos/o/r/actions/workflows/metrics.yml/" in url
+        if method == "GET":
+            return httpx.Response(200, json={"workflow_runs": self.runs})
+        self.started.append(kwargs["json"])
+        self.add(f"Unit tests: {kwargs['json']['inputs']['name']}")
+        return httpx.Response(204)
+
+
+@pytest.fixture
+def fake_github(monkeypatch: pytest.MonkeyPatch) -> FakeGitHub:
+    fake = FakeGitHub()
+    monkeypatch.setattr(httpx, "request", fake.request)
+    return fake
+
+
+def test_start_then_follow_a_run(fake_github: FakeGitHub) -> None:
+    fake_github.add("Unit tests: clients/llm", status="completed")
+    fake_github.add("Unit tests: clients/storage")
+    started = client.post("/api/coverage/client/llm/runs").json()
+    assert (started["id"], started["status"]) == (3, "running")
+    assert fake_github.started == [{"ref": "main", "inputs": {"name": "clients/llm"}}]
+    fake_github.runs[0]["status"] = "completed"
+    assert client.get("/api/coverage/client/llm/runs/latest").json()["status"] == "completed"
+
+
+def test_start_while_running_returns_the_same_run(fake_github: FakeGitHub) -> None:
+    first = client.post("/api/coverage/client/llm/runs").json()
+    assert client.post("/api/coverage/client/llm/runs").json() == first
+    assert len(fake_github.started) == 1
+
+
+def test_no_run_yet(fake_github: FakeGitHub) -> None:
+    fake_github.add("Unit tests: all")
+    assert client.get("/api/coverage/client/llm/runs/latest").json() is None
+
+
+def test_github_refusal_is_explained(monkeypatch: pytest.MonkeyPatch) -> None:
+    refusal = httpx.Response(422, json={"message": "No workflow_dispatch trigger"})
+    monkeypatch.setattr(httpx, "request", lambda *a, **k: refusal)
     response = client.post("/api/coverage/client/llm/runs")
-    assert response.status_code == 200
-    assert response.json()["local"]["tests_failed"] == 2
-    ((command, kwargs),) = calls
-    assert command[1:] == ["-m", "tests.run_coverage", "clients/llm"]
-    assert not {"SOME_KEY", store.WRITE_URL_VAR} & set(kwargs["env"])
+    assert response.status_code == 502
+    assert "No workflow_dispatch trigger" in response.text
+    assert "secret-token" not in response.text
 
 
-def test_run_that_could_not_start_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=2))
-    assert client.post("/api/coverage/client/llm/runs").status_code == 500
-
-
-def test_only_one_run_at_a_time() -> None:
-    with coverage._running:
-        assert client.post("/api/coverage/client/llm/runs").status_code == 409
-
-
-def test_run_is_refused_when_hosted_or_from_another_site(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_run_is_refused_when_hosted_or_from_another_site(
+    fake_github: FakeGitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
     headers = {"Sec-Fetch-Site": "cross-site"}
     assert client.post("/api/coverage/client/llm/runs", headers=headers).status_code == 403
     monkeypatch.delenv(coverage.CAN_RUN_VAR)
     assert client.post("/api/coverage/client/llm/runs").status_code == 403
     assert get()["can_run"] is False
+    assert fake_github.started == []
+
+
+def test_job_title_matches_the_workflow_file() -> None:
+    job = Path(__file__).resolve().parents[3] / ".github/workflows" / github.JOB
+    assert f'run-name: "{github.TITLE.format("${{ inputs.name ||")}' in job.read_text()

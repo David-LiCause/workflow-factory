@@ -30,7 +30,16 @@ class CoverageRun(BaseModel):
 class CoverageReport(BaseModel):
     kind: Kind
     name: str  # folder name, e.g. "web_scraper" or "irl-events-digest"
-    main: CoverageRun | None  # latest run on main, from the shared metrics database
-    main_error: str | None  # why `main` can't be read, if it can't
-    local: CoverageRun | None  # latest run on this machine
-    can_run: bool  # whether POST .../runs works: only in a local app
+    latest: CoverageRun | None  # None until a run has been saved
+    can_run: bool  # whether POST .../runs works
+
+
+class TestRun(BaseModel):
+    """A run of the unit test job on GitHub Actions."""
+
+    __test__ = False  # not a test class
+
+    id: int
+    status: Literal["running", "completed"]  # "running" includes waiting to start
+    url: str
+    started_at: datetime
