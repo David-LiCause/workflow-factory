@@ -4,7 +4,7 @@
 # :5173, which proxies /api to it. Ctrl-C stops both. First time: npm --prefix apps/web install
 app: ## Start the workflow-factory app (http://127.0.0.1:5173)
 	@trap 'kill 0' EXIT; \
-	uv run $(if $(wildcard .env),--env-file .env) fastapi dev apps/api/src/workflow_factory_api/main.py --port 8000 & \
+	ALLOW_TEST_RUNS=1 uv run $(if $(wildcard .env),--env-file .env) fastapi dev apps/api/src/workflow_factory_api/main.py --port 8000 & \
 	npm --prefix apps/web run dev & \
 	wait
 
@@ -24,8 +24,8 @@ interface: ## Write the generated parts of every client, component and workflow'
 	uv run python standards/conformance-tests/component_interface.py
 	uv run python standards/conformance-tests/workflow_interface.py
 
-coverage: ## Run the unit tests and save how much of each client, component and workflow they cover
-	@uv run python -m tests.run_coverage
+coverage: ## Run the unit tests and save the results and coverage of each client, component and workflow, or of one: make coverage name=llm
+	@uv run python -m tests.run_coverage "$(name)"
 
 # These two call real, often paid services, so they only run by hand.
 evals: ## Run the evals of one component or workflow: make evals name=web_research

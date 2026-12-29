@@ -162,7 +162,8 @@ uv run ruff check . && uv run ruff format .
 ```bash
 uv run pytest                                      # unit only (default)
 uv run pytest -m integration                       # all integration tests
-make coverage                                      # unit tests; saves coverage per folder
+make coverage                                      # unit tests; saves results and coverage per folder
+make coverage name=llm                             # the same, for one client, component or workflow
 make integration-test name=database                # one client, component or workflow
 make evals name=web_research                       # one component or workflow
 ```
@@ -171,7 +172,7 @@ make evals name=web_research                       # one component or workflow
 component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
 either command lists what it can run.
 
-`make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main` runs it in
+Each client, component and workflow is measured by its own unit tests only. `make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main` runs it in
 GitHub Actions, which saves to Supabase. Metrics tables are defined in `metrics/store.py` and in
 `supabase/migrations/`; change both together.
 

@@ -1,6 +1,6 @@
 # apps
 
-The workflow-factory app: a read-only web UI with three tabs: **Workflows** (each workflow's
+The workflow-factory app: a web UI, read-only except for the Run tests button, with three tabs: **Workflows** (each workflow's
 results), **Components** (the component catalog and its evals) and **Clients** (the client catalog).
 
 ```
@@ -25,9 +25,11 @@ npm --prefix apps/web run build # typecheck + build
 - **Clients tab:** pick a client to see its description and two tabs: **Docs** (from its README) and
   **Test coverage**. Clients have no evals or cost metrics: those belong to
   the components that use them.
-- **Test coverage:** the latest saved run of `make coverage`. With `METRICS_DATABASE_URL` set in
-  `.env`, that is the latest run on `main`, from Supabase. Otherwise it is your latest local run.
-- **API:** read-only routes for all tabs (see Contracts), with pytest tests against temp SQLite
+- **Test coverage:** coverage and passed and failed unit tests, from the latest run on `main` (in
+  Supabase; needs `METRICS_DATABASE_URL` in `.env`) and from your latest run on this machine.
+  **Run tests** runs that one client, component or workflow's unit tests on this machine. It works
+  only when `ALLOW_TEST_RUNS=1`, which `make app` sets; never set it on a hosted app.
+- **API:** routes for all tabs (see Contracts), with pytest tests against temp SQLite
   files.
 
 ## Planned (not built yet)
@@ -64,7 +66,8 @@ TypeScript types (with TanStack Query hooks) in `web/src/api/`. Change both side
 | `GET /api/components/{name}/evals` | `ComponentEvals` (`status: "not_built"` until evals exist) |
 | `GET /api/clients` | `CatalogSummary[]` |
 | `GET /api/clients/{name}` | `CatalogDetail` |
-| `GET /api/coverage/{kind}/{name}` | `CoverageReport` (`latest` is null until a run is saved) |
+| `GET /api/coverage/{kind}/{name}` | `CoverageReport` |
+| `POST /api/coverage/{kind}/{name}/runs` | `CoverageReport`, after running the tests |
 
 ## File ownership
 
