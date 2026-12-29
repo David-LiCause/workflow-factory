@@ -64,6 +64,14 @@ llm.complete_structured([Message(role="user", content="Capital of Japan?")], Cap
 # Capital(country='Japan', capital='Tokyo')
 ```
 
+## Integration tests
+
+- **Replies as text and structured data:** asks Claude, OpenAI and Gemini simple questions. Passes
+  when each answers correctly in both forms.
+- **Searches the web:** asks each one a question that needs a search. Passes when the answer is
+  right and has sources.
+- **Counts usage:** passes when every call reports its tokens and cost.
+
 ## Limitations
 
 - Costs are estimates, not a bill. A model with no known price is counted as $0, with a warning.

@@ -86,6 +86,15 @@ for bad in result.output.rejected:
 result.metrics.llm_calls  # 1
 ```
 
+## Integration tests
+
+- **Extracts the right rows:** reads a table of 3 companies with a real model. Passes when exactly
+  those 3 are returned.
+- **Handles long text:** splits the same table into chunks. Passes when the same 3 companies are
+  returned.
+- **Reuses saved results:** repeats a call with the cache on. Passes when it makes no new model
+  call.
+
 ## Evals
 
 | Metric | What it measures | Target |

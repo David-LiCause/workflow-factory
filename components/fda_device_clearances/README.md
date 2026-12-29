@@ -62,10 +62,16 @@ for device in result.output.devices:
     print(device.decision_date, device.fda_number, device.device_name, device.match_confidence)
 ```
 
+## Integration tests
+
+- **Finds the right devices:** looks up companies with known FDA devices. Passes when the expected
+  devices are returned.
+- **Leaves out other companies:** passes when companies with similar names are dropped or marked low
+  confidence.
+
 ## Evals
 
-**Planned:** an evaluation dataset of companies and their known FDA devices, saved in this
-component's `evals/` folder. The evals will run on it to check that the right devices are returned.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 

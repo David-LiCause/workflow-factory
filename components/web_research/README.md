@@ -82,6 +82,11 @@ if result.output.found:
     ).output.rows
 ```
 
+## Integration tests
+
+- **Answers with sources:** asks one question with a real web search. Passes when it returns an
+  answer with a source link.
+
 ## Evals
 
 | Metric | What it measures | Target |

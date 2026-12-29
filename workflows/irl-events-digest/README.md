@@ -92,6 +92,11 @@ graph TD;
 **Action:** an email to the address in `IRL_EVENTS_DIGEST_RECIPIENT`, listing today's events and the
 rest of the week, with sign-up and calendar links, and the calendars it couldn't read.
 
+## Integration tests
+
+- **Runs from start to finish:** runs the workflow on one real calendar with a real model, without
+  sending the email. Passes when the calendar is read with no errors.
+
 ## Evals
 
 | Metric | What it measures | Target |

@@ -139,8 +139,13 @@ requires_evals: false              # an AI model produces the output
 ```
 
 Sections, in order: **Description** (2–3 sentences), **Use cases**, **Inputs** and **Outputs**
-(generated, between markers), **Example**, **Evals**, **Cost metrics**, **Limitations** (short
-bullets: gaps and failure modes a user of the output should know).
+(generated, between markers), **Example**, **Integration tests**, **Evals**, **Cost metrics**,
+**Limitations** (short bullets: gaps and failure modes a user of the output should know).
+
+**Integration tests** lists the 1–3 checks that matter most: the ones that would make the component
+useless if they failed. Write each as `- **<What must work>:** <what the test does, and when it
+passes>.` Edge cases stay in the test code. If it uses no outside service, write
+`**Not applicable:** <reason>`.
 
 **Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
 metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Write "TBD"

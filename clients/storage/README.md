@@ -57,6 +57,10 @@ path = store.latest("research/incumbents_*.md")
 report = store.read_text(path) if path else ""
 ```
 
+## Integration tests
+
+**Not applicable:** it uses only the local disk, which the unit tests cover.
+
 ## Limitations
 
 - Only local folders are supported today. S3 and Google Cloud Storage need a package and credentials

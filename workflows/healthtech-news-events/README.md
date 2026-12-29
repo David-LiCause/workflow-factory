@@ -58,6 +58,11 @@ graph TD;
 **Table:** `events`, in the workflow's database. One row per company, event type and day, with the
 headline, a one-line summary, the amount or headcount when given, and links to every article.
 
+## Integration tests
+
+- **Reads a news site:** loads one real listing page. Passes when at least 5 article links are left
+  after cleaning.
+
 ## Evals
 
 | Metric | What it measures | Target |

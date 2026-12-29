@@ -28,6 +28,7 @@ The client `README.md` has a header and these sections:
 | Use cases | When to reach for it |
 | Class | Generated from the code between markers: how to create it, its parameters, and a row per method |
 | Example | Minimal usage |
+| Integration tests | The 1–3 checks that matter most, or `**Not applicable:** <reason>` |
 | Limitations | Short bullets: gaps and failure modes a user of the client should know |
 
 Anything else goes in the client's `AGENTS.md`:

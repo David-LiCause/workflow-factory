@@ -54,6 +54,11 @@ graph TD;
 **File:** the digest, `digests/digest_<run_date>.md` in the workflow's storage folder. It links each
 health AI paper with a one-line summary, grouped by clinical area.
 
+## Integration tests
+
+- **Fetches papers:** searches arXiv for the last week's papers. Passes when each paper returned has
+  an ID, title and abstract.
+
 ## Evals
 
 | Metric | What it measures | Target |

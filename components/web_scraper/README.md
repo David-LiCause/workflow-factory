@@ -87,6 +87,15 @@ else:
 result.metrics  # cost_usd, duration_s, service_calls
 ```
 
+## Integration tests
+
+- **Reads pages that need JavaScript:** loads test pages in a real browser. Passes when content
+  added by JavaScript, scrolling or "load more" is captured.
+- **Works on the live web:** fetches a real page with the local browser, and again with Bright Data.
+  Passes when each returns the page's text.
+- **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
+  which is simulated in this test.
+
 ## Evals
 
 **Not applicable:** no AI model produces the output.
