@@ -62,26 +62,33 @@ headline, a one-line summary, the amount or headcount when given, and links to e
 
 - **Reads a news site:** loads one real listing page. Passes when at least 5 article links are left
   after cleaning.
-- **Runs from start to finish (planned):** runs the whole workflow on one page from one site, to keep
-  the cost low. Passes when it finishes with no errors.
+- **Runs from start to finish:** runs the whole workflow on one page from one site (Fierce
+  Healthcare), to keep the cost low. It uses temporary storage and a temporary database. Passes when
+  it finishes with no errors. Calls Claude, so it costs money.
 
 ## Evals
 
-**Planned:** an evaluation dataset of about 10 real saved news pages with known answers. Today's evals
-use 2 short, made-up pages.
+The dataset is 12 saved listing pages from the three sites, with 39 known events: 8 funding rounds,
+15 acquisitions, 5 IPOs and 11 layoffs. Two of the pages have no events. The pages are cut down, and
+the paragraph under each headline is rewritten, because the originals are copyrighted.
+
+A saved event counts as found when its article link, event type and company all match. Each score is
+the average over the pages where it applies.
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `EventsFound` | Share of the real events on the page that it found | 90% |
+| `EventsFound` | Share of the real events on the page that it found (pages without events are left out) | 90% |
 | `NoExtraEvents` | Share of the events it saved that are real ones, not opinion pieces or ads | 90% |
 | `FieldsCorrect` | Share of details, such as the amount raised, that are right in the events it found | 95% |
-| `duration_s` | Time per run, in seconds | TBD |
+| `duration_s` | Time per saved page, in seconds (nothing is fetched) | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per workflow run with the default settings, in USD (all three sites, paid scraper off) | TBD |
+
+This comes from a full run (`make run-workflow name=healthtech-news-events`), not from the evals.
 
 ## Limitations
 
@@ -90,4 +97,5 @@ use 2 short, made-up pages.
   a captcha.
 - A merger can produce one event per party (for example Rush and Endeavor).
 - The same story dated differently on two sites becomes two events.
+- MedCity News shows no dates, so its events get the date they were fetched.
 - Events are never removed.
