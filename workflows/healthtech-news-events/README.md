@@ -62,21 +62,26 @@ headline, a one-line summary, the amount or headcount when given, and links to e
 
 - **Reads a news site:** loads one real listing page. Passes when at least 5 article links are left
   after cleaning.
+- **Runs from start to finish (planned):** runs the whole workflow on one page from one site, to keep
+  the cost low. Passes when it finishes with no errors.
 
 ## Evals
 
+**Planned:** an evaluation dataset of about 10 real saved news pages with known answers. Today's evals
+use 2 short, made-up pages.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `EventsFound` | Share of expected events found (recall) | TBD |
-| `NoExtraEvents` | Share of found events that were expected (precision) | TBD |
-| `FieldsCorrect` | Share of expected field values that match, on the events found | TBD |
+| `EventsFound` | Share of the real events on the page that it found | 90% |
+| `NoExtraEvents` | Share of the events it saved that are real ones, not opinion pieces or ads | 90% |
+| `FieldsCorrect` | Share of details, such as the amount raised, that are right in the events it found | 95% |
 | `duration_s` | Time per run, in seconds | TBD |
 
 ## Cost metrics
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
-| `cost_usd` | Cost per workflow run with the default settings, in USD | TBD |
+| `cost_usd` | Cost per workflow run with the default settings, in USD (all three sites, paid scraper off) | TBD |
 
 ## Limitations
 
