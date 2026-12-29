@@ -38,7 +38,7 @@ graph TD;
 | Node | What it does | Components | Clients | Custom logic |
 | --- | --- | --- | --- | --- |
 | `fetch_papers` | Fetches the week's matching papers from arXiv; ends the run if there are none | – | [`storage`](../../clients/storage/README.md) | All of it: the arXiv query, request and feed parser |
-| `extract` | Turns each abstract into structured findings, or sends it to review | [`text_to_structured_data`](../../components/text_to_structured_data/README.md) | [`llm`](../../clients/llm/README.md) | – |
+| `extract` | Turns each abstract into structured findings, or sends it to review; tries a failed reply once more | [`text_to_structured_data`](../../components/text_to_structured_data/README.md) | [`llm`](../../clients/llm/README.md) | – |
 | `export` | Saves the papers and the rows that need review, and writes the digest | – | [`database`](../../clients/database/README.md), [`storage`](../../clients/storage/README.md) | Digest layout, grouped by clinical area; keeps a paper's first-seen date |
 
 ## Workflow params
@@ -58,13 +58,13 @@ health AI paper with a one-line summary, grouped by clinical area.
 
 - **Fetches papers:** searches arXiv for the last week's papers. Passes when each paper returned has
   an ID, title and abstract.
-- **Runs from start to finish (planned):** runs the whole workflow on 2 real papers, to keep the cost
-  low. Passes when a digest is written with no errors.
+- **Runs from start to finish:** runs the whole workflow on 2 real papers, to keep the cost low.
+  Passes when a digest is written with no errors.
 
 ## Evals
 
-**Planned:** an evaluation dataset of about 30 real papers with known answers. Today's evals use one
-set of 5 example papers.
+One run on 30 real arXiv papers with known answers: 17 that are clearly health AI, 8 that clearly
+aren't, and 5 borderline ones. Details are scored only where the abstract settles them.
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
@@ -84,4 +84,6 @@ set of 5 example papers.
 - One arXiv request per run, capped at `max_papers`: a busy week can be cut off.
 - The query matches health terms in abstracts, so it misses papers that use none of them and
   catches some that only mention one; `is_health_ai` sorts these out.
+- If Claude's reply for a paper is cut off or refused twice, that paper goes to manual review and is
+  left out of the digest. The run's reported cost leaves out failed replies.
 - Findings come from the abstract only; `not stated` means the abstract doesn't say.

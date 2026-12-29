@@ -8,20 +8,31 @@ from xml.etree.ElementTree import ParseError
 
 import httpx
 from langgraph.runtime import Runtime
+from pydantic import ValidationError
 
-from components.metrics import Metrics
+from clients.llm import LLM, LLMError
+from components.metrics import Metrics, Result
 from components.text_to_structured_data import (
     TextToStructuredDataInput,
+    TextToStructuredDataOutput,
     text_to_structured_data,
 )
 
 from ..context import Context, get_context
-from ..models import PAPERS_TABLE, REVIEW_QUEUE_TABLE, PaperFindings, PaperRow, ReviewItem
+from ..models import (
+    PAPERS_TABLE,
+    REVIEW_QUEUE_TABLE,
+    Paper,
+    PaperFindings,
+    PaperRow,
+    ReviewItem,
+)
 from .arxiv import build_query, fetch_feed, parse_feed
 from .render import render_digest
 from .state import DigestState
 
 CACHE_DIR = "cache/extract"  # under the storage root
+ATTEMPTS = 2  # per paper, when Claude's reply is cut off, refused or not valid JSON
 
 INSTRUCTIONS = """\
 The text is the title and abstract of one research paper. Return exactly one row describing it.
@@ -48,21 +59,24 @@ def fetch_papers(state: DigestState, runtime: Runtime[Context]) -> dict[str, Any
 
 
 def extract(state: DigestState, runtime: Runtime[Context]) -> dict[str, Any]:
-    """One LLM call per paper (cached per paper); rejects go to the review queue."""
+    """One LLM call per paper (cached per paper); rejects and failed replies go to the review
+    queue. API errors, such as bad credentials, still stop the run: they would hit every paper."""
     context = get_context(runtime)
+    llm = context.llm
+    cache_dir = _local_cache_dir(context.storage_root)
     rows: list[PaperRow] = []
     review: list[ReviewItem] = []
     metrics: list[Metrics] = []
     for paper in state.get("papers", []):
-        extracted = text_to_structured_data(
-            TextToStructuredDataInput(
-                text=f"# {paper.title}\n\n{paper.abstract}",
-                instructions=INSTRUCTIONS,
-                cache_dir=_local_cache_dir(context.storage_root),
-            ),
-            row_model=PaperFindings,
-            llm=context.llm,
-        )
+        try:
+            extracted = _read_paper(paper, llm, cache_dir)
+        except (LLMError, ValidationError) as exc:
+            review.append(
+                ReviewItem(
+                    arxiv_id=paper.arxiv_id, kind="llm_error", reason=str(exc), raw=paper.title
+                )
+            )
+            continue
         metrics.append(extracted.metrics)
         result = extracted.output
         if result.rows:
@@ -96,6 +110,28 @@ def extract(state: DigestState, runtime: Runtime[Context]) -> dict[str, Any]:
                 )
             )
     return {"rows": rows, "review_queue": review, "metrics": metrics}
+
+
+def _read_paper(
+    paper: Paper, llm: LLM, cache_dir: Path | None
+) -> Result[TextToStructuredDataOutput[PaperFindings]]:
+    """One paper's findings. A failed reply is tried again, since replies vary; the last
+    failure is raised."""
+    failure: Exception
+    for _ in range(ATTEMPTS):
+        try:
+            return text_to_structured_data(
+                TextToStructuredDataInput(
+                    text=f"# {paper.title}\n\n{paper.abstract}",
+                    instructions=INSTRUCTIONS,
+                    cache_dir=cache_dir,
+                ),
+                row_model=PaperFindings,
+                llm=llm,
+            )
+        except (LLMError, ValidationError) as exc:
+            failure = exc
+    raise failure
 
 
 def export(state: DigestState, runtime: Runtime[Context]) -> dict[str, Any]:

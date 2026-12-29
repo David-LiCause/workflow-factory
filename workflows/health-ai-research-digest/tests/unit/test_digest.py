@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from clients.llm import ClaudeError
 from clients.llm.tests.mock_llm import MockLLM
 from health_ai_research_digest import context as context_module
 from health_ai_research_digest.context import Context
@@ -137,6 +138,31 @@ def test_records_metrics_for_every_extraction(context, llm):
 
     assert len(state["metrics"]) == 3  # one text_to_structured_data call per paper
     assert sum(m.llm_calls for m in state["metrics"]) == 3
+
+
+CUT_OFF = ClaudeError("Claude's reply was cut off at max_tokens; raise max_tokens or chunk less")
+
+
+def test_paper_whose_reply_is_cut_off_goes_to_review(context, llm):
+    # Both attempts at the second paper fail.
+    llm._structured_replies = [batch(CXR), CUT_OFF, CUT_OFF, batch(OPTIMIZER)]
+
+    state = graph.invoke({}, context=context)
+
+    assert {r.arxiv_id for r in state["rows"]} == {"2611.00001", "2611.00003"}
+    [review] = context.db.read(REVIEW_QUEUE_TABLE, ReviewItem)
+    assert (review.arxiv_id, review.kind) == ("2611.00002", "llm_error")
+    assert "cut off at max_tokens" in review.reason
+    assert "Chest X-ray Triage" in context.storage.read_text(state["digest_path"])
+
+
+def test_cut_off_reply_is_tried_again(context, llm):
+    llm._structured_replies = [CUT_OFF, batch(CXR), batch(OPTIMIZER), batch(BAD)]
+
+    state = graph.invoke({}, context=context)
+
+    assert [r.arxiv_id for r in state["rows"]] == ["2611.00001", "2611.00002"]
+    assert len(llm.calls) == 4  # three papers, one of them twice
 
 
 def test_rerun_uses_cache(context, llm):

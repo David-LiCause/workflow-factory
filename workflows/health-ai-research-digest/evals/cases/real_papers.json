@@ -1,0 +1,301 @@
+[
+  {
+    "arxiv_id": "2612.36867",
+    "title": "MMPS-TTA",
+    "is_health_ai": true,
+    "why": "Segments polyps from images plus text attributes.",
+    "clinical_area": [
+      "gastroenterology",
+      "endoscopy"
+    ],
+    "data_modality": "multimodal"
+  },
+  {
+    "arxiv_id": "2612.35144",
+    "title": "Distilling a chest X-ray foundation model",
+    "is_health_ai": true,
+    "why": "Compact models that read chest X-rays.",
+    "clinical_area": [
+      "radiology",
+      "chest radiology",
+      "thoracic radiology"
+    ],
+    "data_modality": "imaging",
+    "datasets": [
+      "CheXpert",
+      "VinDr-CXR",
+      "NIH",
+      "MIMIC-CXR",
+      "BRAX"
+    ]
+  },
+  {
+    "arxiv_id": "2612.34526",
+    "title": "Colorectal cancer death from histopathology",
+    "is_health_ai": true,
+    "why": "Predicts cancer survival from whole-slide images.",
+    "clinical_area": [
+      "oncology",
+      "pathology",
+      "histopathology",
+      "digital pathology",
+      "colorectal cancer",
+      "gastrointestinal oncology"
+    ],
+    "data_modality": "imaging"
+  },
+  {
+    "arxiv_id": "2612.34436",
+    "title": "Summaries of interRAI assessments",
+    "is_health_ai": true,
+    "why": "An LLM summarizes aged care assessments. Modality left out: structured records turned into text.",
+    "clinical_area": [
+      "geriatrics",
+      "geriatric care",
+      "aged care",
+      "elderly care",
+      "long-term care"
+    ]
+  },
+  {
+    "arxiv_id": "2611.28332",
+    "title": "GlaucomaMarker",
+    "is_health_ai": true,
+    "why": "Detects glaucoma from retinal images. Modality left out: images trained with generated text.",
+    "clinical_area": [
+      "ophthalmology"
+    ]
+  },
+  {
+    "arxiv_id": "2611.27517",
+    "title": "EchoAlign",
+    "is_health_ai": true,
+    "why": "Reads echocardiograms. Modality left out: videos trained with report text.",
+    "clinical_area": [
+      "cardiology",
+      "echocardiography"
+    ]
+  },
+  {
+    "arxiv_id": "2611.27028",
+    "title": "TWICE",
+    "is_health_ai": true,
+    "why": "Forecasts ICU patients' course from their health records.",
+    "clinical_area": [
+      "critical care",
+      "intensive care",
+      "critical care medicine",
+      "intensive care medicine",
+      "icu"
+    ],
+    "data_modality": "ehr_structured",
+    "datasets": [
+      "MIMIC-IV",
+      "eICU"
+    ]
+  },
+  {
+    "arxiv_id": "2611.00062",
+    "title": "CarDiff",
+    "is_health_ai": true,
+    "why": "Generates dental X-rays with caries to train segmentation models.",
+    "clinical_area": [
+      "dentistry",
+      "dental",
+      "dental radiology",
+      "dental imaging"
+    ],
+    "data_modality": "imaging",
+    "datasets": [
+      "MLUA-DC1000"
+    ]
+  },
+  {
+    "arxiv_id": "2610.20868",
+    "title": "Biological age from NHANES",
+    "is_health_ai": true,
+    "why": "Estimates biological age from survey, lab and exam data. Area and modality left out: more than one fits.",
+    "datasets": [
+      "NHANES"
+    ]
+  },
+  {
+    "arxiv_id": "2611.12904",
+    "title": "Clinician edits on clinical documentation",
+    "is_health_ai": true,
+    "why": "Improves an LLM that writes discharge summaries. Area left out: not stated.",
+    "data_modality": "clinical_text",
+    "datasets": [
+      "MIMIC-III"
+    ]
+  },
+  {
+    "arxiv_id": "2611.09941",
+    "title": "Mental health classification on Reddit",
+    "is_health_ai": true,
+    "why": "Classifies mental health conditions in posts. Modality left out: posts are text, but not clinical.",
+    "clinical_area": [
+      "mental health",
+      "psychiatry",
+      "psychology"
+    ],
+    "datasets": [
+      "SuicideWatch",
+      "CounselChat"
+    ]
+  },
+  {
+    "arxiv_id": "2610.19301",
+    "title": "SemICD",
+    "is_health_ai": true,
+    "why": "An LLM assigns ICD codes to clinical documents. Area left out: not stated.",
+    "data_modality": "clinical_text",
+    "datasets": [
+      "MIMIC-III",
+      "MIMIC-IV"
+    ]
+  },
+  {
+    "arxiv_id": "2612.37439",
+    "title": "BioSerenity-H1",
+    "is_health_ai": true,
+    "why": "EEG foundation models for clinical and sleep tasks. Area left out: neurology and sleep both fit.",
+    "data_modality": "signals"
+  },
+  {
+    "arxiv_id": "2611.28299",
+    "title": "EEG features for ADHD",
+    "is_health_ai": true,
+    "why": "Machine learning on EEG to tell apart children with ADHD.",
+    "clinical_area": [
+      "psychiatry",
+      "mental health",
+      "child psychiatry",
+      "child and adolescent psychiatry",
+      "neurodevelopmental disorders"
+    ],
+    "data_modality": "signals"
+  },
+  {
+    "arxiv_id": "2611.25584",
+    "title": "HIT-Fuse",
+    "is_health_ai": true,
+    "why": "Predicts cancer prognosis from six kinds of molecular and pathology data.",
+    "clinical_area": [
+      "oncology",
+      "precision oncology"
+    ],
+    "data_modality": "multimodal",
+    "datasets": [
+      "TCGA"
+    ]
+  },
+  {
+    "arxiv_id": "2612.38472",
+    "title": "SAMO-GIT-BO",
+    "is_health_ai": true,
+    "why": "Tunes insulin-pump settings for type 1 diabetes. Modality left out: simulator data.",
+    "clinical_area": [
+      "endocrinology",
+      "diabetes",
+      "diabetology"
+    ]
+  },
+  {
+    "arxiv_id": "2610.18465",
+    "title": "Safety of ChatGPT health advice",
+    "is_health_ai": true,
+    "why": "Rates an LLM's answers to people's real health questions. Modality left out: chats are not clinical text.",
+    "clinical_area": [
+      "general",
+      "public health"
+    ]
+  },
+  {
+    "arxiv_id": "2612.37828",
+    "title": "Informative prices and collusion",
+    "is_health_ai": false,
+    "why": "Pricing algorithms."
+  },
+  {
+    "arxiv_id": "2612.34471",
+    "title": "Space launcher valve actuators",
+    "is_health_ai": false,
+    "why": "'Health monitoring' of rocket engines."
+  },
+  {
+    "arxiv_id": "2610.20879",
+    "title": "DefoliationCAM",
+    "is_health_ai": false,
+    "why": "Insect damage to grapevines; 'health' of plants."
+  },
+  {
+    "arxiv_id": "2610.19291",
+    "title": "CoffeeBench",
+    "is_health_ai": false,
+    "why": "Faults in a simulated appliance; 'health management' of machines."
+  },
+  {
+    "arxiv_id": "2611.26355",
+    "title": "MambaFlowNP",
+    "is_health_ai": false,
+    "why": "Interpolates temperature maps; health sciences are mentioned only as a possible use."
+  },
+  {
+    "arxiv_id": "2611.27425",
+    "title": "TrojanMaxxing",
+    "is_health_ai": false,
+    "why": "Backdoors in vision-language models; medical QA is mentioned only as background."
+  },
+  {
+    "arxiv_id": "2610.20809",
+    "title": "A self-improving agent that grows its own DSL",
+    "is_health_ai": false,
+    "why": "Exact answers over business tables; clinical records are one of the extra test domains."
+  },
+  {
+    "arxiv_id": "2612.37946",
+    "title": "MASIF",
+    "is_health_ai": false,
+    "why": "Security of multi-agent systems; clinical decision support is one of three test suites."
+  },
+  {
+    "arxiv_id": "2612.34496",
+    "title": "CGP air quality forecasting",
+    "is_health_ai": false,
+    "borderline": true,
+    "why": "Forecasts NO2 levels. Public health alerts are one of several uses named; no health data or outcome."
+  },
+  {
+    "arxiv_id": "2611.26459",
+    "title": "Bayesian optimization on amortized search space",
+    "is_health_ai": true,
+    "borderline": true,
+    "why": "A general method, but its one application is drug dosing in Parkinson's disease.",
+    "clinical_area": [
+      "neurology"
+    ]
+  },
+  {
+    "arxiv_id": "2612.34268",
+    "title": "EmbedWarp",
+    "is_health_ai": true,
+    "borderline": true,
+    "why": "Speeds up segmentation of biomedical images; covers microscopy as well as medical scans.",
+    "data_modality": "imaging"
+  },
+  {
+    "arxiv_id": "2610.18507",
+    "title": "TrialPD-Bench",
+    "is_health_ai": true,
+    "borderline": true,
+    "why": "Coding agents turn clinical trial protocols into data: medical research, not patient care."
+  },
+  {
+    "arxiv_id": "2612.38044",
+    "title": "Blueprint entity resolution",
+    "is_health_ai": false,
+    "borderline": true,
+    "why": "Matches records in any dataset. Patient records are the main example, and one of six benchmarks."
+  }
+]
