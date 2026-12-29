@@ -10,8 +10,10 @@ These repeat the SQLite unit-test behaviors on Postgres, where the SQL dialect d
 
 from __future__ import annotations
 
+import threading
 import uuid
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
@@ -183,6 +185,27 @@ def test_upsert_is_all_or_nothing_when_one_row_fails(live: Live) -> None:
 
     after = live.db.read(name, Company)
     assert [(c.domain, c.status) for c in after] == [("keep.com", "new")]
+
+
+def test_parallel_saves_from_one_shared_client(live: Live) -> None:
+    name = live.table("companies")
+    live.db.ensure_table(name, Company, key="domain")
+    threads, rows_each = 8, 25
+    batches = [
+        [company(f"t{t}-{i:02}.com", employees=t * 100 + i) for i in range(rows_each)]
+        for t in range(threads)
+    ]
+    start = threading.Barrier(threads, timeout=30)
+
+    def save(rows: list[Company]) -> UpsertResult:
+        start.wait()  # so all threads save at once
+        return live.db.upsert(name, rows)
+
+    with ThreadPoolExecutor(threads) as pool:
+        results = list(pool.map(save, batches))  # raises if any thread failed
+
+    assert results == [UpsertResult(inserted=rows_each, updated=0)] * threads
+    assert live.db.read(name, Company) == [row for batch in batches for row in batch]
 
 
 def test_read_where_filter(live: Live) -> None:

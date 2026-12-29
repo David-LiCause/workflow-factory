@@ -73,6 +73,8 @@ new = db.read("companies", Company, where={"status": "new"})
   read back unchanged, and saving them again changes nothing.
 - **Never saves half a batch:** saves a batch with one bad row. Passes when none of the batch is
   saved.
+- **Handles parallel saves:** several threads share one client and save different rows to the same
+  Postgres table at once. Passes when every row is saved once, with no errors.
 
 ## Limitations
 

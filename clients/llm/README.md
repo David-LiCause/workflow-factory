@@ -72,6 +72,9 @@ llm.complete_structured([Message(role="user", content="Capital of Japan?")], Cap
   right and has sources.
 - **Counts usage:** passes when every call reports its tokens and cost.
 
+**Disabled for now:** the OpenAI and Gemini tests, because their keys aren't set up. Only Claude is
+tested.
+
 ## Limitations
 
 - Costs are estimates, not a bill. A model with no known price is counted as $0, with a warning.

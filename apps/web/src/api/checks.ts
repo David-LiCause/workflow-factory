@@ -33,6 +33,8 @@ export interface MetricResult {
 export interface CheckReport {
   check: "integration_tests" | "evals" | "workflow_run" // what the tab's button runs
   not_applicable: string | null // the README's reason, if this doesn't apply
+  disabled: string | null // what the README says is disabled for now, and why
+  all_disabled: boolean // nothing on this tab runs
   metrics: MetricResult[]
   latest: CheckRun | null
   can_run: boolean

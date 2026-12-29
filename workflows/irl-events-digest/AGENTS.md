@@ -47,6 +47,19 @@ command above uses the defaults, apart from `--no-send`.
   adds a second row. Events are never removed, including cancelled ones.
 - Rows that failed validation or had low confidence go to `review_queue`, not `events`.
 
+### Evals
+
+- `evals/calendars.py` holds the 8 calendars: page URL, "today" and the events to save. The pages
+  are in `evals/cases/`. `evals/scoring.py` matches and scores; `tests/unit/test_evals.py` tests both.
+- To add or change a calendar, read the events from the page yourself. Don't copy them from a run.
+  This repo is public: leave out descriptions and contact details.
+- A score with nothing to measure is left out of the average: `EventsFound` in a week with no events,
+  `DateAndTimeCorrect` when no event was found, and `NoExtraEvents` when events were missed and none
+  were saved. In a week with no events, saving none scores 100% on `NoExtraEvents`.
+- An event saved twice lowers `NoDuplicates`, not `NoExtraEvents`.
+- The Harvard SEAS page is the workflow's fallback page, not its filtered one (see `robots.txt` above).
+- A failed model call counts as a crashed case, not a low score.
+
 ## Reference
 
 <!-- interface:start (generated: standards/conformance-tests/workflow_interface.py) -->

@@ -45,6 +45,8 @@ class MetricResult(BaseModel):
 class CheckReport(BaseModel):
     check: Check  # what this tab's button runs, and where its results come from
     not_applicable: str | None  # the README's reason, if this doesn't apply
+    disabled: str | None  # what the README says is disabled for now, and why
+    all_disabled: bool  # nothing on this tab runs
     metrics: list[MetricResult]  # empty for integration tests
     latest: CheckRun | None  # None until a run has saved results
     can_run: bool

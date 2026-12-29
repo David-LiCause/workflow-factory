@@ -1,5 +1,5 @@
-"""Unit tests for fda_device_clearances. No network: openFDA is faked, with saved responses for
-the eval cases and hand-written records for everything else."""
+"""Unit tests for fda_device_clearances. No network: openFDA is faked, with saved responses for 8
+of the cases and hand-written records for everything else."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def run(name: str = "Example", **values):
     return fda_device_clearances(FdaDeviceClearancesInput(company_name=name, **values))
 
 
-@pytest.mark.parametrize("name", list(checks.CASES))
+@pytest.mark.parametrize("name", sorted(p.stem for p in (HERE / "responses").glob("*.json")))
 def test_eval_case_with_saved_responses(fda, monkeypatch, name: str) -> None:
     saved = json.loads((HERE / "responses" / f"{name}.json").read_text())
     case = checks.CASES[name]

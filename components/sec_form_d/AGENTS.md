@@ -61,12 +61,12 @@ graph.add_node("find_filings", find_filings)
 
 ### Tests
 
-**During development, the only live lookups of this component are for the 8 cases in
-[`tests/cases.json`](tests/cases.json).** Never run it on other companies, larger lists or a
-workflow's real data. Unit tests use saved search responses for those cases and hand-written
+**During development, the only live lookups of this component are for the cases in
+[`tests/cases.json`](tests/cases.json).** The owner has approved growing that dataset to about 25
+companies. Never run the component on companies outside it or on a workflow's real data. Unit tests use saved search responses for those cases and hand-written
 filings, and need no network.
 
 ```bash
-uv run pytest -m integration components/sec_form_d                   # all 8, live
+uv run pytest -m integration components/sec_form_d                   # all, live
 uv run pytest -m integration components/sec_form_d -k "live[figma]"  # one
 ```

@@ -61,6 +61,11 @@ report = store.read_text(path) if path else ""
 
 **Not applicable:** it uses only the local disk, which the unit tests cover.
 
+**Planned**, once a workflow stores its files in the cloud:
+
+- **Works with a real bucket:** writes, lists and reads back a text file and a binary file in a test
+  S3 or Google Cloud Storage bucket. Passes when both come back unchanged.
+
 ## Limitations
 
 - Only local folders are supported today. S3 and Google Cloud Storage need a package and credentials

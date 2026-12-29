@@ -64,5 +64,5 @@ An input that isn't one valid address, or has a line break in the subject, raise
 
 ### Tests
 
-The integration test sends one real email to `TEST_EMAIL_RECIPIENT`, and fails if that or either
+The integration test is disabled for now: remove its `skip` mark to run it. It sends one real email to `TEST_EMAIL_RECIPIENT`, and fails if that or either
 credential is missing: `uv run pytest -m integration components/email_sender`.

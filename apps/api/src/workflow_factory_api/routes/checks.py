@@ -100,17 +100,18 @@ def get_report(kind: Kind, name: str, tab: Tab, root: Root) -> CheckReport:
     section = read_section(text, SECTIONS[tab])
     check = _check_for(tab, kind, folder)
     latest, values = None, {}
-    if not section.not_applicable:
+    off = section.not_applicable is not None or section.all_disabled
+    if not off:
         with coverage.metrics_database(root) as (url, branch):
             latest, values = _latest(url, check, f"{kind}s/{name}", branch)
     return CheckReport(
         check=check,
         not_applicable=section.not_applicable,
+        disabled=section.disabled,
+        all_disabled=section.all_disabled,
         metrics=[_result(m, values.get(m.name)) for m in section.metrics],
         latest=latest,
-        can_run=coverage.can_run()
-        and not section.not_applicable
-        and any(folder.glob(FILES[check])),
+        can_run=coverage.can_run() and not off and any(folder.glob(FILES[check])),
     )
 
 

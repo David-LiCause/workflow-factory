@@ -31,6 +31,13 @@ fetches or API calls. To fetch a page again, delete its file in
 - The sites are listed in `collect/sources.py`; each becomes one `scrape_<name>` node.
 - Check `robots.txt` and the terms of use before adding a site.
 - Rows that failed validation or had low confidence go to `review_queue`, not `events`.
+- `evals/pages.py` lists the pages, their known events, and how the pages were cut down and labelled.
+  The pages are in `evals/cases/`.
+- `evals/scoring.py` says how a saved event is matched to a known one. A wrong date counts against
+  `FieldsCorrect`, not `EventsFound`.
+- To add a page, save it as the workflow would (fetch, then `clean_markdown`), rewrite the paragraphs
+  under the headlines, and write its events down by reading it. Don't use the workflow's own output.
+- No saved page has relative dates ("2 hours ago"), because the sites didn't show any.
 
 ## Reference
 

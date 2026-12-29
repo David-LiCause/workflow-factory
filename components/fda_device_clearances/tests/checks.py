@@ -32,12 +32,16 @@ def check(case: dict, output: FdaDeviceClearancesOutput) -> None:
             assert device.match_confidence == "low"
     # Wrong companies are dropped, or kept only as "low".
     devices = [d for d in dated if d.match_confidence != "low"]
+    wrong = {d.fda_number: d.applicant_name for d in devices}
+    wrong = {n: wrong[n] for n in case.get("other_companies", []) if n in wrong}
+    assert not wrong, f"Another company's devices were not marked low: {wrong}"
 
     if "applicants" in case:
         assert {d.applicant_name for d in devices} == set(case["applicants"])
     if "states" in case:
         assert {d.applicant_state for d in devices} == set(case["states"])
-    assert set(case.get("numbers", [])) <= {d.fda_number for d in devices}
+    missing = set(case.get("numbers", [])) - {d.fda_number for d in devices}
+    assert not missing, f"Expected devices were not found: {sorted(missing)}"
     if "total" in case:
         assert len(devices) == case["total"]
     if "counts" in case:

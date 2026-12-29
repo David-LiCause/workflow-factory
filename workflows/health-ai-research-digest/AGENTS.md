@@ -29,7 +29,22 @@ delete the day's file in `data/storage/health-ai-research-digest/feeds/`.
 - The arXiv categories and health terms are in `digest/arxiv.py`.
 - Every fetched paper is saved to `papers`, including those that aren't health AI; the digest leaves
   those out.
-- Papers whose findings weren't accepted go to `review_queue`, not `papers`.
+- Papers whose findings weren't accepted go to `review_queue`, not `papers`. So do papers whose reply
+  from Claude was cut off, refused or not valid JSON twice (`kind` is `llm_error`). These aren't
+  cached, so a rerun tries them again. If one then succeeds, its old `review_queue` row stays.
+- API errors, such as bad credentials, stop the run. Papers already read are cached.
+
+### Evals
+
+Run them with `make evals name=health-ai-research-digest`. They call Claude, so they cost money.
+
+- `evals/cases/real_papers.xml`: 30 papers as arXiv returned them on 2026-12-29, cut down to the
+  fields the workflow reads.
+- `evals/cases/real_papers.json`: the known answers, with the reason for each. They were written by
+  reading the abstracts, not by running the workflow. `clinical_area` lists every accepted name,
+  since the field is free text. Fields the abstract doesn't settle are left out.
+- `"borderline": true` marks papers a careful reader could label the other way.
+- All 30 papers are one case, so time and cost are for one run. Wrong answers are printed at the end.
 
 ## Reference
 
@@ -78,7 +93,7 @@ delete the day's file in `data/storage/health-ai-research-digest/feeds/`.
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `arxiv_id` | `str` | required | The paper's arXiv ID. |
-| `kind` | `str` | required | validation_error, low_confidence or no_findings. |
+| `kind` | `str` | required | validation_error, low_confidence, no_findings or llm_error. |
 | `reason` | `str` | required | Why the findings were not accepted. |
 | `raw` | `dict[str, Any] \| str` | required | The row as the LLM returned it, or the title. |
 | `extraction_confidence` | `float \| None` | `None` | LLM confidence, 0-1. |

@@ -65,10 +65,11 @@ for device in result.output.devices:
 ## Integration tests
 
 These run against an evaluation dataset of companies with known FDA devices:
-[`tests/cases.json`](tests/cases.json), with 8 companies so far.
+[`tests/cases.json`](tests/cases.json), with 27 lookups of 26 companies. Four of the companies have
+no devices of their own. Newer devices than the known ones don't fail a test.
 
 - **Finds the right devices:** looks up companies with known FDA devices. Passes when the expected
-  devices are returned.
+  devices are returned with medium or high confidence.
 - **Leaves out other companies:** passes when companies with similar names are dropped or marked low
   confidence.
 

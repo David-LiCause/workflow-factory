@@ -68,12 +68,25 @@ graph.add_node("find_devices", find_devices)
 
 ### Tests
 
-**During development, the only live lookups of this component are for the 8 cases in
+**During development, the only live lookups of this component are for the 27 cases in
 [`tests/cases.json`](tests/cases.json).** Never run it on other companies, larger lists or a
-workflow's real data. Unit tests use saved responses for those cases, without contact names, and
-hand-written records, and need no network.
+workflow's real data. One full run makes about 60 requests, so don't repeat it needlessly: openFDA
+allows 1,000 a day without a key. Unit tests use saved responses for 8 of the cases, without contact
+names, and hand-written records, and need no network.
+
+In a case, `numbers` are devices that must be found, and `other_companies` are devices of companies
+with similar names, which must be left out or marked `low`. Take both from the FDA's own pages or a
+direct openFDA query, never from this component, and record the `source` and the date `checked`.
+
+**Three cases fail for now.** Their known answers are right, so fix the component, not the cases:
+
+| Case | Why it fails |
+| --- | --- |
+| `akili` | "Akili Interactive Labs, Inc." is marked `low`, because "Interactive" isn't a descriptive word |
+| `idx` | "Idx Systems Corp.", another company, is marked `medium`, because "Systems" is one. Giving the state avoids it (`idx_in_iowa`) |
+| `true_digital_surgery` | The "D.B.A" spelling in "Digital Surgery Systems, Inc. (D.B.A True Digital Surgery)" isn't recognized |
 
 ```bash
-uv run pytest -m integration components/fda_device_clearances                # all 8, live
+uv run pytest -m integration components/fda_device_clearances                # all, live
 uv run pytest -m integration components/fda_device_clearances -k "live[eko]"  # one
 ```

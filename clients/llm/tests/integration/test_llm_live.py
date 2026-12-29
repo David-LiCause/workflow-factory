@@ -6,6 +6,7 @@ Checks structure, not exact wording.
 Run, from the client folder: `uv run pytest -m integration tests/integration`
 Needs Claude credentials: `ant auth login` (local), or ANTHROPIC_API_KEY in .env (unattended runs).
 The `require_anthropic_credentials` fixture fails the test if neither is available.
+The OpenAI and Gemini tests are disabled for now (see the README).
 The OpenAI tests need OPENAI_API_KEY and fail without it. Run only them with `-k openai`.
 The Gemini tests need GEMINI_API_KEY and fail without it. Run only them with `-k gemini`.
 """
@@ -46,6 +47,11 @@ def assert_counted(usage: Usage) -> None:
     assert usage.input_tokens > 0
     assert usage.output_tokens > 0
     assert usage.cost_usd > 0
+
+
+# To turn them back on: remove these, and the README's "Disabled for now" line.
+openai_disabled = pytest.mark.skip(reason="Disabled for now: no OpenAI key is set up")
+gemini_disabled = pytest.mark.skip(reason="Disabled for now: no Gemini key is set up")
 
 
 def test_complete_returns_text(llm, usage):
@@ -107,14 +113,17 @@ def openai_llm(require_env) -> LLM:
     return LLM(OPENAI_MODEL, max_tokens=4000)
 
 
+@openai_disabled
 def test_openai_complete_returns_text(openai_llm, usage):
     test_complete_returns_text(openai_llm, usage)
 
 
+@openai_disabled
 def test_openai_complete_structured_returns_schema_instance(openai_llm, usage):
     test_complete_structured_returns_schema_instance(openai_llm, usage)
 
 
+@openai_disabled
 def test_openai_search_runs_one_real_search_and_cites_it(openai_llm, usage):
     result = openai_llm.search(
         [
@@ -143,14 +152,17 @@ def gemini_llm(require_env) -> LLM:
     return LLM(GEMINI_MODEL, max_tokens=4000)
 
 
+@gemini_disabled
 def test_gemini_complete_returns_text(gemini_llm, usage):
     test_complete_returns_text(gemini_llm, usage)
 
 
+@gemini_disabled
 def test_gemini_complete_structured_returns_schema_instance(gemini_llm, usage):
     test_complete_structured_returns_schema_instance(gemini_llm, usage)
 
 
+@gemini_disabled
 def test_gemini_search_runs_a_real_search_and_cites_it(gemini_llm, usage):
     result = gemini_llm.search(
         [

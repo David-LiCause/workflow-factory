@@ -1,5 +1,5 @@
-// Docs tab: what the component is for (Use cases), what it takes and returns (Inputs, Outputs),
-// a worked example (Example) and its Limitations, each read from a section of the component's README.
+// Docs tab: what the component is for, what it takes and returns, a worked example, how it is tested
+// and measured, and its limitations, each read from a section of the component's README.
 
 import { Fragment, type ReactNode } from "react"
 
@@ -37,36 +37,31 @@ export function readmeDescription(readme: string): string {
     .trim()
 }
 
+const SECTIONS = [
+  { id: "use-cases", title: "Use cases" },
+  { id: "inputs", title: "Inputs" },
+  { id: "outputs", title: "Outputs" },
+  { id: "example", title: "Code example", heading: "Example" },
+  { id: "integration-tests", title: "Integration tests" },
+  { id: "evals", title: "Evals" },
+  { id: "cost-metrics", title: "Cost metrics" },
+  { id: "limitations", title: "Limitations" },
+]
+
 export function ComponentDocs({ component }: { component: CatalogDetail }) {
-  const { sections } = readmeSections(component.readme)
-  const useCases = sections["Use cases"]
-  const inputs = sections["Inputs"]
-  const outputs = sections["Outputs"]
-  const example = sections["Example"]
-  const limitations = sections["Limitations"]
-  return (
-    <>
-      <Section id="use-cases" title="Use cases">
-        <div className="pt-4">{useCases ? <Markdown>{useCases}</Markdown> : <Missing part="Use cases" />}</div>
-      </Section>
-      <Section id="inputs" title="Inputs">
-        <div className="pt-4">{inputs ? <Markdown>{inputs}</Markdown> : <Missing part="Inputs" />}</div>
-      </Section>
-      <Section id="outputs" title="Outputs">
-        <div className="pt-4">{outputs ? <Markdown>{outputs}</Markdown> : <Missing part="Outputs" />}</div>
-      </Section>
-      <Section id="example" title="Code example">
-        <div className="pt-4">{example ? <Markdown>{example}</Markdown> : <Missing part="Example" />}</div>
-      </Section>
-      <Section id="limitations" title="Limitations">
-        <div className="pt-4">{limitations ? <Markdown>{limitations}</Markdown> : <Missing part="Limitations" />}</div>
-      </Section>
-    </>
-  )
+  return <ReadmeDocs readme={component.readme} parts={SECTIONS} />
 }
 
-function Missing({ part }: { part: string }) {
-  return <Quiet>The README has no “{part}” section.</Quiet>
+/** The README sections in `parts`, in that order. `heading` is the README's, if not the title. */
+export function ReadmeDocs({ readme, parts }: { readme: string; parts: { id: string; title: string; heading?: string }[] }) {
+  const { sections } = readmeSections(readme)
+  return parts.map(({ id, title, heading = title }) => (
+    <Section key={id} id={id} title={title}>
+      <div className="pt-4">
+        {sections[heading] ? <Markdown>{sections[heading]}</Markdown> : <Quiet>The README has no “{heading}” section.</Quiet>}
+      </div>
+    </Section>
+  ))
 }
 
 /** Docstrings and summaries use `backticks` for names: show those in the mono face. */

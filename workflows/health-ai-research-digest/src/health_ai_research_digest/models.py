@@ -64,7 +64,7 @@ class ReviewItem(BaseModel):
     """A paper whose findings were not accepted, with the reason. Key: ``arxiv_id``."""
 
     arxiv_id: str = Field(description="The paper's arXiv ID.")
-    kind: str = Field(description="validation_error, low_confidence or no_findings.")
+    kind: str = Field(description="validation_error, low_confidence, no_findings or llm_error.")
     reason: str = Field(description="Why the findings were not accepted.")
     raw: dict[str, Any] | str = Field(description="The row as the LLM returned it, or the title.")
     extraction_confidence: float | None = Field(None, description="LLM confidence, 0-1.")

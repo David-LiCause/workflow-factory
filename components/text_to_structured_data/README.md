@@ -93,8 +93,10 @@ result.metrics.llm_calls  # 1
 
 ## Evals
 
-**Planned:** these scores need an evaluation dataset of about 20 real articles with known answers.
-Today's evals use 3 made-up examples and score slightly different things.
+21 real articles with known answers, 64 rows in total: NASA award news, US Department of Justice
+settlement news, and Wikinews articles about company deals. Four have no rows to find, only
+lookalikes such as merger talks. The articles are in [`evals/cases/`](evals/cases/), and their
+answers, sources and licences in [`evals/articles.py`](evals/articles.py).
 
 | Metric | What it measures | Target |
 | --- | --- | --- |
@@ -102,6 +104,16 @@ Today's evals use 3 made-up examples and score slightly different things.
 | `NoExtraRows` | Share of the rows it returned that are really in the article | 95% |
 | `DetailsCorrect` | Share of details, such as a funding amount, that are right in the rows it found | 95% |
 | `duration_s` | Time per article, in seconds | TBD |
+
+How a row is scored ([`evals/scoring.py`](evals/scoring.py)):
+
+- **Matching:** a returned row matches an expected one when the names are the same, ignoring case,
+  punctuation and endings such as "Inc.". A duplicate counts as an extra row.
+- **Details:** amounts must be right to the nearest dollar, and dates to the day. If the article
+  doesn't give a detail, it must be empty.
+- **Articles with no rows:** only `NoExtraRows` is scored: 100% if nothing is returned, 0% if
+  anything is.
+- **Averages:** each score is worked out per article, then averaged over the articles it applies to.
 
 ## Cost metrics
 

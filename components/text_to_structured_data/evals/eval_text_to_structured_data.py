@@ -1,16 +1,19 @@
-"""Evals for text_to_structured_data. Only for components with `requires_evals: true` in README.md.
+"""Evals for text_to_structured_data: 21 real articles with known answers, against the real model.
+Not run by pytest.
 
-Scores extraction quality over a set of cases, against the real model. Not run by pytest.
-Run: `uv run --with pydantic-evals python -m
-components.text_to_structured_data.evals.eval_text_to_structured_data`
-Needs Claude credentials (`ant auth login`, or ANTHROPIC_API_KEY in .env).
+The articles and answers are in ``articles.py``, and the matching rules in ``scoring.py``.
+Run all of them, or name the ones to run (e.g. ``deal_disney award_epscor``):
+``uv run --with pydantic-evals python -m
+components.text_to_structured_data.evals.eval_text_to_structured_data [name ...]``
+Needs Claude credentials (``ant auth login``, or ANTHROPIC_API_KEY in .env).
 """
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from pydantic_evals import Case, Dataset, increment_eval_metric
 from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 
@@ -19,86 +22,88 @@ from components.text_to_structured_data import (
     TextToStructuredDataInput,
     text_to_structured_data,
 )
+from components.text_to_structured_data.evals.articles import (
+    ARTICLES,
+    INSTRUCTIONS,
+    MATCH_ON,
+    Article,
+)
+from components.text_to_structured_data.evals.scoring import (
+    details_correct,
+    no_extra_rows,
+    rows_found,
+)
 
 MODEL = "claude-haiku-5-5"
 
 
-class Company(BaseModel):
-    name: str = Field(description="Company name as written in the text.")
-    hq: str | None = Field(None, description="City where the company is headquartered.")
-    raised_usd: int | None = Field(
-        None, description="Total funding raised, in whole US dollars (e.g. $12M -> 12000000)."
-    )
-
-
-# Cases: real inputs, ideally ones that went wrong before. Add a case for each new failure.
-CASES = [
-    Case(
-        name="markdown_table",
-        inputs=(
-            "| Company | HQ | Raised |\n| --- | --- | --- |\n"
-            "| Acme Health | Boston, MA | $12M Series A |\n"
-            "| Beta Care | Austin, TX | $3.5M seed |"
-        ),
-        expected_output={"Acme Health": 12_000_000, "Beta Care": 3_500_000},
-    ),
-    Case(
-        name="prose",
-        inputs=(
-            "Boston-based Gamma Labs closed a $40 million Series B on Tuesday. Separately, "
-            "Delta Bio, which is based in Cambridge, said it raised $8M last year."
-        ),
-        expected_output={"Gamma Labs": 40_000_000, "Delta Bio": 8_000_000},
-    ),
-    Case(
-        name="no_companies",
-        inputs="The weather in Boston was mild this week, with no notable funding news.",
-        expected_output={},
-    ),
-]
-
-
-# Evaluators: code checks only; no subjective quality to judge here.
-@dataclass
-class SameCompanies(Evaluator):
-    """Every expected company is found, and nothing else."""
-
-    def evaluate(self, ctx: EvaluatorContext) -> bool:
-        found = {name.lower() for name in ctx.output}
-        return found == {name.lower() for name in ctx.expected_output}
+def _rows(ctx: EvaluatorContext) -> tuple:
+    """The expected rows, the returned rows and the field to match them on."""
+    return ctx.expected_output, ctx.output, MATCH_ON[ctx.inputs.row_model]
 
 
 @dataclass
-class FundingCorrect(Evaluator):
-    """Share of expected companies whose funding amount is exactly right."""
+class RowsFound(Evaluator):
+    """Share of the article's rows that were found. Not scored if the article has none."""
+
+    def evaluate(self, ctx: EvaluatorContext) -> dict[str, float]:
+        score = rows_found(*_rows(ctx))
+        return {} if score is None else {"RowsFound": score}
+
+
+@dataclass
+class NoExtraRows(Evaluator):
+    """Share of the returned rows that are really in the article."""
 
     def evaluate(self, ctx: EvaluatorContext) -> float:
-        if not ctx.expected_output:
-            return 1.0
-        found = {name.lower(): usd for name, usd in ctx.output.items()}
-        right = sum(found.get(name.lower()) == usd for name, usd in ctx.expected_output.items())
-        return right / len(ctx.expected_output)
+        return no_extra_rows(*_rows(ctx))
 
 
-dataset = Dataset(
-    name="text_to_structured_data", cases=CASES, evaluators=[SameCompanies(), FundingCorrect()]
-)
+@dataclass
+class DetailsCorrect(Evaluator):
+    """Share of details that are right in the rows found. Not scored if none were found."""
+
+    def evaluate(self, ctx: EvaluatorContext) -> dict[str, float]:
+        score = details_correct(*_rows(ctx))
+        return {} if score is None else {"DetailsCorrect": score}
+
 
 _llm = None
 
 
-def task(inputs: str) -> dict[str, int | None]:
-    """Extract companies from one case's text: {name: raised_usd}. Records cost and calls."""
+def task(article: Article) -> list[BaseModel]:
+    """Extract one article's rows, recording the cost. Rejected rows count as not returned."""
     global _llm
-    _llm = _llm or LLM(MODEL, max_tokens=4000)
+    _llm = _llm or LLM(MODEL, max_tokens=8000)
     result = text_to_structured_data(
-        TextToStructuredDataInput(text=inputs), row_model=Company, llm=_llm
+        TextToStructuredDataInput(text=article.text, instructions=INSTRUCTIONS[article.row_model]),
+        row_model=article.row_model,
+        llm=_llm,
     )
-    increment_eval_metric("llm_calls", result.metrics.llm_calls)
     increment_eval_metric("cost_usd", result.metrics.cost_usd)
-    return {r.row.name: r.row.raised_usd for r in result.output.rows}
+    return [r.row for r in result.output.rows]
+
+
+def select_cases(names: list[str]) -> list[Case]:
+    """The named articles, or all of them."""
+    unknown = set(names) - {article.name for article in ARTICLES}
+    if unknown:
+        raise SystemExit(
+            f"Unknown case: {', '.join(sorted(unknown))}. "
+            f"Cases: {', '.join(article.name for article in ARTICLES)}"
+        )
+    return [
+        Case(name=article.name, inputs=article, expected_output=article.rows)
+        for article in ARTICLES
+        if not names or article.name in names
+    ]
 
 
 if __name__ == "__main__":
+    dataset = Dataset(
+        name="text_to_structured_data",
+        cases=select_cases(sys.argv[1:]),
+        evaluators=[RowsFound(), NoExtraRows(), DetailsCorrect()],
+    )
     report = dataset.evaluate_sync(task)
-    report.print(include_input=True, include_output=True)
+    report.print(include_output=True, include_expected_output=True)
