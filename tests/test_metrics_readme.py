@@ -46,6 +46,21 @@ def test_reads_why_a_section_does_not_apply() -> None:
     assert read_section(README, "Nope").not_applicable is None
 
 
+def test_reads_what_is_disabled() -> None:
+    part = read_section("## A\n\n- **Works:** yes.\n\n**Disabled for now:** one\ntest.\n", "A")
+    assert (part.disabled, part.all_disabled) == ("one test.", False)
+    whole = read_section("## A\n\n**Disabled for now:** no key.\n\n- **Works:** yes.\n", "A")
+    assert (whole.disabled, whole.all_disabled) == ("no key.", True)
+
+
+def test_readmes_say_which_integration_tests_are_disabled() -> None:
+    for folder in targets(ROOT):
+        section = read_section((folder / "README.md").read_text(), "Integration tests")
+        files = (folder / "tests/integration").glob("test_*.py")
+        skipped = any("Disabled for now:" in file.read_text() for file in files)
+        assert skipped == (section.disabled is not None), folder.name
+
+
 @pytest.mark.parametrize(
     ("text", "number"), [("90%", 0.9), ("$0.05", 0.05), ("30 s", 30), ("30", 30), ("TBD", None)]
 )

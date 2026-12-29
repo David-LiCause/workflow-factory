@@ -34,11 +34,12 @@ export function CheckView({ kind, name, tab }: { kind: CoverageKind; name: strin
   if (report.isPending) return <div className="pt-6"><Quiet>Loading…</Quiet></div>
   if (report.error) return <div className="pt-6"><ErrorText>{report.error.message}</ErrorText></div>
 
-  const { check, latest, metrics, not_applicable: reason } = report.data
+  const { check, latest, metrics, disabled, all_disabled: allDisabled } = report.data
+  const reason = report.data.not_applicable ?? (allDisabled ? disabled : null)
   if (reason)
     return (
       <div className="max-w-xl pt-6">
-        <Notice title={`${TITLES[tab]}: not applicable`}>{reason.charAt(0).toUpperCase() + reason.slice(1)}</Notice>
+        <Notice title={`${TITLES[tab]}: ${allDisabled ? "disabled for now" : "not applicable"}`}>{reason.charAt(0).toUpperCase() + reason.slice(1)}</Notice>
       </div>
     )
   const busy = checkRun.starting || checkRun.running
@@ -63,6 +64,7 @@ export function CheckView({ kind, name, tab }: { kind: CoverageKind; name: strin
         )}
         <RunStatus {...checkRun} loading={report.isFetching} resultsFrom={latest?.run_at} />
         {latest ? <RunSummary run={latest} tab={tab} /> : <Quiet>No results yet.</Quiet>}
+        {disabled && <p className="mt-4 text-detail text-quiet"><strong className="font-semibold text-ink">Disabled for now:</strong> {disabled}</p>}
         {metrics.length > 0 && <MetricsTable metrics={metrics} />}
         {tab === "cost" && latest && <p className="mt-3 text-sm text-quiet">{SOURCES[check]}</p>}
         {latest && <FactLine facts={[latest.branch, latest.commit_sha.slice(0, 7), new Date(latest.run_at).toLocaleString()]} />}

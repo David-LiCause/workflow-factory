@@ -67,6 +67,8 @@ def main(name: str) -> int:
         with record_run(db, type="integration_tests", target=folder) as run:
             junit = run_tests(path)
             passed, failed = count_tests(junit)
+            if not passed + failed:  # every test is marked as skipped
+                raise CouldNotRun
             db.upsert(
                 "test_results", [TestResults(**key(run, folder), passed=passed, failed=failed)]
             )
@@ -81,7 +83,10 @@ def main(name: str) -> int:
         print("Some tests failed. Saved the results.")
         return 1
     except CouldNotRun:
-        print("Couldn't run the tests. Saved the run as failed, without results.")
+        print(
+            "No tests ran: they're disabled, or pytest couldn't start. "
+            "Saved the run as failed, without results."
+        )
         return 2
     finally:
         db.close()

@@ -2,6 +2,7 @@
 
 Talks to Gmail's SMTP server and checks the contract (the server accepts the message).
 Run, from the workspace root: `uv run pytest -m integration components/email_sender`
+Disabled for now (see the README).
 Needs: SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT in .env. Missing vars fail the test,
 not skip it.
 """
@@ -14,7 +15,11 @@ import pytest
 
 from components.email_sender import EmailSenderInput, email_sender
 
-pytestmark = pytest.mark.integration
+pytestmark = [
+    pytest.mark.integration,
+    # To turn it back on: remove this, and the README's "Disabled for now" line.
+    pytest.mark.skip(reason="Disabled for now: Gmail isn't set up"),
+]
 
 
 def test_sends_a_real_email(require_env: Callable[..., dict[str, str]]) -> None:

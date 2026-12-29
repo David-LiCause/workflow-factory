@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 
 _NOT_APPLICABLE = re.compile(r"\*\*Not applicable:\*\*\s*(.+?)(?:\n\s*\n|\Z)", re.DOTALL)
+_DISABLED = re.compile(r"^\*\*Disabled for now:\*\*\s*(.+?)(?:\n\s*\n|\Z)", re.DOTALL | re.M)
 _TARGET = re.compile(r"\$?(\d+(?:\.\d+)?)\s*(%|s)?")
 
 
@@ -28,6 +29,8 @@ class Metric:
 class Section:
     metrics: list[Metric] = field(default_factory=list)
     not_applicable: str | None = None  # the reason, if the section says it doesn't apply
+    disabled: str | None = None  # what is disabled for now, and why
+    all_disabled: bool = False  # the section starts by saying so, so nothing in it runs
 
 
 def read_section(readme: str, heading: str) -> Section:
@@ -36,6 +39,7 @@ def read_section(readme: str, heading: str) -> Section:
     body = found[1].strip() if found else ""
     if reason := _NOT_APPLICABLE.match(body):
         return Section(not_applicable=" ".join(reason[1].split()))
+    disabled = _DISABLED.search(body)
     metrics, in_table = [], False
     for line in body.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -45,7 +49,11 @@ def read_section(readme: str, heading: str) -> Section:
             in_table = False
         elif in_table and len(cells) == 3 and set(cells[0]) != {"-"}:
             metrics.append(Metric(cells[0].replace("`", ""), cells[1], cells[2]))
-    return Section(metrics=metrics)
+    return Section(
+        metrics=metrics,
+        disabled=" ".join(disabled[1].split()) if disabled else None,
+        all_disabled=bool(disabled and disabled.start() == 0),
+    )
 
 
 def lower_is_better(name: str) -> bool:

@@ -73,6 +73,8 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 ## Integration tests
 
+**Disabled for now:** Gmail isn't set up for testing.
+
 - **Sends an email:** sends one real email through Gmail. Passes when the server accepts it and
   returns a message ID.
 

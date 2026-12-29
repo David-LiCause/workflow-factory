@@ -169,7 +169,7 @@ make evals name=web_research                       # one component or workflow
 make run-workflow name=irl-events-digest           # one whole workflow, with its default settings
 ```
 
-The last three call real, often paid services, and save their results, time and cost. `make evals` prints each case, then the number of cases, average scores and total cost. Targets are read from the tables in each README. `make run-workflow` uses temporary storage and sends no email. Integration tests report a cost with pytest's `record_property("cost_usd", ...)`. If a client,
+The last three call real, often paid services, and save their results, time and cost. `make evals` prints each case, then the number of cases, average scores and total cost. Targets are read from the tables in each README. `make run-workflow` uses temporary storage and sends no email. To turn off an integration test for now, mark it `pytest.mark.skip(reason="Disabled for now: ...")` and say so in the README, on a line starting `**Disabled for now:**`. Integration tests report a cost with pytest's `record_property("cost_usd", ...)`. If a client,
 component and workflow share a name, give the folder: `name=components/web_research`. Without a name,
 either command lists what it can run.
 

@@ -53,6 +53,13 @@ def test_failed_tests_are_saved_too(db: Database, monkeypatch: pytest.MonkeyPatc
     assert [t.failed for t in db.read("test_results", store.TestResults)] == [1]
 
 
+def test_only_disabled_tests_is_not_a_pass(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:
+    junit = '<testsuites><testsuite tests="1" failures="0" errors="0" skipped="1"/></testsuites>'
+    monkeypatch.setattr(run_integration, "run_tests", lambda path: junit)
+    assert run_integration.main("web_scraper") == 2
+    assert db.read("test_results", store.TestResults) == []
+
+
 def test_tests_that_cannot_run_save_no_results(
     db: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:

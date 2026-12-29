@@ -4,9 +4,9 @@
 # Separate from metrics.yml, so merges never use the paid keys. The logs are public.
 #
 # Secrets, in the `metrics` environment, which only main can use: METRICS_WRITE_DATABASE_URL,
-# ANTHROPIC_API_KEY, BRIGHTDATA_API_KEY, BRIGHTDATA_ZONE, SEC_USER_AGENT, SMTP_USERNAME,
-# SMTP_PASSWORD and TEST_EMAIL_RECIPIENT. OPENAI_API_KEY and GEMINI_API_KEY are only for the llm
-# client's tests.
+# ANTHROPIC_API_KEY, BRIGHTDATA_API_KEY, BRIGHTDATA_ZONE and SEC_USER_AGENT. These are only for tests
+# that are disabled for now: SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT (email_sender),
+# OPENAI_API_KEY and GEMINI_API_KEY (llm).
 name: Paid checks
 # The app finds a run by this title (apps/api, github.py). Change both together.
 run-name: "${{ inputs.check }}: ${{ inputs.name }}"

@@ -150,6 +150,17 @@ def test_not_applicable_gives_the_reason_and_cannot_run() -> None:
     assert client.post("/api/checks/component/web_scraper/evals/runs").status_code == 404
 
 
+def test_disabled_tests_give_the_reason_and_cannot_run(workspace: Path) -> None:
+    readme = workspace / "components/web_scraper/README.md"
+    bullet = "- **Works:** yes."
+    readme.write_text(README.replace(bullet, f"{bullet}\n\n**Disabled for now:** one test."))
+    body = get("component/web_scraper/integration")
+    assert (body["disabled"], body["all_disabled"], body["can_run"]) == ("one test.", False, True)
+    readme.write_text(README.replace(bullet, f"**Disabled for now:** no key.\n\n{bullet}"))
+    body = get("component/web_scraper/integration")
+    assert (body["disabled"], body["all_disabled"], body["can_run"]) == ("no key.", True, False)
+
+
 def test_nothing_to_run_and_no_results_yet() -> None:
     assert get("workflow/news-digest/evals")["can_run"] is False  # it has no eval files
     assert get("workflow/news-digest/cost")["can_run"] is True
