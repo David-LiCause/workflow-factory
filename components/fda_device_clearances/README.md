@@ -64,11 +64,13 @@ for device in result.output.devices:
 
 ## Evals
 
-**Not applicable:** no AI model produces the output.
+**Planned:** an evaluation dataset of companies and their known FDA devices, saved in this
+component's `evals/` folder. The evals will run on it to check that the right devices are returned.
 
 ## Cost metrics
 
-**Not applicable:** it calls no paid service. FDA data is free.
+**Not applicable:** openFDA is free. Without a key, it allows 1,000 requests a day, and each lookup
+uses at least 2.
 
 ## Limitations
 
