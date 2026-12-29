@@ -1,6 +1,6 @@
 ---
 requires_integration_tests: true  # talks to an API, website or database
-requires_evals: false  # an AI model produces the output, or it can return wrong matches
+requires_evals: false  # an AI model produces the output
 ---
 
 # sec_form_d
@@ -63,12 +63,11 @@ for filing in result.output.filings:
 
 ## Evals
 
-**Planned:** an evaluation dataset of companies and their known Form D filings, saved in this
-component's `evals/` folder. The evals will run on it to check that the right filings are returned.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 
-**Not applicable:** SEC data is free. Lookups are limited to 5 requests a second.
+**Not applicable:** it calls no paid service. SEC data is free.
 
 ## Limitations
 

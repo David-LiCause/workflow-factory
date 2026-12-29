@@ -5,7 +5,7 @@ and evals. Not every category applies to everything. Use the one that matches wh
 
 | | Unit tests | Integration tests | Evals |
 | --- | --- | --- | --- |
-| **Applies to** | Every client, component and workflow | Code that talks to outside systems | Components and workflows whose output is produced by an AI model, or that can return wrong matches |
+| **Applies to** | Every client, component and workflow | Code that talks to outside systems | Components and workflows whose output is produced by an AI model |
 | **Question** | Is the logic correct? | Does it work with the real service? | Is the output good? |
 | **External calls** | Mocked | Real | Real |
 | **Result** | Pass/fail | Pass/fail | Scores and cost |
@@ -16,8 +16,7 @@ Unit tests run in CI on every pull request. Integration tests and evals can cost
 run by hand.
 
 **Rule of thumb:** everything gets unit tests. Add integration tests if the code leaves the
-process (calls a service, website or database). Add evals if an AI model produces the output,
-or if it can return wrong matches.
+process (calls a service, website or database). Add evals if an AI model produces the output.
 
 **Agree the measure first.** Every new or changed client, component and workflow has an agreed way to
 tell how well it performs, chosen before it's built. The defaults for each type are in
@@ -48,15 +47,9 @@ LLM client and live data sources like arXiv. Pure logic, such as storage on loca
 
 ## Evals
 
-Apply to two kinds of code:
-
-- **An AI model produces the output:** for example `text_to_structured_data`, LLM-backed workflow
-  nodes and workflows whose results depend on an LLM.
-- **It can return wrong matches:** it looks up real-world records by an inexact key such as a
-  company name, so it can miss one or return another company's. For example `sec_form_d` and
-  `fda_device_clearances`.
-
-Other code, such as storage or the database, gets no evals.
+Apply only to code whose output is produced by an AI model: for example `text_to_structured_data`,
+LLM-backed workflow nodes and workflows whose results depend on an LLM. Deterministic code, such
+as storage or the database, gets no evals.
 
 - An eval is a set of cases (an input and, where possible, an expected output) run through the
   code and scored by evaluators. Results are printed, not stored yet.

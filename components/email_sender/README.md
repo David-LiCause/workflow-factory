@@ -1,6 +1,6 @@
 ---
 requires_integration_tests: true  # talks to an API, website or database
-requires_evals: false  # an AI model produces the output, or it can return wrong matches
+requires_evals: false  # an AI model produces the output
 ---
 
 # email_sender
@@ -73,7 +73,7 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 ## Evals
 
-**Not applicable:** no AI model produces the output, and it can't return wrong matches.
+**Not applicable:** no AI model produces the output.
 
 ## Cost metrics
 

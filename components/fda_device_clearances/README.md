@@ -1,6 +1,6 @@
 ---
 requires_integration_tests: true  # talks to an API, website or database
-requires_evals: false  # an AI model produces the output, or it can return wrong matches
+requires_evals: false  # an AI model produces the output
 ---
 
 # fda_device_clearances

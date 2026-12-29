@@ -61,7 +61,7 @@ Anything else goes in the component's `AGENTS.md`:
 | `{{Name}}` | The name in PascalCase, the prefix of its models | `WebScraper` (`WebScraperInput`, `WebScraperOutput`) |
 | `{{description}}` | 2–3 sentence description | `Fetch pages as Markdown or HTML. Escalates to a fallback backend when blocked.` |
 | `{{requires_integration_tests}}` | Talks to an API, website or database (`true` / `false`) | `true` |
-| `{{requires_evals}}` | An AI model produces the output, or it can return wrong matches (`true` / `false`) | `false` |
+| `{{requires_evals}}` | An AI model produces the output (`true` / `false`) | `false` |
 
 Placeholders use Jinja syntax and files carry the `.jinja` suffix, the conventions Copier uses, so
 the template can move to Copier later. The suffix also keeps pytest and ruff from picking up the
