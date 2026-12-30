@@ -30,8 +30,8 @@ npm --prefix apps/web run build # typecheck + build
   component's cost comes from its evals, or its integration tests if it has none. A workflow's comes
   from a full run with the default settings.
 - **Run buttons:** each starts a GitHub Actions job on `main` and updates the page when it finishes:
-  `metrics.yml` for unit tests, `paid-checks.yml` for the rest, which can cost money and so ask
-  first. They use your `gh` sign-in, or `GITHUB_TOKEN`, and work only when `ALLOW_TEST_RUNS=1`, which
+  `unit-tests.yml`, `integration-tests.yml`, `evals.yml` or `run-workflow.yml`. All but the unit
+  tests can cost money, so they ask first. They use your `gh` sign-in, or `GITHUB_TOKEN`, and work only when `ALLOW_TEST_RUNS=1`, which
   `make app` sets; a hosted app needs a login first.
 - **API:** routes for all tabs (see Contracts), with pytest tests against temp SQLite
   files.

@@ -1,0 +1,88 @@
+# The free checks: lint, formatting, conformance tests and unit tests.
+#   Pull requests (called by pr-checks.yml): all of them, without saving anything.
+#   Merges to main: all of them, and saves each folder's test results and coverage to Supabase.
+#   The app's Run tests button: only one client, component or workflow's unit tests, and saves them.
+# Pull requests never save: their code could then reach the database, and a Supabase outage would
+# block them. The logs are public: print only status lines, never the database URL.
+name: Unit tests
+# The app finds a run by this title (apps/api, github.py). Change both together.
+run-name: "Unit tests: ${{ inputs.name || 'all' }}"
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: What to test, e.g. clients/llm. Blank runs all.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  UV_LOCKED: "1" # fail if uv.lock is out of date, rather than updating it
+
+# Lint, Unit tests and Conformance tests are part of the check names the ruleset on main requires
+# (see pr-checks.yml). They cover the whole repo, so they're skipped when testing one folder.
+jobs:
+  lint:
+    name: Lint
+    if: ${{ !inputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --all-packages
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+
+  unit:
+    name: Unit tests
+    if: ${{ !inputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --all-packages
+      - run: uv run --no-sync pytest
+
+  conformance:
+    name: Conformance tests
+    if: ${{ !inputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --all-packages
+      - run: uv run --no-sync pytest standards/conformance-tests
+
+  coverage:
+    name: Save test results
+    if: github.event_name != 'pull_request' # a called workflow sees its caller's event
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: metrics # holds the secret; only main can use it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --all-packages
+      # What `make coverage` runs, but without make, which would run shell code in the input.
+      # Without the secret, results would go to a local file and be lost, so stop instead.
+      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync python -m tests.run_coverage "$TARGET"
+        env:
+          TARGET: ${{ inputs.name }}
+          METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}

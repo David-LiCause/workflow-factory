@@ -1,0 +1,47 @@
+# Runs the evals of one component or workflow, and saves the scores, time and cost to Supabase, for
+# the web app to show. They call paid LLMs, on saved pages rather than live websites.
+# Only runs when someone starts it, from the app or the Actions tab. The logs are public.
+# Its secrets are in the `metrics` environment, which only main can use.
+name: Evals
+# The app finds a run by this title (apps/api, github.py). Change both together.
+run-name: "Evals: ${{ inputs.name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Which one, e.g. components/web_research
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# integration-tests.yml, evals.yml and run-workflow.yml share this queue, so one runs at a time and
+# the rest wait: together they could go over the limit on simultaneous LLM requests.
+concurrency:
+  group: paid-checks
+  queue: max # without this, a new run cancels the one that is waiting
+
+env:
+  UV_LOCKED: "1" # fail if uv.lock is out of date, rather than updating it
+
+jobs:
+  run:
+    name: Run and save results
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: metrics
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --all-packages
+      # What the make command runs, but without make, which would run shell code in the input.
+      # Without the database secret, results would go to a local file and be lost, so stop instead.
+      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync --with pydantic-evals python -m evals.run_evals "$TARGET"
+        env:
+          TARGET: ${{ inputs.name }}
+          METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

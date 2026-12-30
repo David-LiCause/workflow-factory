@@ -205,14 +205,18 @@ TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/workflow
 Stop it with `docker stop workflow-factory-test-db` (`--rm` deletes the container). The tests
 create `it_*` tables with a random suffix and drop them afterwards.
 
-### Pull request checks
+### GitHub Actions
 
 | Workflow | Runs | Does |
 | --- | --- | --- |
-| [`ci.yml`](.github/workflows/ci.yml) | Every pull request | Lint, unit tests, conformance tests |
-| [`standards-gate.yml`](.github/workflows/standards-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
-| [`metrics.yml`](.github/workflows/metrics.yml) | Every merge to `main`, and the app's Run tests button | Runs the unit tests and saves the results to Supabase |
-| [`paid-checks.yml`](.github/workflows/paid-checks.yml) | Only by hand, from the app or the Actions tab | Integration tests, evals or a full workflow run for one client, component or workflow, and saves the results to Supabase. One runs at a time and the rest wait. The file lists the secrets it needs |
+| [`pr-checks.yml`](.github/workflows/pr-checks.yml) | Every pull request | Calls `unit-tests.yml`, without saving anything |
+| [`pr-manual-approval-gate.yml`](.github/workflows/pr-manual-approval-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
+| [`unit-tests.yml`](.github/workflows/unit-tests.yml) | Pull requests, every merge to `main`, and the app's Run tests button | Lint, formatting, conformance tests and unit tests. After a merge, also saves test results and coverage to Supabase. From the app, runs and saves one folder's unit tests only |
+| [`integration-tests.yml`](.github/workflows/integration-tests.yml) | Only by hand | Integration tests of one client, component or workflow |
+| [`evals.yml`](.github/workflows/evals.yml) | Only by hand | Evals of one component or workflow |
+| [`run-workflow.yml`](.github/workflows/run-workflow.yml) | Only by hand | One whole workflow, with its default settings |
+
+The last three are started from the app or the Actions tab, and save their results, time and cost to Supabase. They can cost money, so they share a queue: one runs at a time and the rest wait. Each file lists the secrets it needs.
 
 ### Skills
 

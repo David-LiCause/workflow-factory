@@ -178,12 +178,13 @@ def test_start_then_follow_a_run(monkeypatch: pytest.MonkeyPatch) -> None:
     started: list[dict[str, Any]] = []
 
     def request(method: str, url: str, **kwargs: Any) -> httpx.Response:
-        assert "/repos/o/r/actions/workflows/paid-checks.yml/" in url
+        assert "/repos/o/r/actions/workflows/" in url
         if method == "GET":
-            return httpx.Response(200, json={"workflow_runs": runs})
+            return httpx.Response(200, json={"workflow_runs": runs if "/evals.yml/" in url else []})
+        assert "/evals.yml/" in url
         started.append(kwargs["json"])
         inputs = kwargs["json"]["inputs"]
-        run = {"id": len(started), "display_title": f"{inputs['check']}: {inputs['name']}"}
+        run = {"id": len(started), "display_title": f"Evals: {inputs['name']}"}
         run |= {"status": "queued", "html_url": "https://x", "created_at": START.isoformat()}
         runs.insert(0, run)
         return httpx.Response(204)
@@ -193,8 +194,7 @@ def test_start_then_follow_a_run(monkeypatch: pytest.MonkeyPatch) -> None:
     first = client.post(f"{path}/evals/runs").json()
     assert first["status"] == "running"
     assert client.post(f"{path}/cost/runs").json() == first  # the same check: not started twice
-    inputs = {"check": "evals", "name": "components/web_research"}
-    assert started == [{"ref": "main", "inputs": inputs}]
+    assert started == [{"ref": "main", "inputs": {"name": "components/web_research"}}]
     assert client.get(f"{path}/integration/runs/latest").json() is None  # another check
 
 
@@ -205,7 +205,8 @@ def test_run_is_refused_when_hosted_or_from_another_site(monkeypatch: pytest.Mon
     assert client.post(path).status_code == 403
 
 
-def test_job_title_matches_the_workflow_file() -> None:
-    job = Path(__file__).resolve().parents[3] / ".github/workflows" / github.PAID_JOB
-    title = github.PAID_TITLE.format("${{ inputs.check }}", "${{ inputs.name }}")
-    assert f'run-name: "{title}"' in job.read_text()
+@pytest.mark.parametrize("check", ["integration_tests", "evals", "workflow_run"])
+def test_job_title_matches_the_workflow_file(check: str) -> None:
+    file, title = github.JOBS[check]
+    job = Path(__file__).resolve().parents[3] / ".github/workflows" / file
+    assert f'run-name: "{title}: ${{{{ inputs.name }}}}"' in job.read_text()

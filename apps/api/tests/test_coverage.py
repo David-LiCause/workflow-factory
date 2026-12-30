@@ -164,7 +164,7 @@ class FakeGitHub:
         self.runs.insert(0, run)  # newest first
 
     def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
-        assert "/repos/o/r/actions/workflows/metrics.yml/" in url
+        assert "/repos/o/r/actions/workflows/unit-tests.yml/" in url
         if method == "GET":
             return httpx.Response(200, json={"workflow_runs": self.runs})
         self.started.append(kwargs["json"])
@@ -221,5 +221,6 @@ def test_run_is_refused_when_hosted_or_from_another_site(
 
 
 def test_job_title_matches_the_workflow_file() -> None:
-    job = Path(__file__).resolve().parents[3] / ".github/workflows" / github.JOB
-    assert f'run-name: "{github.TITLE.format("${{ inputs.name ||")}' in job.read_text()
+    file, title = github.JOBS[github.UNIT_TESTS]
+    job = Path(__file__).resolve().parents[3] / ".github/workflows" / file
+    assert f'run-name: "{title}: ${{{{ inputs.name ||' in job.read_text()
