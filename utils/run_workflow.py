@@ -19,7 +19,8 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from metrics.store import ROOT, WRITE_URL_VAR, open_store, record_run, save_measurements
+from utils.folders import ROOT
+from utils.metrics.store import WRITE_URL_VAR, open_store, record_run, save_measurements
 
 
 def graphs(root: Path = ROOT) -> dict[str, list[str]]:

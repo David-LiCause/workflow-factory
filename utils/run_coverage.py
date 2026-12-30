@@ -20,9 +20,17 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from metrics.parts import used_by
-from metrics.store import WRITE_URL_VAR, Coverage, Run, TestResults, key, open_store, record_run
-from tests.folders import ROOT, find, targets
+from utils.folders import ROOT, find, targets
+from utils.metrics.dependencies import used_by
+from utils.metrics.store import (
+    WRITE_URL_VAR,
+    Coverage,
+    Run,
+    TestResults,
+    key,
+    open_store,
+    record_run,
+)
 
 WORKERS = min(4, os.cpu_count() or 1)
 

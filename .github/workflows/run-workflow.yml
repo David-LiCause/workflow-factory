@@ -42,7 +42,7 @@ jobs:
       - run: uv run --no-sync crawl4ai-setup # downloads Chromium
       # What the make command runs, but without make, which would run shell code in the input.
       # Without the database secret, results would go to a local file and be lost, so stop instead.
-      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync python -m metrics.run_workflow "$TARGET"
+      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync python -m utils.run_workflow "$TARGET"
         env:
           TARGET: ${{ inputs.name }}
           METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}

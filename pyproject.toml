@@ -44,7 +44,7 @@ sec = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["clients*", "components*", "metrics*"]
+include = ["clients*", "components*", "utils*"]
 exclude = ["*.tests", "*.tests.*", "*.evals", "*.evals.*"]
 
 [tool.uv.workspace]
@@ -57,12 +57,12 @@ workflow-factory = { workspace = true }
 
 [tool.pytest.ini_options]
 # Clients and components keep their tests in their own folder (tests/unit, tests/integration).
-testpaths = ["tests", "clients", "components", "workflows/*/tests", "apps/*/tests"]
+testpaths = ["utils/tests", "clients", "components", "workflows/*/tests", "apps/*/tests"]
 # importlib mode lets members have test files with the same name.
 addopts = "-m 'not integration' --import-mode=importlib"  # run them with: pytest -m integration
 markers = ["integration: calls a real external service or browser; deselected by default"]
 asyncio_mode = "auto"
-pythonpath = ["."]  # so tests/ can import the top-level evals, metrics and tests packages
+pythonpath = ["."]  # so tests can import the top-level packages, such as utils
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]

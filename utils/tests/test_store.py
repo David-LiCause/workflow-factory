@@ -1,4 +1,4 @@
-"""Tests for metrics/store.py: recording runs, and matching the Supabase migrations."""
+"""Tests for utils/metrics/store.py: recording runs, and matching the Supabase migrations."""
 
 import re
 from pathlib import Path
@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 
 from clients.database import Database
-from metrics import store
+from utils.folders import ROOT
+from utils.metrics import store
 
-MIGRATIONS = Path(__file__).resolve().parents[1] / "supabase/migrations"
+MIGRATIONS = ROOT / "infrastructure/supabase/migrations"
 
 
 @pytest.fixture

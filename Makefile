@@ -25,14 +25,14 @@ interface: ## Write the generated parts of every client, component and workflow'
 	uv run python standards/conformance-tests/workflow_interface.py
 
 coverage: ## Run the unit tests and save the results and coverage of each client, component and workflow, or of one: make coverage name=llm
-	@uv run python -m tests.run_coverage "$(name)"
+	@uv run python -m utils.run_coverage "$(name)"
 
 # These three call real, often paid services, so they only run by hand. They save their results.
 evals: ## Run the evals of one component or workflow: make evals name=web_research
-	@uv run --with pydantic-evals python -m evals.run_evals "$(name)"
+	@uv run --with pydantic-evals python -m utils.run_evals "$(name)"
 
 integration-test: ## Run the integration tests of one client, component or workflow: make integration-test name=database
-	@uv run python -m tests.run_integration "$(name)"
+	@uv run python -m utils.run_integration "$(name)"
 
 run-workflow: ## Run a whole workflow once with its default settings, in temporary storage and with no email: make run-workflow name=irl-events-digest
-	@uv run python -m metrics.run_workflow "$(name)"
+	@uv run python -m utils.run_workflow "$(name)"

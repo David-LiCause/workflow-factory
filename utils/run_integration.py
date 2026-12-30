@@ -18,7 +18,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from metrics.store import (
+from utils.folders import CHECKS, ROOT, find
+from utils.metrics.store import (
     WRITE_URL_VAR,
     TestResults,
     key,
@@ -26,8 +27,7 @@ from metrics.store import (
     record_run,
     save_measurements,
 )
-from tests.folders import CHECKS, ROOT, find
-from tests.run_coverage import CouldNotRun, TestsFailed, count_tests
+from utils.run_coverage import CouldNotRun, TestsFailed, count_tests
 
 
 def command(folder: Path, report: Path) -> list[str]:

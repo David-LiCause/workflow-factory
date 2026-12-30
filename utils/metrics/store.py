@@ -1,7 +1,8 @@
 """Save runs and their results to the metrics database.
 
-The tables are defined twice: here, for local SQLite files, and in ``supabase/migrations/``, for
-Supabase. Change both together (``tests/test_metrics_store.py`` checks that they match).
+The tables are defined twice: here, for local SQLite files, and in
+``infrastructure/supabase/migrations/``, for Supabase. Change both together
+(``utils/tests/test_store.py`` checks that they match).
 """
 
 from __future__ import annotations
@@ -13,15 +14,14 @@ import uuid
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel
 
 from clients.database import Database
-from metrics.readme import read_section
+from utils.folders import ROOT
+from utils.metrics.readme import read_section
 
-ROOT = Path(__file__).resolve().parents[1]
 WRITE_URL_VAR = "METRICS_WRITE_DATABASE_URL"
 LOCAL_URL = f"sqlite:///{ROOT / 'data/db/metrics/metrics.db'}"
 
