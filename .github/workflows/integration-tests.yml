@@ -1,23 +1,17 @@
-# Runs one check of one client, component or workflow, and saves the results to Supabase, for the
-# web app to show. Only runs when someone starts it, from the app or the Actions tab: these checks
-# call live websites and paid services, and one sends a real email.
-# Separate from metrics.yml, so merges never use the paid keys. The logs are public.
-#
-# Secrets, in the `metrics` environment, which only main can use: METRICS_WRITE_DATABASE_URL,
-# OPENROUTER_API_KEY, BRIGHTDATA_API_KEY, BRIGHTDATA_ZONE and SEC_USER_AGENT. These are only for tests
-# that are disabled for now: SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT (email_sender).
-name: Paid checks
+# Runs the integration tests of one client, component or workflow, and saves the results, time and
+# cost to Supabase, for the web app to show. They call live websites and paid services, and one
+# sends a real email.
+# Only runs when someone starts it, from the app or the Actions tab. The logs are public.
+# Its secrets are in the `metrics` environment, which only main can use.
+# SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT are only for tests that are disabled for now
+# (email_sender).
+name: Integration tests
 # The app finds a run by this title (apps/api, github.py). Change both together.
-run-name: "${{ inputs.check }}: ${{ inputs.name }}"
+run-name: "Integration tests: ${{ inputs.name }}"
 
 on:
   workflow_dispatch:
     inputs:
-      check:
-        description: What to run
-        type: choice
-        options: [integration_tests, evals, workflow_run]
-        required: true
       name:
         description: Which one, e.g. components/web_research
         type: string
@@ -26,7 +20,8 @@ on:
 permissions:
   contents: read
 
-# One run at a time, and the rest wait: together they could go over the limit on simultaneous LLM requests.
+# integration-tests.yml, evals.yml and run-workflow.yml share this queue, so one runs at a time and
+# the rest wait: together they could go over the limit on simultaneous LLM requests.
 concurrency:
   group: paid-checks
   queue: max # without this, a new run cancels the one that is waiting
@@ -35,7 +30,7 @@ env:
   UV_LOCKED: "1" # fail if uv.lock is out of date, rather than updating it
 
 jobs:
-  check:
+  run:
     name: Run and save results
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -55,12 +50,11 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --all-packages
-      - if: inputs.check != 'evals' # evals run on saved pages
-        run: uv run --no-sync crawl4ai-setup # downloads Chromium
-      # What the make commands run, but without make, which would run shell code in the input.
-      - name: Run
+      - run: uv run --no-sync crawl4ai-setup # downloads Chromium
+      # What the make command runs, but without make, which would run shell code in the input.
+      # Without the database secret, results would go to a local file and be lost, so stop instead.
+      - run: test -n "$METRICS_WRITE_DATABASE_URL" && uv run --no-sync python -m tests.run_integration "$TARGET"
         env:
-          CHECK: ${{ inputs.check }}
           TARGET: ${{ inputs.name }}
           METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -71,11 +65,3 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           TEST_EMAIL_RECIPIENT: ${{ secrets.TEST_EMAIL_RECIPIENT }}
           TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/workflow_factory_test
-        run: |
-          # Without the secret, results would go to a local file and be lost, so stop first.
-          test -n "$METRICS_WRITE_DATABASE_URL" || { echo "No metrics database secret"; exit 1; }
-          case "$CHECK" in
-            integration_tests) uv run --no-sync python -m tests.run_integration "$TARGET" ;;
-            evals) uv run --no-sync --with pydantic-evals python -m evals.run_evals "$TARGET" ;;
-            workflow_run) uv run --no-sync python -m metrics.run_workflow "$TARGET" ;;
-          esac

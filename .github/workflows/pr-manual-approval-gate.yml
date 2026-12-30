@@ -1,13 +1,13 @@
 # Pull requests that change a protected path wait for manual approval.
 #
-# "Standards approval" uses the `standards-review` environment, whose required reviewer must
+# "Manual approval" uses the `standards-review` environment, whose required reviewer must
 # approve before the job runs. When no protected path changed, the job is skipped, which counts
 # as passing.
 #
 # pull_request_target runs this file from main, not from the pull request, so a pull request
 # can't edit its own gate. That trigger is only safe while this workflow never checks out or runs
 # the pull request's code: it only lists changed file names.
-name: Standards gate
+name: PR manual approval gate
 
 on:
   pull_request_target:
@@ -21,7 +21,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: standards-gate-${{ github.event.pull_request.number }}
+  group: pr-manual-approval-gate-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 # The job names are the check names the ruleset on main requires. Renaming one means updating it.
@@ -56,7 +56,7 @@ jobs:
           fi
 
   approve:
-    name: Standards approval
+    name: Manual approval
     needs: detect
     if: needs.detect.outputs.protected == 'true'
     runs-on: ubuntu-latest

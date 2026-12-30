@@ -1,5 +1,4 @@
-"""Start a job on GitHub Actions, and follow it: `metrics.yml` for unit tests, `paid-checks.yml` for
-integration tests, evals and full workflow runs."""
+"""Start a job on GitHub Actions, and follow it. Each check has its own workflow file."""
 
 from __future__ import annotations
 
@@ -16,10 +15,13 @@ from workflow_factory_api.contracts.coverage import TestRun
 
 API_URL_VAR = "GITHUB_API_URL"
 UNIT_TESTS = "unit_tests"
-JOB = "metrics.yml"
-TITLE = "Unit tests: {}"  # the job's run-name
-PAID_JOB = "paid-checks.yml"
-PAID_TITLE = "{}: {}"  # its run-name: the check, then the folder
+# Each check's file in .github/workflows/, and its run-name without the folder.
+JOBS = {
+    UNIT_TESTS: ("unit-tests.yml", "Unit tests"),
+    "integration_tests": ("integration-tests.yml", "Integration tests"),
+    "evals": ("evals.yml", "Evals"),
+    "workflow_run": ("run-workflow.yml", "Run workflow"),
+}
 APPEARS_WITHIN_SECONDS = 15
 
 
@@ -33,8 +35,8 @@ def start(root: Path, folder: str, check: str = UNIT_TESTS) -> TestRun:
     before = latest(root, folder, check)
     if before and before.status != "completed":
         return before
-    inputs = {"name": folder} | ({} if check == UNIT_TESTS else {"check": check})
-    _request(root, check, "POST", "dispatches", json={"ref": "main", "inputs": inputs})
+    body = {"ref": "main", "inputs": {"name": folder}}
+    _request(root, check, "POST", "dispatches", json=body)
     # GitHub lists a new run a few seconds after accepting it.
     deadline = time.monotonic() + APPEARS_WITHIN_SECONDS
     while time.monotonic() < deadline:
@@ -47,7 +49,7 @@ def start(root: Path, folder: str, check: str = UNIT_TESTS) -> TestRun:
 
 def latest(root: Path, folder: str, check: str = UNIT_TESTS) -> TestRun | None:
     """The latest run of a check started from the app (or the Actions page) for this folder."""
-    title = TITLE.format(folder) if check == UNIT_TESTS else PAID_TITLE.format(check, folder)
+    title = f"{JOBS[check][1]}: {folder}"
     params = {"event": "workflow_dispatch", "per_page": 50}
     for run in _request(root, check, "GET", "runs", params=params).json()["workflow_runs"]:
         if run["display_title"] == title:
@@ -62,8 +64,8 @@ def latest(root: Path, folder: str, check: str = UNIT_TESTS) -> TestRun | None:
 
 def _request(root: Path, check: str, method: str, path: str, **kwargs: Any) -> httpx.Response:
     base = os.environ.get(API_URL_VAR) or "https://api.github.com"
-    job = JOB if check == UNIT_TESTS else PAID_JOB
-    url = f"{base}/repos/{_repository(root)}/actions/workflows/{job}/{path}"
+    file, _ = JOBS[check]
+    url = f"{base}/repos/{_repository(root)}/actions/workflows/{file}/{path}"
     headers = {"Authorization": f"Bearer {_token()}", "Accept": "application/vnd.github+json"}
     try:
         response = httpx.request(method, url, headers=headers, timeout=15, **kwargs)
