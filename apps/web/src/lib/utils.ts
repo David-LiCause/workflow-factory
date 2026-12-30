@@ -7,8 +7,9 @@ import { extendTailwindMerge } from "tailwind-merge"
 // `text-quiet` would drop `text-label`.
 const twMerge = extendTailwindMerge({
   extend: {
+    theme: { radius: ["card", "control"] },
     classGroups: {
-      "font-size": [{ text: ["display", "section", "name", "logo", "detail", "label"] }],
+      "font-size": [{ text: ["title", "metric", "section", "name", "detail", "label"] }],
     },
   },
 })
@@ -17,10 +18,10 @@ export function cx(...args: ClassValue[]) {
   return twMerge(clsx(...args))
 }
 
-// Focus is a 2px link-blue outline everywhere (DESIGN.md).
-export const focusInput = ["focus:outline-2 focus:outline-offset-2 focus:outline-link"]
+// Focus is a 2px ink outline everywhere (DESIGN.md).
+export const focusInput = ["focus:outline-2 focus:outline-offset-2 focus:outline-ink"]
 
-export const focusRing = ["outline outline-offset-2 outline-0 focus-visible:outline-2", "outline-link"]
+export const focusRing = ["outline outline-offset-2 outline-0 focus-visible:outline-2", "outline-ink"]
 
 export const hasErrorInput = [
   "ring-2",

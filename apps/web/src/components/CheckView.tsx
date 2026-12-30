@@ -7,8 +7,7 @@ import { useState } from "react"
 import { useCheck, type CheckReport, type CheckRun, type CheckTab, type MetricResult } from "@/api/checks"
 import { useTestRun, type CoverageKind } from "@/api/coverage"
 import { RunStatus } from "@/components/RunStatus"
-import { Button } from "@/components/tremor/Button"
-import { ErrorText, FactLine, Notice, Quiet, Section, Strip, WarnText } from "@/components/ui"
+import { Button, ErrorText, FactLine, Notice, Quiet, Section, Status, Strip, WarnText } from "@/components/ui"
 
 const TITLES: Record<CheckTab, string> = {
   integration: "Integration tests",
@@ -53,7 +52,7 @@ export function CheckView({ kind, name, tab }: { kind: CoverageKind; name: strin
         aside={canRun && !asking && <Button variant="secondary" disabled={busy} onClick={() => setAsking(true)}>{BUTTONS[check]}</Button>}
       >
         {asking && (
-          <div role="group" aria-label="Confirm the run" className="mb-4 flex flex-wrap items-center gap-3 rounded-box border border-rule bg-surface p-4">
+          <div role="group" aria-label="Confirm the run" className="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-rule bg-surface p-4">
             <p className="mr-auto text-detail">
               This calls real services, which can cost money.{" "}
               {latest?.cost_usd != null ? `The last run cost ${dollars(latest.cost_usd)}.` : "No cost has been recorded yet."}
@@ -63,17 +62,17 @@ export function CheckView({ kind, name, tab }: { kind: CoverageKind; name: strin
           </div>
         )}
         <RunStatus {...checkRun} loading={report.isFetching} resultsFrom={latest?.run_at} />
-        {latest ? <RunSummary run={latest} tab={tab} /> : <Quiet>No results yet.</Quiet>}
-        {disabled && <p className="mt-4 text-detail text-quiet"><strong className="font-semibold text-ink">Disabled for now:</strong> {disabled}</p>}
+        {latest ? <RunSummary run={latest} tab={tab} kind={kind} /> : <Quiet>No results yet.</Quiet>}
+        {disabled && <p className="mt-4 text-detail text-quiet"><strong className="font-medium text-ink">Disabled for now:</strong> {disabled}</p>}
         {metrics.length > 0 && <MetricsTable metrics={metrics} />}
-        {tab === "cost" && latest && <p className="mt-3 text-sm text-quiet">{SOURCES[check]}</p>}
+        {tab === "cost" && latest && <p className="mt-3 text-detail text-quiet">{SOURCES[check]}</p>}
         {latest && <FactLine facts={[latest.branch, latest.commit_sha.slice(0, 7), new Date(latest.run_at).toLocaleString()]} />}
       </Section>
     </div>
   )
 }
 
-function RunSummary({ run, tab }: { run: CheckRun; tab: CheckTab }) {
+function RunSummary({ run, tab, kind }: { run: CheckRun; tab: CheckTab; kind: CoverageKind }) {
   const cost = { key: "cost", label: "Run cost", value: run.cost_usd === null ? "–" : dollars(run.cost_usd), detail: run.cost_usd === null ? "not reported" : undefined }
   const time = { key: "time", label: "Run time", value: run.duration_seconds === null ? "–" : seconds(run.duration_seconds) }
   return (
@@ -87,30 +86,31 @@ function RunSummary({ run, tab }: { run: CheckRun; tab: CheckTab }) {
       {tab === "integration" ? (
         <Strip
           label="Integration test results"
+          kind={kind}
           cells={[
             { key: "tests", label: "Tests run", value: (run.tests_passed ?? 0) + (run.tests_failed ?? 0) },
-            { key: "passed", label: "Passed", value: run.tests_passed ?? "–" },
-            { key: "failed", label: "Failed", value: run.tests_failed ? <span className="text-danger">{run.tests_failed}</span> : (run.tests_failed ?? "–") },
+            { key: "passed", label: "Passed", value: run.tests_passed ? <Status status="pass" tinted>{run.tests_passed}</Status> : (run.tests_passed ?? "–") },
+            { key: "failed", label: "Failed", value: run.tests_failed ? <Status status="fail" tinted>{run.tests_failed}</Status> : (run.tests_failed ?? "–") },
             time,
             cost,
           ]}
         />
       ) : (
-        <Strip label="Latest run" cells={[...(run.cases === null ? [] : [{ key: "cases", label: "Cases", value: run.cases }]), time, cost]} />
+        <Strip kind={kind} label="Latest run" cells={[...(run.cases === null ? [] : [{ key: "cases", label: "Cases", value: run.cases }]), time, cost]} />
       )}
     </>
   )
 }
 
 function MetricsTable({ metrics }: { metrics: MetricResult[] }) {
-  const cell = "border-b border-rule py-2.5 pr-6 align-top"
+  const cell = "border-b border-rule py-2.5 pr-6 align-top last:pr-0"
   return (
     <div className="mt-8 overflow-x-auto">
-      <table className="w-full border-collapse text-left text-detail tabular-nums">
+      <table className="w-full min-w-[640px] border-collapse text-left text-detail tabular-nums">
         <thead>
           <tr>
             {["Metric", "What it measures", "Result", "Target"].map((h) => (
-              <th key={h} scope="col" className="border-b border-rule py-3 pr-6 align-bottom text-sm font-semibold text-ink">{h}</th>
+              <th key={h} scope="col" className={`border-b border-rule py-3 pr-6 align-bottom text-detail font-medium text-quiet last:pr-0 ${h === "Result" || h === "Target" ? "text-right" : ""}`}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -119,12 +119,12 @@ function MetricsTable({ metrics }: { metrics: MetricResult[] }) {
             <tr key={m.name}>
               <td className={`${cell} font-mono`}>{m.name}</td>
               <td className={`${cell} text-quiet`}>{m.measures}</td>
-              <td className={`${cell} whitespace-nowrap`}>
+              <td className={`${cell} text-right whitespace-nowrap`}>
                 {m.value === null ? <span className="text-quiet">Not measured</span>
-                  : m.missed ? <span className="font-semibold text-danger">{shown(m)} (missed)</span>
+                  : m.missed ? <Status status="fail">{shown(m)} (missed)</Status>
                   : shown(m)}
               </td>
-              <td className={cell}>{m.target_text}</td>
+              <td className={`${cell} text-right`}>{m.target_text}</td>
             </tr>
           ))}
         </tbody>
@@ -146,5 +146,5 @@ function dollars(value: number): string {
 }
 
 function seconds(value: number): string {
-  return value < 60 ? `${value.toFixed(1)} s` : `${Math.floor(value / 60)} min ${Math.round(value % 60)} s`
+  return value < 60 ? `${value.toFixed(1)}\u00a0s` : `${Math.floor(value / 60)}\u00a0min ${Math.round(value % 60)}\u00a0s`
 }

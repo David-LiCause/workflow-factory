@@ -3,7 +3,7 @@
 
 import { useDashboard, type BarWidget, type KpiWidget, type MarkdownWidget, type TableWidget, type Widget } from "@/api/workflows"
 import { CollapsibleMarkdown } from "@/components/Markdown"
-import { ErrorText, Quiet, Strip, WarnText } from "@/components/ui"
+import { ErrorText, Quiet, Status, Strip, WarnText } from "@/components/ui"
 import { BarChart } from "@/components/tremor/BarChart"
 
 import { DataTable } from "./DataTable"
@@ -26,12 +26,12 @@ export function Dashboard({ workflowId }: { workflowId: string }) {
     <div>
       {kpis.length > 0 && (
         <Strip
-          ruled={false}
+          kind="workflow"
           cells={kpis.map((k) => ({
             key: k.title,
             label: k.title,
             value: formatNumber(k.value, true),
-            detail: k.error ? <span className="text-warn">{k.error}</span> : k.detail || undefined,
+            detail: k.error ? <Status status="attention" tinted>{k.error}</Status> : k.detail || undefined,
           }))}
         />
       )}
@@ -46,7 +46,7 @@ function Panel({ widget }: { widget: Exclude<Widget, KpiWidget> }) {
   return (
     <div className="mt-10">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="text-name font-semibold">{widget.title}</h3>
+        <h3 className="text-name font-medium">{widget.title}</h3>
         {widget.kind === "markdown" && widget.source && (
           <span className="font-mono text-[13px] text-quiet">{widget.source}</span>
         )}
@@ -72,7 +72,7 @@ function BarPanel({ widget }: { widget: BarWidget }) {
       data={widget.data}
       index={widget.index}
       categories={widget.categories}
-      colors={["blue", "cyan", "gray"]}
+      colors={["workflow", "ink", "quiet"]}
       layout={widget.layout}
       type={widget.stacked ? "stacked" : "default"}
       showLegend={widget.categories.length > 1}
@@ -100,7 +100,7 @@ function TablePanel({ widget }: { widget: TableWidget }) {
 
 function MarkdownPanel({ widget }: { widget: MarkdownWidget }) {
   return (
-    <div className="rounded-box border border-rule p-6 shadow-xs">
+    <div className="rounded-card border border-rule bg-panel p-6">
       <CollapsibleMarkdown more="Show the whole digest">{widget.content}</CollapsibleMarkdown>
     </div>
   )

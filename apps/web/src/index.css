@@ -26,41 +26,89 @@
   steps, so a restyle is an edit to this block.
 */
 @theme {
-  --font-display: "Inter", system-ui, sans-serif; /* headings */
-  --font-sans: "Inter", system-ui, sans-serif; /* everything else */
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* code, paths */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* code, paths, commit facts */
 
-  /* A plain dashboard: white page, cool greys, indigo for links and what is chosen. */
-  --color-ground: #ffffff; /* the page, cards */
-  --color-surface: #f9fafb; /* call-outs, row hover, code blocks (gray-50) */
-  --color-ink: #111827; /* headings, names (gray-900) */
-  --color-quiet: #6b7280; /* secondary text, labels (gray-500) */
-  --color-rule: #e5e7eb; /* borders and row rules (gray-200) */
-  --color-link: #4f46e5; /* links, focus, the chosen card (indigo-600) */
-  --color-accent: #eef2ff; /* chosen backgrounds, tags (indigo-50) */
-  --color-on-accent: #3730a3; /* type on the accent (indigo-800) */
-  --color-danger: #dc2626; /* errors, failing evals (red-600) */
-  --color-warn: #b45309; /* a dashboard widget that couldn't load (amber-700) */
+  --color-ground: #fcfcfc; /* the page */
+  --color-panel: #ffffff; /* cards, panels, inputs */
+  --color-surface: #f5f5f5; /* hover, the current menu item, code */
+  --color-ink: #171717; /* text, links, main buttons, the current tab, focus */
+  --color-quiet: #6b6b6b; /* secondary text */
+  --color-rule: rgb(10 10 10 / 0.1); /* every thin border */
+  --color-rule-strong: rgb(10 10 10 / 0.25); /* a border on hover */
 
-  --radius-box: 8px; /* cards, call-outs, inputs */
-  --radius-pill: 9999px;
+  /* For text and small icons only, always beside a word. */
+  --color-pass: #15803d;
+  --color-attention: #b45309;
+  --color-fail: #b91c1c;
+
+  /* Chart marks, one per type. Not for text. */
+  --color-workflow-mark: #2f6db5;
+  --color-component-mark: #b5603c;
+  --color-client-mark: #7a5fc4;
+
+  /* The copied Tremor components use Tailwind's greys: these make them neutral, like the rest. */
+  --color-gray-50: #f5f5f5;
+  --color-gray-200: #e6e6e6;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #8a8a8a;
+  --color-gray-500: #6b6b6b;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+
+  --radius-card: 12px; /* cards, panels, call-outs */
+  --radius-control: 8px; /* buttons, inputs, menu items */
+  --radius-md: 8px; /* the same, for Tremor */
 
   /* Named type sizes, so headings don't drift. */
-  --text-display: 24px; /* the page heading */
-  --text-display--line-height: 32px;
+  --text-title: 28px; /* the page heading */
+  --text-title--line-height: 36px;
+  --text-title--letter-spacing: -0.5px;
+  --text-metric: 28px; /* the figure on a metric card */
+  --text-metric--line-height: 32px;
+  --text-metric--letter-spacing: -0.5px;
   --text-section: 18px;
   --text-section--line-height: 28px;
   --text-name: 16px; /* card and widget titles */
   --text-name--line-height: 24px;
-  --text-logo: 18px;
-  --text-logo--line-height: 28px;
   --text-detail: 14px;
   --text-detail--line-height: 20px;
   --text-label: 12px;
   --text-label--line-height: 16px;
 }
 
+/* The tint of whatever type an element is about: set data-kind, then use bg-kind-fill and so on. */
+@theme inline {
+  --color-kind-fill: var(--kind-fill);
+  --color-kind-rule: var(--kind-rule);
+  --color-kind-text: var(--kind-text);
+  --color-kind-quiet: var(--kind-quiet);
+  --color-kind-mark: var(--kind-mark);
+}
+
 @layer base {
+  [data-kind="workflow"] {
+    --kind-fill: #eaf1fd;
+    --kind-rule: #cfdff7;
+    --kind-text: #163f6b;
+    --kind-quiet: #4a6a8f;
+    --kind-mark: var(--color-workflow-mark);
+  }
+  [data-kind="component"] {
+    --kind-fill: #fcebe1;
+    --kind-rule: #f2d2bf;
+    --kind-text: #5d2a1a;
+    --kind-quiet: #8a5a48;
+    --kind-mark: var(--color-component-mark);
+  }
+  [data-kind="client"] {
+    --kind-fill: #f0ecfb;
+    --kind-rule: #dad1f3;
+    --kind-text: #40307a;
+    --kind-quiet: #6a5c99;
+    --kind-mark: var(--color-client-mark);
+  }
   html {
     color-scheme: light;
   }
@@ -68,14 +116,14 @@
     @apply bg-ground font-sans text-ink antialiased;
   }
   ::selection {
-    background: #e0e7ff;
-    color: #4338ca;
+    background: var(--color-ink);
+    color: var(--color-panel);
   }
   a {
     text-underline-offset: 3px;
   }
   :focus-visible {
-    outline: 2px solid var(--color-link);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   p,

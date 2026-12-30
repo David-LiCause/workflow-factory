@@ -42,7 +42,7 @@ function ClientIndex() {
   return (
     <>
       <PageHead title="Clients" count={count !== undefined && `${count} client${count === 1 ? "" : "s"}`} />
-      <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
         Modular, reusable Python classes that connect workflows to outside systems, such as LLMs or
         databases. Click into one to see its docs and tests.
       </p>
@@ -53,8 +53,9 @@ function ClientIndex() {
           {clients.data.map((c) => (
             <Card
               key={c.name}
+              kind="client"
               to={`/clients/${c.name}`}
-              name={<span className="font-mono text-[18px] font-semibold tracking-normal">{c.name}</span>}
+              name={c.name}
               description={inlineCode(c.summary)}
             />
           ))}
@@ -73,7 +74,7 @@ function ClientView({ name, tab }: { name: string; tab: Tab }) {
       <PageHead title={name} />
       {client.error && <ErrorText>{client.error.message}</ErrorText>}
       {client.data && (
-        <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+        <p className="mt-4 max-w-[65ch] text-detail text-quiet">
           {inlineCode(readmeDescription(client.data.readme) || client.data.summary)}
         </p>
       )}

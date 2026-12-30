@@ -1,7 +1,7 @@
-// A dense, read-only table: small caps column labels, ruled rows, tabular figures, long cells
+// A dense, read-only table: quiet column labels, ruled rows, numbers at the right in tabular figures, long cells
 // truncated with the full text on hover. Scrolls sideways when the columns don't fit, with a fade
 // at the right edge while columns are hidden. With `lead`, the first column names the row: it
-// stays in view and is set bold.
+// stays in view and is set in medium weight.
 
 import { useEffect, useRef, useState } from "react"
 
@@ -43,6 +43,8 @@ export function DataTable({
     }
   }, [columns, rows])
 
+  const numeric = new Set(columns.filter((c) => rows.some((r) => typeof r[c.key] === "number")).map((c) => c.key))
+
   return (
     <div className={cx("relative", className)}>
     <div ref={scroller} className="overflow-x-auto">
@@ -55,7 +57,8 @@ export function DataTable({
                 scope="col"
                 title={c.title}
                 className={cx(
-                  "border-b border-rule py-3 pr-6 text-left align-bottom text-sm font-semibold text-ink",
+                  "border-b border-rule py-3 pr-6 align-bottom text-detail font-medium text-quiet",
+                  numeric.has(c.key) && !(lead && ci === 0) && "text-right",
                   lead && ci === 0 && "sticky left-0 z-10 bg-ground",
                 )}
               >
@@ -76,8 +79,9 @@ export function DataTable({
                     className={cx(
                       "truncate border-b border-rule py-2.5 pr-6 group-hover:bg-surface",
                       maxCellWidth,
+                      numeric.has(c.key) && !(lead && ci === 0) && "text-right",
                       // The lead column stays in view when the table scrolls sideways.
-                      lead && ci === 0 && "sticky left-0 z-10 bg-ground font-semibold",
+                      lead && ci === 0 && "sticky left-0 z-10 bg-ground font-medium",
                     )}
                   >
                     {text}

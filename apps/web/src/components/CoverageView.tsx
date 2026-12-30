@@ -5,9 +5,8 @@
 import { Link } from "react-router"
 
 import { useCoverage, useTestRun, type CoverageKind, type CoveragePart, type CoverageRun } from "@/api/coverage"
-import { Button } from "@/components/tremor/Button"
 import { RunStatus } from "@/components/RunStatus"
-import { ErrorText, FactLine, Quiet, Section, Strip } from "@/components/ui"
+import { Button, ErrorText, FactLine, Quiet, Section, Status, Strip, Tag } from "@/components/ui"
 
 export function CoverageView({ kind, name }: { kind: CoverageKind; name: string }) {
   const coverage = useCoverage(kind, name)
@@ -28,25 +27,26 @@ export function CoverageView({ kind, name }: { kind: CoverageKind; name: string 
         aside={canRun && <Button variant="secondary" disabled={busy} onClick={() => testRun.start()}>Run tests</Button>}
       >
         <RunStatus {...testRun} loading={coverage.isFetching} resultsFrom={latest?.run_at} />
-        {latest ? <Results run={latest} /> : <Quiet>No results yet. They're saved on each merge to main.</Quiet>}
+        {latest ? <Results run={latest} kind={kind} /> : <Quiet>No results yet. They're saved on each merge to main.</Quiet>}
       </Section>
     </div>
   )
 }
 
-function Results({ run }: { run: CoverageRun }) {
+function Results({ run, kind }: { run: CoverageRun; kind: CoverageKind }) {
   const { tests_passed: passed, tests_failed: failed } = run
   const counted = passed !== null && failed !== null
   return (
     <>
       <Strip
         label="Unit test results"
+        kind={kind}
         cells={[
           { key: "percent", label: "Coverage", value: `${run.percent.toFixed(1)}%`, detail: "of its code lines ran" },
           { key: "lines", label: "Lines covered", value: run.lines_covered.toLocaleString(), detail: `of ${run.lines_total.toLocaleString()}` },
           { key: "tests", label: "Tests run", value: counted ? passed + failed : "–", detail: counted ? undefined : "not counted in this run" },
-          { key: "passed", label: "Passed", value: passed ?? "–" },
-          { key: "failed", label: "Failed", value: failed ? <span className="text-danger">{failed}</span> : (failed ?? "–") },
+          { key: "passed", label: "Passed", value: passed ? <Status status="pass" tinted>{passed}</Status> : (passed ?? "–") },
+          { key: "failed", label: "Failed", value: failed ? <Status status="fail" tinted>{failed}</Status> : (failed ?? "–") },
         ]}
       />
       <FactLine facts={[run.branch, run.commit_sha.slice(0, 7), new Date(run.run_at).toLocaleString()]} />
@@ -57,17 +57,18 @@ function Results({ run }: { run: CoverageRun }) {
 
 /** What a workflow's totals add up: its own tests, then those of each component and client. */
 function Parts({ parts }: { parts: CoveragePart[] }) {
-  const cell = "border-b border-rule py-2.5 pr-6"
+  const cell = "border-b border-rule py-2.5 pr-6 last:pr-0"
   return (
-    <div className="mt-8 overflow-x-auto">
-      <table className="w-full border-collapse text-left text-detail tabular-nums">
-        <caption className="pb-2 text-left text-sm text-quiet">
-          The totals include this workflow and the components and clients it uses.
-        </caption>
+    <>
+    <p id="parts-note" className="mt-8 text-detail text-quiet">
+      The totals include this workflow and the components and clients it uses.
+    </p>
+    <div className="mt-1 overflow-x-auto">
+      <table aria-describedby="parts-note" className="w-full min-w-[640px] border-collapse text-left text-detail tabular-nums">
         <thead>
           <tr>
             {["Name", "Type", "Coverage", "Lines covered", "Passed", "Failed"].map((h) => (
-              <th key={h} scope="col" className="border-b border-rule py-3 pr-6 align-bottom text-sm font-semibold text-ink">
+              <th key={h} scope="col" className={`border-b border-rule py-3 pr-6 align-bottom text-detail font-medium text-quiet last:pr-0 ${h === "Name" || h === "Type" ? "" : "text-right"}`}>
                 {h}
               </th>
             ))}
@@ -78,18 +79,19 @@ function Parts({ parts }: { parts: CoveragePart[] }) {
             <tr key={`${p.kind}/${p.name}`}>
               <td className={`${cell} font-mono`}>
                 {p.kind === "workflow" ? p.name : (
-                  <Link to={`/${p.kind}s/${p.name}?tab=coverage`} className="text-link hover:underline">{p.name}</Link>
+                  <Link to={`/${p.kind}s/${p.name}?tab=coverage`} className="text-ink underline decoration-rule-strong hover:decoration-ink">{p.name}</Link>
                 )}
               </td>
-              <td className={`${cell} text-quiet`}>{p.kind}</td>
-              <td className={cell}>{p.percent.toFixed(1)}%</td>
-              <td className={cell}>{p.lines_covered.toLocaleString()} of {p.lines_total.toLocaleString()}</td>
-              <td className={cell}>{p.tests_passed ?? "–"}</td>
-              <td className={cell}>{p.tests_failed ? <span className="font-semibold text-danger">{p.tests_failed}</span> : (p.tests_failed ?? "–")}</td>
+              <td className={cell}><Tag kind={p.kind} /></td>
+              <td className={`${cell} text-right`}>{p.percent.toFixed(1)}%</td>
+              <td className={`${cell} text-right`}>{p.lines_covered.toLocaleString()} of {p.lines_total.toLocaleString()}</td>
+              <td className={`${cell} text-right`}>{p.tests_passed ?? "–"}</td>
+              <td className={`${cell} text-right`}>{p.tests_failed ? <Status status="fail">{p.tests_failed}</Status> : (p.tests_failed ?? "–")}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    </>
   )
 }

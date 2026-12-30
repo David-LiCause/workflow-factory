@@ -1,14 +1,15 @@
 // App shell: a fixed sidebar with the name and the three tabs (a top bar on narrow screens), then the page.
 
-import { RiFlowChart, RiPlugLine, RiStackLine, type RemixiconComponentType } from "@remixicon/react"
+import type { RemixiconComponentType } from "@remixicon/react"
 import { Link, NavLink, Outlet } from "react-router"
 
+import { kindIcons } from "@/components/ui"
 import { cx, focusRing } from "@/lib/utils"
 
 const navigation: { name: string; to: string; icon: RemixiconComponentType }[] = [
-  { name: "Workflows", to: "/workflows", icon: RiFlowChart },
-  { name: "Components", to: "/components", icon: RiStackLine },
-  { name: "Clients", to: "/clients", icon: RiPlugLine },
+  { name: "Workflows", to: "/workflows", icon: kindIcons.workflow },
+  { name: "Components", to: "/components", icon: kindIcons.component },
+  { name: "Clients", to: "/clients", icon: kindIcons.client },
 ]
 
 function NavItems({ className }: { className?: string }) {
@@ -20,8 +21,8 @@ function NavItems({ className }: { className?: string }) {
             to={item.to}
             className={({ isActive }) =>
               cx(
-                "flex items-center gap-x-2 rounded-box px-2 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors lg:gap-x-2.5 lg:px-2.5 lg:py-2",
-                isActive ? "text-link" : "text-gray-700 hover:bg-gray-100 hover:text-ink",
+                "flex items-center gap-x-2 rounded-control px-2 py-1.5 text-detail font-medium whitespace-nowrap no-underline transition-colors lg:gap-x-2.5 lg:px-2.5 lg:py-2",
+                isActive ? "bg-surface text-ink" : "text-quiet hover:bg-surface hover:text-ink",
                 focusRing,
               )
             }
@@ -37,7 +38,7 @@ function NavItems({ className }: { className?: string }) {
 
 function Logo() {
   return (
-    <Link to="/" className="text-logo font-semibold whitespace-nowrap text-ink no-underline">
+    <Link to="/" className="text-name font-medium whitespace-nowrap text-ink no-underline">
       workflow-factory
     </Link>
   )
@@ -57,10 +58,10 @@ export function AppLayout() {
       </aside>
 
       {/* Top bar (below lg) */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-rule bg-ground px-3 py-2.5 sm:px-8 lg:hidden">
+      <header className="sticky top-0 z-40 flex flex-col gap-2 border-b border-rule bg-ground px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:hidden">
         <Logo />
         <nav aria-label="Main">
-          <NavItems className="flex gap-1" />
+          <NavItems className="-mx-2 flex gap-1 sm:mx-0" />
         </nav>
       </header>
 

@@ -74,7 +74,7 @@ function WorkflowIndex() {
           count !== undefined && `${count} workflow${count === 1 ? "" : "s"}`
         }
       />
-      <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
         LangGraph workflows built from the shared components and clients. Click
         into one to see its docs, tests, evals and cost metrics.
       </p>
@@ -85,6 +85,7 @@ function WorkflowIndex() {
           {workflows.data.map((w) => (
             <Card
               key={w.id}
+              kind="workflow"
               to={`/workflows/${w.id}`}
               name={w.name}
               description={w.description}
@@ -132,7 +133,7 @@ function WorkflowView({
         ]}
       />
       <PageHead title={workflow.name} />
-      <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
         {workflow.description}
       </p>
 

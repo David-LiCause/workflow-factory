@@ -43,7 +43,7 @@ function ComponentIndex() {
   return (
     <>
       <PageHead title="Components" count={count !== undefined && `${count} component${count === 1 ? "" : "s"}`} />
-      <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">
+      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
         Modular, reusable Python functions, each containing the logic for a single node in a LangGraph
         workflow. Click into one to see its docs, tests, evals and cost metrics.
       </p>
@@ -54,8 +54,9 @@ function ComponentIndex() {
           {components.data.map((c) => (
             <Card
               key={c.name}
+              kind="component"
               to={`/components/${c.name}`}
-              name={<span className="font-mono text-[18px] font-semibold tracking-normal">{c.name}</span>}
+              name={c.name}
               description={inlineCode(c.summary)}
             />
           ))}
@@ -75,7 +76,7 @@ function ComponentView({ name, tab }: { name: string; tab: Tab }) {
       <PageHead title={name} />
       {component.error && <ErrorText>{component.error.message}</ErrorText>}
       {component.data && (
-        <p className="mt-4 max-w-[65ch] text-sm/6 text-quiet">{inlineCode(description ?? "")}</p>
+        <p className="mt-4 max-w-[65ch] text-detail text-quiet">{inlineCode(description ?? "")}</p>
       )}
       <Tabs
         className="mt-8"

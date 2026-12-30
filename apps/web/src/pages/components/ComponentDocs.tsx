@@ -64,11 +64,11 @@ export function ReadmeDocs({ readme, parts }: { readme: string; parts: { id: str
   ))
 }
 
-/** Docstrings and summaries use `backticks` for names: show those in the mono face. */
+/** Docstrings and summaries use `backticks` for names: show those in monospace. */
 export function inlineCode(text: string): ReactNode {
   return text.split(/`([^`]+)`/).map((part, i) =>
     i % 2 ? (
-      <code key={i} className="rounded-[3px] bg-surface px-1 font-mono text-[0.85em]">
+      <code key={i} className="rounded-sm bg-surface px-1 font-mono text-[0.85em]">
         {part}
       </code>
     ) : (
