@@ -54,3 +54,41 @@ export function applies(readme: string, heading: string): boolean {
   const section = sections(readme).find((s) => s.heading === heading)
   return !!section && !section.body.startsWith("**Not applicable:**")
 }
+
+/** The first two sentences of a section's opening paragraph, as Markdown on one line, or "" if it
+ *  opens with something else, such as its table. */
+export function sectionIntro(readme: string, heading: string): string {
+  const body = sections(readme).find((s) => s.heading === heading)?.body ?? ""
+  const paragraph = body.split(/\n\s*\n/).find((p) => !p.startsWith("**Disabled for now:**")) ?? ""
+  if (/^\s*([|#>]|[-*] |```|~~~)/.test(paragraph)) return ""
+  return paragraph.replace(/\s+/g, " ").trim().split(/(?<=[.!?]) (?=[A-Z])/).slice(0, 2).join(" ")
+}
+
+export interface IntegrationTests {
+  intro: string // what comes before the list, if anything
+  checks: { name: string; text: string }[] // "Works on the live web", "fetches a real page…"
+}
+
+/** What the Integration tests section says the tests check: its `- **Name:** what it does.` list. */
+export function readmeIntegrationTests(readme: string): IntegrationTests {
+  const body = sections(readme).find((s) => s.heading === "Integration tests")?.body ?? ""
+  const intro: string[] = []
+  const checks: IntegrationTests["checks"] = []
+  // Paragraphs and lists are split by blank lines, and a list item's next lines are indented.
+  for (const block of body.split(/\n\s*\n/)) {
+    const items = block.split(/^- /m).map((item) => item.replace(/\s+/g, " ").trim()).filter(Boolean)
+    if (block.startsWith("- ")) {
+      for (const item of items) {
+        const [, name, text] = /^\*\*(.+?):\*\* (.+)$/.exec(item) ?? [null, "", item]
+        checks.push({ name, text })
+      }
+    } else if (!checks.length && !block.startsWith("**")) intro.push(items.join(" ")) // not a "Disabled for now" note
+  }
+  return { intro: intro.join(" "), checks }
+}
+
+/** Whether the README says that using this is free: its Cost metrics don't apply for that reason. */
+export function isFree(readme: string): boolean {
+  const body = sections(readme).find((s) => s.heading === "Cost metrics")?.body ?? ""
+  return body.startsWith("**Not applicable:**") && /\bfree\b/i.test(body)
+}

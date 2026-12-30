@@ -61,7 +61,7 @@ def _latest(
             return None
         on_branch = "and r.branch = :branch" if branch else ""
         query = f"""
-            select r.id, r.branch, r.commit_sha, r.started_at as run_at
+            select r.id, r.branch, r.commit_sha, r.actions_url, r.started_at as run_at
             from coverage c join runs r on r.id = c.run_id
             where c.kind = :kind and c.name = :name and r.status <> 'running' {on_branch}
             order by r.started_at desc limit 1
@@ -91,6 +91,7 @@ def _latest(
         tests_failed=_sum([p.tests_failed for p in parts]),
         branch=run["branch"],
         commit_sha=run["commit_sha"],
+        actions_url=run["actions_url"],
         run_at=run["run_at"],
         parts=parts if kind == "workflow" else [],
     )

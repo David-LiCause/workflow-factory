@@ -116,6 +116,9 @@ title contains the other. If a title repeats, the closest date and time is match
 
 ## Cost metrics
 
+A paid AI model reads the event calendars. Measured on one full run of all 12 calendars with the
+default settings, which leave the paid scraper off.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per workflow run with the default settings, in USD (all 12 calendars, paid scraper off) | TBD |

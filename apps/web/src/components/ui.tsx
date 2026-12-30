@@ -1,4 +1,4 @@
-// The app's building blocks (see DESIGN.md): record cards, the page heading, sections, metric
+// The app's building blocks (see DESIGN.md): record cards, the page heading, metric
 // cards, tabs, buttons, tags, call-outs and the small text states. Pages compose these and
 // use the token roles in index.css, never raw colours.
 
@@ -133,44 +133,6 @@ export function PageHead({ title, count, mono = false }: { title: string; count?
       </h1>
       {count && <p className="shrink-0 text-sm text-quiet sm:pb-1">{count}</p>}
     </div>
-  )
-}
-
-/** One line of facts under the heading, in the mono face. */
-export function FactLine({ facts }: { facts: ReactNode[] }) {
-  return (
-    <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[13px]/5 text-quiet">
-      {facts.map((fact, i) => (
-        <span key={i}>{fact}</span>
-      ))}
-    </p>
-  )
-}
-
-/** A section: its heading (and an aside at the right), then its content, under a hairline unless `ruled` is off. */
-export function Section({
-  id,
-  title,
-  aside,
-  ruled = true,
-  children,
-}: {
-  id?: string
-  title: string
-  aside?: ReactNode
-  ruled?: boolean
-  children: ReactNode
-}) {
-  return (
-    <section id={id} aria-labelledby={id && `${id}-title`} className="mt-12 scroll-mt-6 first:mt-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pb-3">
-        <h2 id={id && `${id}-title`} className="text-section font-medium">
-          {title}
-        </h2>
-        {aside && <div className="text-sm">{aside}</div>}
-      </div>
-      <div className={cx(ruled && "border-t border-rule")}>{children}</div>
-    </section>
   )
 }
 

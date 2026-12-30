@@ -44,7 +44,7 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
   | --- | --- | --- |
   | **README** (default) | The README, without its title, Description and graph, which the page shows elsewhere | Always |
   | **Graph** | The workflow's graph, from its code, or from its README if the code can't be loaded | It is a workflow with a graph |
-  | **Evals**, **Cost metrics**, **Integration tests** | Latest results and a run button | The README has that section, and it doesn't start with `**Not applicable:**`. Disabled checks, and ones that haven't run yet, still show |
+  | **Evals**, **Cost metrics**, **Integration tests** | Latest results and a run button. Integration tests also show what they check, from the README's `- **Name:** …` list | The README has that section, and it doesn't start with `**Not applicable:**`. Disabled checks, and ones that haven't run yet, still show |
   | **Unit tests** | Latest results, coverage and a run button | Always |
 
 - **Results:** the latest run on `main`, from Supabase (needs `METRICS_DATABASE_URL` in `.env`;
@@ -53,6 +53,12 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 - **Evals and Cost metrics:** each metric in the README's table, its latest result and its target. A
   component's cost comes from its evals, or its integration tests if it has none. A workflow's comes
   from a full run with the default settings.
+- **Evals text:** the tab shows the first two sentences of the README's Evals section, so start it with
+  what the evals run on. Metric names are shown in words: `RowsFound` is "Rows found".
+- **Cost metrics text:** the README's Cost metrics section starts with one or two sentences saying what
+  is paid for and what it was measured on, which the tab shows. The tab takes the unit from "What it
+  measures", so write that as "Cost per <unit>, in USD". It shows the cost of 1 as measured, and
+  multiplies it for 10 and 100.
 - **Run buttons:** each starts a GitHub Actions job on `main` and updates the page when it finishes:
   `unit-tests.yml`, `integration-tests.yml`, `evals.yml` or `run-workflow.yml`. All but the unit
   tests can cost money, so they ask first. They use your `gh` sign-in, or `GITHUB_TOKEN`, and work only when `ALLOW_TEST_RUNS=1`, which
@@ -109,7 +115,7 @@ agreement.
 | Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
 | Components | `api/src/workflow_factory_api/routes/components.py`, `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
 | Clients | `api/src/workflow_factory_api/routes/clients.py`, `api/tests/test_clients.py`, `web/src/api/clients.ts`, `web/src/pages/clients/` |
-| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{RecordTabs,CoverageView,CheckView,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/pages/home/`, `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{RecordTabs,CoverageView,CostView,EvalsView,IntegrationView,TestResults,RunControls,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/pages/home/`, `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.

@@ -75,6 +75,9 @@ aren't, and 5 borderline ones. Details are scored only where the abstract settle
 
 ## Cost metrics
 
+A paid AI model reads each paper's abstract. Measured on one full run with the default settings,
+which cover up to 50 papers.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per workflow run with the default settings, in USD (up to 50 papers) | TBD |

@@ -110,14 +110,14 @@ result.metrics  # cost_usd, duration_s, service_calls
 
 ## Cost metrics
 
+A page is free unless it needs Bright Data, a paid service that costs $0.0015 per request. Measured
+on 9 real websites, 3 at each level of bot protection.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd`, easy | Average cost per easy page, in USD | None, reported only |
 | `cost_usd`, medium | Average cost per medium page, in USD | None, reported only |
 | `cost_usd`, hard | Average cost per hard page, in USD | None, reported only |
-
-A page is free unless it needs Bright Data, which costs $0.0015 per request. These are measured
-on the 9 real websites above.
 
 ## Limitations
 

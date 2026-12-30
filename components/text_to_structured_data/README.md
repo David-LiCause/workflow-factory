@@ -117,6 +117,8 @@ How a row is scored ([`evals/scoring.py`](evals/scoring.py)):
 
 ## Cost metrics
 
+Each article is read by a paid AI model. Measured on the 21 articles in the evals.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per article, in USD | TBD |

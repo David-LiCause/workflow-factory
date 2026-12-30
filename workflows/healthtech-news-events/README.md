@@ -84,6 +84,9 @@ the average over the pages where it applies.
 
 ## Cost metrics
 
+A paid AI model reads the news pages. Measured on one full run of all three sites with the default
+settings, which leave the paid scraper off.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per workflow run with the default settings, in USD (all three sites, paid scraper off) | TBD |

@@ -56,6 +56,7 @@ def save(
         target="all",
         branch=branch,
         commit_sha=f"sha-{run_id}",
+        actions_url=f"https://github.com/o/r/actions/runs/{run_id}",
         status=status,
         started_at=START + timedelta(days=day),
     )
@@ -92,6 +93,7 @@ def test_latest_finished_run_on_main(workspace: Path) -> None:
         "tests_failed": 1,
         "branch": "main",
         "commit_sha": "sha-new",
+        "actions_url": "https://github.com/o/r/actions/runs/new",
         "parts": [],
     }
     assert body["can_run"] is True

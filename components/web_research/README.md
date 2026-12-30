@@ -101,6 +101,8 @@ Scored on 10 questions with known answers, including one that has no answer.
 
 ## Cost metrics
 
+Each question calls a paid AI model that searches the web. Measured on the 10 questions in the evals.
+
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `cost_usd` | Cost per question, in USD | TBD |

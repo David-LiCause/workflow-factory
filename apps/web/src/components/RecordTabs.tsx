@@ -5,8 +5,10 @@
 
 import { useSearchParams } from "react-router"
 
-import { CheckView } from "@/components/CheckView"
+import { CostView } from "@/components/CostView"
 import { CoverageView } from "@/components/CoverageView"
+import { EvalsView } from "@/components/EvalsView"
+import { IntegrationView } from "@/components/IntegrationView"
 import { Markdown } from "@/components/Markdown"
 import { MermaidGraph } from "@/components/MermaidGraph"
 import { Quiet, Tabs, type Kind } from "@/components/ui"
@@ -57,10 +59,14 @@ export function RecordTabs({
         <div className="mt-6 rounded-card border border-rule bg-panel p-4 sm:p-6">
           <MermaidGraph source={graph} />
         </div>
+      ) : tab === "evals" ? (
+        <EvalsView key={name} kind={kind} name={name} readme={readme} />
+      ) : tab === "cost" ? (
+        <CostView key={name} kind={kind} name={name} readme={readme} />
       ) : tab === "coverage" ? (
         <CoverageView kind={kind} name={name} />
       ) : (
-        <CheckView key={tab} kind={kind} name={name} tab={tab} />
+        <IntegrationView key={name} kind={kind} name={name} readme={readme} />
       )}
     </>
   )

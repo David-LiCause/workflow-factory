@@ -23,6 +23,7 @@ class CheckRun(BaseModel):
     cost_usd: float | None  # of the whole run; None if it reported none
     branch: str
     commit_sha: str
+    actions_url: str | None  # the run on GitHub Actions; None if it ran elsewhere
     run_at: datetime
 
     @field_validator("run_at")

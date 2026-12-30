@@ -19,6 +19,7 @@ export interface CheckRun {
   cost_usd: number | null // of the whole run; null if it reported none
   branch: string
   commit_sha: string
+  actions_url: string | null // the run on GitHub Actions; null if it ran elsewhere
   run_at: string // ISO datetime
 }
 

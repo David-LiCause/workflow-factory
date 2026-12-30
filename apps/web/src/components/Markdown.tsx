@@ -150,7 +150,7 @@ export function inlineMarkdown(text: string, { links = false } = {}): ReactNode 
         {label}
       </a>
     ) : (
-      <Fragment key={i}>{label}</Fragment>
+      <Fragment key={i}>{inlineMarkdown(label)}</Fragment>
     )
   })
 }
