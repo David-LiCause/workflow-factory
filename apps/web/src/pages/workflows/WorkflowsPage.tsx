@@ -67,7 +67,6 @@ export function WorkflowIndex() {
     <IndexSection
       id="workflows"
       title="Workflows"
-      className="mt-12"
       count={
         count === undefined
           ? undefined

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui"
 import { IndexSection } from "@/pages/home/IndexSection"
 
-import { ComponentDocs, inlineCode, readmeDescription } from "./ComponentDocs"
+import { ComponentDocs, inlineMarkdown, readmeDescription } from "./ComponentDocs"
 
 type Tab = "docs" | "coverage" | CheckTab
 
@@ -44,8 +44,7 @@ export function ComponentIndex() {
   return (
     <IndexSection
       id="components"
-      title="Components"
-      className="mt-24"
+      title="Workflow components"
       count={count === undefined ? undefined : `${count} component${count === 1 ? "" : "s"}`}
       description="Modular, reusable Python functions, each containing the logic for a single node in a LangGraph workflow. Click into one to see its docs, tests, evals and cost metrics."
     >
@@ -59,7 +58,7 @@ export function ComponentIndex() {
               kind="component"
               to={`/components/${c.name}`}
               name={c.name}
-              description={inlineCode(c.summary)}
+              description={inlineMarkdown(c.summary)}
             />
           ))}
         </CardGrid>
@@ -74,11 +73,11 @@ function ComponentView({ name, tab }: { name: string; tab: Tab }) {
 
   return (
     <>
-      <Breadcrumbs trail={[{ label: "Components", to: "/components" }, { label: name }]} />
+      <Breadcrumbs trail={[{ label: "Workflow components", to: "/components" }, { label: name }]} />
       <PageHead title={name} />
       {component.error && <ErrorText>{component.error.message}</ErrorText>}
       {component.data && (
-        <p className="mt-4 max-w-[65ch] text-detail text-quiet">{inlineCode(description ?? "")}</p>
+        <p className="mt-4 max-w-[65ch] text-detail text-quiet">{inlineMarkdown(description ?? "", { links: true })}</p>
       )}
       <Tabs
         className="mt-8"

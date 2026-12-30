@@ -232,6 +232,20 @@ export function Strip({ cells, label, kind }: { cells: StripCell[]; label?: stri
   )
 }
 
+/** For a row of links that scrolls sideways when it doesn't fit: keeps the current one in view. */
+export function useCurrentInView(current: string | undefined) {
+  const row = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const link = row.current?.querySelector<HTMLElement>("[aria-current]")
+    if (!row.current || !link) return
+    const nav = row.current.getBoundingClientRect()
+    const box = link.getBoundingClientRect()
+    if (box.right > nav.right) row.current.scrollLeft += box.right - nav.right
+    else if (box.left < nav.left) row.current.scrollLeft -= nav.left - box.left
+  }, [current])
+  return row
+}
+
 /** Underlined tabs: each is a link, the current one in ink. They scroll sideways when they don't fit. */
 export function Tabs({
   label,
@@ -242,16 +256,7 @@ export function Tabs({
   tabs: { key: string; label: ReactNode; to: To; current: boolean }[]
   className?: string
 }) {
-  const row = useRef<HTMLElement>(null)
-  const current = tabs.find((t) => t.current)?.key
-  useEffect(() => {
-    const link = row.current?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!row.current || !link) return
-    const nav = row.current.getBoundingClientRect()
-    const tab = link.getBoundingClientRect()
-    if (tab.right > nav.right) row.current.scrollLeft += tab.right - nav.right
-    else if (tab.left < nav.left) row.current.scrollLeft -= nav.left - tab.left
-  }, [current])
+  const row = useCurrentInView(tabs.find((t) => t.current)?.key)
   return (
     <nav ref={row} aria-label={label} className={cx("overflow-x-auto border-b border-rule", className)}>
       <ul className="flex gap-3">

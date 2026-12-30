@@ -8,7 +8,6 @@ colors:
   border: "rgb(10 10 10 / 0.1)"
   ink: "#171717"
   quiet: "#6B6B6B"
-  headline-grey: "#8A8A8A"
   workflow-fill: "#EAF1FD"
   workflow-border: "#CFDFF7"
   workflow-text: "#163F6B"
@@ -130,7 +129,7 @@ This is a replacement for the app's earlier indigo style, not an adjustment of i
 
 **Key characteristics:**
 - Near-white pages with white panels and 1px borders
-- One sans family at medium weight, with two-tone large headlines
+- One sans family at medium weight, with large headlines on the main page
 - Three pale tints, one each for workflows, components and clients
 - Ink, not a brand color, for buttons, links and focus rings
 - Flat, still pages; light only
@@ -147,7 +146,6 @@ A neutral base, with three tints that identify types.
 - **Border:** all thin borders on white or near-white.
 - **Ink:** text, main buttons, links, the current tab and focus rings. Links in running text are underlined.
 - **Quiet:** secondary text.
-- **Headline grey:** the second line of large headlines only. Its contrast is about 3.4:1, so never use it for body copy.
 
 ### Types
 
@@ -189,21 +187,21 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 **The Medium Weight Rule.** Headlines are weight 500, never bolder. Size and space create the hierarchy.
 
-**The Two-Tone Rule.** Large headlines (hero and section headline) have a first line in ink and a second in headline grey. Smaller titles are ink only.
+**The Ink Headline Rule.** Headlines of every size are ink only.
 
 ## Layout
 
 - **App structure:** one scrolling main page, plus a page for each workflow, component and client.
-- **Sidebar:** links to the main page's sections: Overview, then Library with Workflows, Components and Clients indented under it. Narrow screens use a top bar without Library.
+- **Sidebar:** links to the main page's sections: Overview, then Library with Workflows, Workflow components and Workflow clients indented under it. Library is only a menu group: it opens Workflows and is never highlighted. Narrow screens use a top bar without Library, whose links scroll sideways when they don't fit.
 - **Lists:** record cards in a grid, as sections of the main page.
 - **Detail pages:** metric cards in the page's type color, above plain white tables.
 - **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the main page.
 
 **Main page.** The app's landing page, top to bottom:
-1. Overview: a two-tone headline with a short paragraph below.
+1. Overview: a plain headline, a short paragraph and the core ideas. The tone is first person and matter-of-fact, not a sales pitch.
 2. A full-width graphic, still to be made.
-3. How it works, in three steps.
-4. Library: the workflows, components and clients, each as a grid of record cards.
+3. How it works: the process in the root README, in three steps.
+4. Workflows, Workflow components and Workflow clients, each a grid of record cards.
 
 ## Elevation & Depth
 
@@ -235,7 +233,7 @@ Flat. Borders and small changes in background separate things. Cards have no sha
 - **Do** put the key numbers near the top of the page.
 - **Do** use the same tint for a type everywhere it appears.
 - **Do** show missing or missed results plainly, with a word.
-- **Do** keep all text at 4.5:1 contrast or better, except headline grey on large headlines.
+- **Do** keep all text at 4.5:1 contrast or better.
 
 ### Don't:
 

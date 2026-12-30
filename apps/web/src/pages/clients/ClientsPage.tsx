@@ -18,7 +18,7 @@ import {
   Tabs,
 } from "@/components/ui"
 import { IndexSection } from "@/pages/home/IndexSection"
-import { inlineCode, readmeDescription } from "@/pages/components/ComponentDocs"
+import { inlineMarkdown, readmeDescription } from "@/pages/components/ComponentDocs"
 
 import { ClientDocs } from "./ClientDocs"
 
@@ -43,9 +43,8 @@ export function ClientIndex() {
   return (
     <IndexSection
       id="clients"
-      title="Clients"
-      // Tall enough that the last section can scroll to the top of the window.
-      className="mt-24 min-h-[calc(100svh-6.5rem)]"
+      title="Workflow clients"
+      last
       count={count === undefined ? undefined : `${count} client${count === 1 ? "" : "s"}`}
       description="Modular, reusable Python classes that connect workflows to outside systems, such as LLMs or databases. Click into one to see its docs and tests."
     >
@@ -59,7 +58,7 @@ export function ClientIndex() {
               kind="client"
               to={`/clients/${c.name}`}
               name={c.name}
-              description={inlineCode(c.summary)}
+              description={inlineMarkdown(c.summary)}
             />
           ))}
         </CardGrid>
@@ -73,12 +72,12 @@ function ClientView({ name, tab }: { name: string; tab: Tab }) {
 
   return (
     <>
-      <Breadcrumbs trail={[{ label: "Clients", to: "/clients" }, { label: name }]} />
+      <Breadcrumbs trail={[{ label: "Workflow clients", to: "/clients" }, { label: name }]} />
       <PageHead title={name} />
       {client.error && <ErrorText>{client.error.message}</ErrorText>}
       {client.data && (
         <p className="mt-4 max-w-[65ch] text-detail text-quiet">
-          {inlineCode(readmeDescription(client.data.readme) || client.data.summary)}
+          {inlineMarkdown(readmeDescription(client.data.readme) || client.data.summary, { links: true })}
         </p>
       )}
       <Tabs

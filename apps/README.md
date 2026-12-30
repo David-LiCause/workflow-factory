@@ -1,7 +1,7 @@
 # apps
 
 The workflow-factory app: a web UI, read-only except for the run buttons. One scrolling main page has an
-overview and a library of every workflow, component and client; each of those has its own page with its docs and results.
+overview and a list of every workflow, component and client; each of those has its own page with its docs and results.
 
 ```
 api/   # FastAPI, uv workspace member (workflow-factory-api)
@@ -30,7 +30,8 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 
 ## What's built
 
-- **Main page (`/`):** the overview, then the library. The sidebar links to its sections (`/#workflows`);
+- **Main page (`/`):** the overview, then the lists. The sidebar links to its sections (`/#workflows`),
+  with the lists grouped under Library;
   `/workflows`, `/components` and `/clients` redirect to them. The overview's graphic isn't made yet:
   its space shows only in local development (`OverviewGraphic` in `web/src/pages/home/HomePage.tsx`).
 - **Workflow pages:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its

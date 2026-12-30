@@ -64,15 +64,25 @@ export function ReadmeDocs({ readme, parts }: { readme: string; parts: { id: str
   ))
 }
 
-/** Docstrings and summaries use `backticks` for names: show those in monospace. */
-export function inlineCode(text: string): ReactNode {
-  return text.split(/`([^`]+)`/).map((part, i) =>
-    i % 2 ? (
-      <code key={i} className="rounded-sm bg-surface px-1 font-mono text-[0.85em]">
-        {part}
-      </code>
+/** Short descriptions hold a little Markdown: `code` in monospace, and [links](https://…). Without
+ *  `links`, a link shows as its text, for places that are links themselves, such as cards. */
+export function inlineMarkdown(text: string, { links = false } = {}): ReactNode {
+  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map((part, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>
+    if (part.startsWith("`"))
+      return (
+        <code key={i} className="rounded-sm bg-surface px-1 font-mono text-[0.85em]">
+          {part.slice(1, -1)}
+        </code>
+      )
+    const [label, href] = part.slice(1, -1).split("](")
+    // Relative links point at files in the repo, which the app doesn't serve.
+    return links && /^https?:\/\//.test(href) ? (
+      <a key={i} href={href} target="_blank" rel="noreferrer" className="text-ink underline decoration-rule-strong hover:decoration-ink">
+        {label}
+      </a>
     ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  )
+      <Fragment key={i}>{label}</Fragment>
+    )
+  })
 }

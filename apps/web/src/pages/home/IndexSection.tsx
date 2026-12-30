@@ -12,20 +12,21 @@ export function IndexSection({
   title,
   count,
   description,
-  className,
+  last = false,
   children,
 }: {
   id: string
   title: string
   count?: string
   description: string
-  className?: string
+  /** The last section is tall enough that it can scroll to the top of the window like the others. */
+  last?: boolean
   children: ReactNode
 }) {
   return (
-    <section id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className={cx(anchor, className)}>
+    <section id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className={cx("mt-24", anchor, last && "min-h-[calc(100svh-6.5rem)]")}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1">
-        <h3 id={`${id}-title`} className="text-title font-medium">{title}</h3>
+        <h2 id={`${id}-title`} className="text-title font-medium sm:text-headline">{title}</h2>
         {count && <p className="text-detail text-quiet sm:pb-1">{count}</p>}
       </div>
       <p className="mt-3 max-w-[65ch] text-detail text-quiet">{description}</p>
