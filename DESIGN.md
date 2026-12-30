@@ -214,15 +214,15 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 **Main page.** The app's landing page, top to bottom:
 1. Overview: the name as the headline, with a description of one or two short sentences. The tone is plain and matter-of-fact, not a sales pitch.
-2. The overview graphic: a full-width animated factory (see Overview graphic).
-3. Development process, then How it works, both from the root README. Each has a section title and a short intro. Development process is then the review scope graphic: a frame each for Workflow, Component and Client, holding an amber Human scope box (solid dots) and a teal AI scope box (hollow dots), always labelled. Steps run down a thin vertical line.
+2. The overview graphic: an animated factory (see Overview graphic), centered in the content column at 70% of its width, and never under 576px on desktop. Below 1024px it is full width.
+3. Development process, then How it works, both from the root README. Each has a section title and a short intro. Development process is then the review scope graphic: a frame each for Workflow, Component and Client, holding an amber Human scope box (solid dots) and a teal AI scope box (hollow dots), always labelled. It is centered in the content column at 80% of its width, on the same center line as the overview graphic; on phones it is nearly full width. The two scopes sit side by side in a frame, and stack where the frame is under 384px. How it works is three steps down a thin vertical line.
 4. Workflows, Workflow components and Workflow clients, each a grid of record cards.
 
 ## Elevation & Depth
 
 Flat. Borders and small changes in background separate things. Cards have no shadow. Only things that float, such as menus and tooltips, have a light shadow.
 
-**Motion:** on the main page, the principles, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each rises 20px or less and fades in, tied to scroll position. In the graphic, a frame settles first, then its human scope item by item, then its AI scope. A thin line beside the steps fills with ink and reaches each step as it settles. Apart from the overview graphic, nothing else on the main page moves, so the lists below stand out by their color. Use only ink and neutrals, opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
+**Motion:** on the main page, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each rises 20px or less and fades in, tied to scroll position. In the graphic, a frame settles first, then its human scope item by item, then its AI scope. A thin line beside the steps fills with ink and reaches each step as it settles. Apart from the overview graphic, nothing else on the main page moves, so the lists below stand out by their color. Use only ink and neutrals, except for the two scope colors, and animate only opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
 
 ## Shapes
 

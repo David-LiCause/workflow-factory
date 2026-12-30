@@ -44,9 +44,7 @@
 <text x="562" y="541" font-size="14" font-weight="400" fill="#4B5563" >(structured, templatized,</text>
 <text x="562" y="559" font-size="14" font-weight="400" fill="#4B5563" >&lt;500 words)</text>
 <circle cx="550" cy="583" r="2.5" fill="#7A4B00"/>
-<text x="562" y="588" font-size="16" font-weight="400" fill="#1F2937" >Cost metrics</text>
-<circle cx="550" cy="611" r="2.5" fill="#7A4B00"/>
-<text x="562" y="616" font-size="16" font-weight="400" fill="#1F2937" >Test coverage</text>
+<text x="562" y="588" font-size="16" font-weight="400" fill="#1F2937" >Test coverage</text>
 <rect x="758" y="456" width="186" height="216" rx="8" fill="#E6EFFC" stroke="#6C9BE0" stroke-width="1.5"/>
 <text x="776" y="488" font-size="17" font-weight="700" fill="#1F4B8F" >AI scope</text>
 <circle cx="780" cy="517" r="2.5" fill="#1F4B8F"/>

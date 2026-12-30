@@ -71,7 +71,9 @@ function Overview() {
         are built into workflows, following the software factory pattern.
       </p>
 
-      <FactoryGraphic />
+      <div className="lg:mx-auto lg:w-[70%] lg:min-w-[36rem]">
+        <FactoryGraphic />
+      </div>
 
       <h2 className="mt-16 text-section font-medium">Development process</h2>
       <p className="mt-1 max-w-[65ch] text-detail text-quiet">
