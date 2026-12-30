@@ -47,6 +47,17 @@
   --color-component-mark: #b5603c;
   --color-client-mark: #7a5fc4;
 
+  /* Who a part of the review scope graphic belongs to. Only for that graphic. */
+  --color-human-fill: #fdf4d3;
+  --color-human-rule: #ecd993;
+  --color-human-text: #54400a;
+  --color-human-quiet: #75601f;
+  --color-human-mark: #936a00;
+  --color-ai-fill: #def3f1;
+  --color-ai-rule: #afdcd8;
+  --color-ai-text: #124a4a;
+  --color-ai-mark: #0b7a7a;
+
   /* The copied Tremor components use Tailwind's greys: these make them neutral, like the rest. */
   --color-gray-50: #f5f5f5;
   --color-gray-200: #e6e6e6;
@@ -145,7 +156,7 @@
 }
 
 /*
-  Scroll motion for the overview's principles, review scope and steps (DESIGN.md, Motion). Progress follows the
+  Scroll motion for the overview's review scope and steps (DESIGN.md, Motion). Progress follows the
   scroll position, so nothing plays by itself. Everything is in its finished state by default:
   without support for scroll timelines, with reduced motion and in print, nothing is hidden.
   Each view() is inset from the bottom, so its range starts when an item's top edge crosses that
@@ -153,14 +164,8 @@
 */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
-    .scroll-settle,
-    .scroll-step {
-      animation: scroll-settle linear both;
-      animation-timeline: view(block 0px 8%);
-      /* --i is an item's place in its row, so neighbours arrive one after another. */
-      animation-range: entry calc(var(--i, 0) * 4vh) entry calc(var(--i, 0) * 4vh + 14vh);
-    }
-    /* A frame settles, then what is in it: the human scope item by item, then the AI scope. */
+    /* A frame settles, then what is in it: the human scope item by item, then the AI scope. --i is
+       an item's place in that sequence. */
     .scroll-scope {
       view-timeline: --scope block;
       view-timeline-inset: 0px 8%;
@@ -181,6 +186,7 @@
       animation-range: entry-crossing 0% entry-crossing 100%;
     }
     .scroll-step {
+      animation: scroll-settle linear both;
       animation-timeline: view(block 0px 15%);
       animation-range: entry 0px entry 20vh;
     }
