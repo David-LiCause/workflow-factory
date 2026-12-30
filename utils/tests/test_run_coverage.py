@@ -1,13 +1,13 @@
-"""Tests for tests/run_coverage.py: reading the reports, and what a run saves."""
+"""Tests for utils/run_coverage.py: reading the reports, and what a run saves."""
 
 from pathlib import Path
 
 import pytest
 
 from clients.database import Database
-from metrics import store
-from tests import run_coverage
-from tests.run_coverage import CouldNotRun, Measured
+from utils import run_coverage
+from utils.metrics import store
+from utils.run_coverage import CouldNotRun, Measured
 
 JUNIT = (
     '<testsuites><testsuite tests="10" failures="2" errors="1" skipped="3"></testsuite>'

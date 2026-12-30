@@ -1,10 +1,10 @@
-"""Tests for tests/folders.py: finding what to run."""
+"""Tests for utils/folders.py: finding what to run."""
 
 from pathlib import Path
 
 import pytest
 
-from tests import folders
+from utils import folders
 
 
 @pytest.fixture

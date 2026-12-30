@@ -11,10 +11,9 @@ components/   # reusable functions that workflow nodes call, plus metrics.py (Re
 workflows/    # LangGraph workflows built from the components, one package per project
 apps/         # web app: workflow results, component and client catalogs (see apps/README.md)
 standards/    # written standards, templates and conformance tests (see standards/AGENTS.md)
-tests/        # tests of the repo's own tooling, and the scripts behind `make coverage` and `make integration-test`
-evals/        # the script behind `make evals`
-metrics/      # shared code that saves test, eval and workflow results to the metrics database
-supabase/     # Supabase settings and database migrations
+utils/        # the repo's own tooling: the scripts behind `make coverage`, `make integration-test`,
+              #   `make evals` and `make run-workflow`, and metrics/, which saves their results
+infrastructure/  # settings for hosted services: supabase/ (settings and database migrations)
 dev/          # marimo notebooks for querying workflow data (dev/notebooks/)
 data/         # git-ignored: workflow data from local runs (see "Workflow data")
 ```
@@ -174,8 +173,9 @@ component and workflow share a name, give the folder: `name=components/web_resea
 either command lists what it can run.
 
 Each client, component and workflow is measured by its own unit tests only. `make coverage` saves to `data/db/metrics/metrics.db` on your machine. Each merge to `main`, and the
-app's Run tests button, run it in GitHub Actions, which saves to Supabase. The app starts the other three in GitHub Actions too, but nothing runs them automatically. Metrics tables are defined in `metrics/store.py` and in
-`supabase/migrations/`; change both together.
+app's Run tests button, run it in GitHub Actions, which saves to Supabase. The app starts the other three in GitHub Actions too, but nothing runs them automatically. Metrics tables are defined in `utils/metrics/store.py` and in
+`infrastructure/supabase/migrations/`; change both together. Run the Supabase CLI from the root with
+`supabase --workdir infrastructure <command>`.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
 - Every LLM call goes through OpenRouter with one key, `OPENROUTER_API_KEY`. The key's daily limit

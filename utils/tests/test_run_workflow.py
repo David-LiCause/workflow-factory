@@ -1,4 +1,4 @@
-"""Tests for metrics/run_workflow.py: finding workflows, isolating them, and what a run saves."""
+"""Tests for utils/run_workflow.py: finding workflows, isolating them, and what a run saves."""
 
 import sys
 from pathlib import Path
@@ -8,11 +8,13 @@ import pytest
 from pydantic import BaseModel
 
 from components.metrics import Metrics
-from metrics import run_workflow, store
+from utils import run_workflow
+from utils.folders import ROOT
+from utils.metrics import store
 
 
 def test_finds_every_workflow() -> None:
-    folders = {p.parent.relative_to(store.ROOT).as_posix() for p in _readmes()}
+    folders = {p.parent.relative_to(ROOT).as_posix() for p in _readmes()}
     assert set(run_workflow.graphs()) == folders
     assert run_workflow.find_workflow("irl_events_digest") == "workflows/irl-events-digest"
     with pytest.raises(SystemExit, match="irl-events-digest"):
@@ -20,7 +22,7 @@ def test_finds_every_workflow() -> None:
 
 
 def _readmes() -> list[Path]:
-    return sorted((store.ROOT / "workflows").glob("*/README.md"))
+    return sorted((ROOT / "workflows").glob("*/README.md"))
 
 
 def fake_package(monkeypatch: pytest.MonkeyPatch, context_class: type) -> list[BaseModel]:

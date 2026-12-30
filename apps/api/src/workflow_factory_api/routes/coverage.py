@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 
 import clients as clients_pkg
 import components as components_pkg
-from metrics.parts import used_by
+from utils.metrics.dependencies import used_by
 from workflow_factory_api import catalog, github
 from workflow_factory_api.contracts.coverage import (
     CoveragePart,

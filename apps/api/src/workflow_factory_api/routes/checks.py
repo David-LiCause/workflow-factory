@@ -10,7 +10,7 @@ from typing import Annotated, Any
 import sqlalchemy as sa
 from fastapi import APIRouter, Header, HTTPException
 
-from metrics.readme import Metric, lower_is_better, read_section
+from utils.metrics.readme import Metric, lower_is_better, read_section
 from workflow_factory_api import github
 from workflow_factory_api.contracts.checks import Check, CheckReport, CheckRun, MetricResult, Tab
 from workflow_factory_api.contracts.coverage import Kind, TestRun

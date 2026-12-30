@@ -13,8 +13,8 @@ import sys
 from collections.abc import Sequence
 from typing import Any
 
-from metrics.store import WRITE_URL_VAR, open_store, record_run, save_measurements
-from tests.folders import ROOT, check_files, find
+from utils.folders import ROOT, check_files, find
+from utils.metrics.store import WRITE_URL_VAR, open_store, record_run, save_measurements
 
 
 class CasesCrashed(Exception):

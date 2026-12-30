@@ -1,8 +1,8 @@
-"""Tests for metrics/parts.py: finding what a workflow is built from."""
+"""Tests for utils/metrics/dependencies.py: finding what a workflow is built from."""
 
 from pathlib import Path
 
-from metrics.parts import used_by
+from utils.metrics.dependencies import used_by
 
 
 def write(root: Path, files: dict[str, str]) -> None:

@@ -1,12 +1,12 @@
-"""Tests for tests/run_integration.py: the command, the costs, and what a run saves."""
+"""Tests for utils/run_integration.py: the command, the costs, and what a run saves."""
 
 from pathlib import Path
 
 import pytest
 
 from clients.database import Database
-from metrics import store
-from tests import run_integration
+from utils import run_integration
+from utils.metrics import store
 
 JUNIT = """<testsuites><testsuite tests="3" failures="{failed}" errors="0" skipped="0">
 <testcase><properties><property name="cost_usd, easy" value="0"/></properties></testcase>

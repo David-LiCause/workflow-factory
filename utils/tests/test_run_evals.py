@@ -1,4 +1,4 @@
-"""Tests for evals/run_evals.py: averaging eval reports, and what a run saves."""
+"""Tests for utils/run_evals.py: averaging eval reports, and what a run saves."""
 
 import sys
 from pathlib import Path
@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals import run_evals
-from metrics import store
+from utils import run_evals
+from utils.metrics import store
 
 
 def case(score: float, passed: bool, **metrics: float) -> SimpleNamespace:

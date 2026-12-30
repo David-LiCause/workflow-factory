@@ -1,5 +1,5 @@
-"""Coverage routes against temp SQLite files written by `metrics.store`, as `make coverage` does,
-and a fake GitHub."""
+"""Coverage routes against temp SQLite files written by `utils.metrics.store`, as
+`make coverage` does, and a fake GitHub."""
 
 import json
 from datetime import UTC, datetime, timedelta
@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from metrics import store
+from utils.metrics import store
 from workflow_factory_api import github
 from workflow_factory_api.main import app
 from workflow_factory_api.routes import coverage

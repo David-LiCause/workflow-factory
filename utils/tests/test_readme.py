@@ -1,9 +1,9 @@
-"""Tests for metrics/readme.py, and that every README's targets can be read."""
+"""Tests for utils/metrics/readme.py, and that every README's targets can be read."""
 
 import pytest
 
-from metrics.readme import Metric, lower_is_better, read_section
-from tests.folders import ROOT, targets
+from utils.folders import ROOT, targets
+from utils.metrics.readme import Metric, lower_is_better, read_section
 
 README = """# x
 
