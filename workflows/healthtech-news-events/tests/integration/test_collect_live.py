@@ -2,7 +2,7 @@
 only (free), then through the whole workflow with the real model (paid).
 
 They check that it works, not how good the extraction is. They need the local browser
-(`uv run crawl4ai-setup`, once); the second also needs Claude credentials, and fails without them.
+(`uv run crawl4ai-setup`, once); the second also needs OPENROUTER_API_KEY, and fails without it.
 Run: `uv run pytest -m integration workflows/healthtech-news-events`
 """
 
@@ -41,9 +41,7 @@ def test_a_listing_page_loads_and_cleans_to_headlines() -> None:
     assert text.count("](http") >= 5  # several article links survive cleaning
 
 
-def test_runs_from_start_to_finish(
-    tmp_path, require_anthropic_credentials, record_property
-) -> None:
+def test_runs_from_start_to_finish(tmp_path, require_openrouter_key, record_property) -> None:
     fierce = next(s for s in SOURCES if s.name == "fierce")  # the shortest pages, so the cheapest
     source = dataclasses.replace(fierce, pages=fierce.pages[:1])
     context = Context(

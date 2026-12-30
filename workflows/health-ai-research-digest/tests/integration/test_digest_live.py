@@ -2,7 +2,7 @@
 
 Checks that it runs and writes the digest, not output quality (that's what the evals are for).
 Run: `uv run pytest -m integration workflows/health-ai-research-digest`
-Needs Claude credentials; fails without them. Costs well under a cent.
+Needs OPENROUTER_API_KEY; fails without it. Costs well under a cent.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from health_ai_research_digest.digest.graph import graph
 pytestmark = pytest.mark.integration
 
 
-def test_two_papers_live(tmp_path, require_anthropic_credentials, record_property) -> None:
+def test_two_papers_live(tmp_path, require_openrouter_key, record_property) -> None:
     time.sleep(3)  # arXiv allows one request every 3 seconds, and test_arxiv_live.py makes one
     context = Context(
         storage_root=str(tmp_path / "storage"),

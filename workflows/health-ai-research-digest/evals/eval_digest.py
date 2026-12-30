@@ -10,7 +10,7 @@ careful reader could label the other way.
 The feed is saved as the run date's feed, so nothing is fetched; the real model extracts. All the
 papers are one case, so the scores are shares of papers and the time and cost are for one run.
 Run: `make evals name=health-ai-research-digest`
-Needs Claude credentials (`ant auth login`, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """
 
 from __future__ import annotations

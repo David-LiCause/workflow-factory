@@ -146,9 +146,12 @@ Internal (not exported): `Crawl4AIFetcher`, `BrightDataFetcher` (in `backends/`)
   `screenshot_png` stays `None`.
 - **R31** `status` is the target site's status from the `x-brd-status-code` header (falling back
   to the HTTP status). `final_url` equals the requested URL, since redirects are not reported.
-- **R32** An `x-brd-error` header raises `BackendError` that includes `x-brd-error-code`. Any
+- **R32** An unlocker-level error (`x-brd-error`, `x-brd-error-code`) or proxy-level error
+  (`x-brd-err-msg`, `x-brd-err-code`) raises `BackendError` with its code and message. Any other
   non-200 HTTP response (bad key, unknown zone) raises `BackendError` with the status. A target
   4xx/5xx is not an error here: it comes back as a result and R15 decides whether to escalate.
+- **R32a** When the zone has reached its usage limit (code `client_10100`, or an error that says so),
+  the backend raises `BackendUnavailable` naming the limit, so `failures` says why (R4).
 - **R33** Timeouts and connection errors (`httpx.HTTPError`) raise `BackendError`.
 - **R34** Credentials come from `BRIGHTDATA_API_KEY` and `BRIGHTDATA_ZONE`. If either is
   missing, the backend raises `BackendUnavailable` naming both variables, so it is recorded as a

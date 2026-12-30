@@ -2,8 +2,9 @@
 
 Uses the Direct API (`POST https://api.brightdata.com/request`, Bearer auth). The outer HTTP
 response is 200 once the request reaches the unlocker; the target site's real status is in the
-`x-brd-status-code` header, and unlocker-level failures are described by `x-brd-error` and
-`x-brd-error-code`. Docs: https://docs.brightdata.com/products/web-unlocker
+`x-brd-status-code` header. Unlocker-level failures are described by `x-brd-error` and
+`x-brd-error-code`, and proxy-level ones by `x-brd-err-msg` and `x-brd-err-code`.
+Docs: https://docs.brightdata.com/products/web-unlocker
 """
 
 from __future__ import annotations
@@ -26,6 +27,10 @@ ZONE_ENV = "BRIGHTDATA_ZONE"
 # Nominal pay-as-you-go price ($1.50 per 1,000 successful requests). The first 5K requests a
 # month are free, so the real cost is often $0; this is an upper-bound estimate for budgeting.
 COST_PER_REQUEST_USD = 0.0015
+# The zone's own limit, set in the Control Panel. Its error comes without an `x-brd-error` header.
+# https://docs.brightdata.com/proxy-networks/errorCatalog#client_10100
+USAGE_LIMIT_CODE = "client_10100"
+USAGE_LIMIT_TEXT = "reached usage limit"
 
 
 class BrightDataFetcher:
@@ -129,14 +134,25 @@ def _target_status(response: httpx.Response) -> int:
 
 
 def _raise_for_unlocker_error(response: httpx.Response) -> None:
-    """Raise BackendError for auth/validation rejections and unlocker-level failures.
+    """Raise for the zone's usage limit, auth/validation rejections and unlocker-level failures.
 
     Target-site 4xx/5xx statuses are *not* errors here: they come back as a normal result with
     that status, and `validate()` decides whether to escalate.
     """
-    error = response.headers.get("x-brd-error")
-    if error:
-        code = response.headers.get("x-brd-error-code", "unknown")
-        raise BackendError(f"brightdata unlocker error [{code}]: {error}")
-    if response.status_code != 200:  # 401 bad key, 400 unknown zone / invalid URL, ...
-        raise BackendError(f"brightdata HTTP {response.status_code}: {response.text[:200]}")
+    headers = response.headers
+    code = headers.get("x-brd-error-code") or headers.get("x-brd-err-code")
+    error = headers.get("x-brd-error") or headers.get("x-brd-err-msg")
+    rejected = response.status_code != 200  # 401 bad key, 403 unknown zone, 400 invalid URL, ...
+    # A 200 response's text is the page itself, so it is never searched for an error.
+    message = error or (response.text[:200] if rejected else "")
+    if code == USAGE_LIMIT_CODE or USAGE_LIMIT_TEXT in message.lower():
+        raise BackendUnavailable(
+            f"Bright Data's usage limit is reached for the zone in {ZONE_ENV}. "
+            "See https://brightdata.com/cp/zones"
+        )
+    if error or code:
+        raise BackendError(
+            f"brightdata unlocker error [{code or 'unknown'}]: {error or 'no message'}"
+        )
+    if rejected:
+        raise BackendError(f"brightdata HTTP {response.status_code}: {message}")

@@ -37,7 +37,7 @@ Each folder under `workflows/` and `apps/` is a uv workspace member with its own
 | Client | What it does | Extra |
 | --- | --- | --- |
 | [`database`](clients/database/README.md) | Store and read Pydantic rows in a SQL database: SQLite now, Postgres later by changing the URL | `db` |
-| [`llm`](clients/llm/README.md) | Claude, OpenAI or Gemini: text, structured and web-search replies | `llm`, `openai`, `gemini` |
+| [`llm`](clients/llm/README.md) | Claude, OpenAI, Gemini and other models, through OpenRouter: text, structured and web-search replies | `llm` |
 | [`storage`](clients/storage/README.md) | Read, write and list files under one root: local path now, `s3://` / `gs://` later | `storage` |
 
 ### Components
@@ -157,7 +157,7 @@ uv run ruff check . && uv run ruff format .
 | --- | --- | --- | --- |
 | Unit | `{components,clients}/<name>/tests/unit/` | By default | Nothing: fakes, temp files, local SQLite |
 | Integration | `{components,clients,workflows}/<name>/tests/integration/` | Only with `-m integration` | Real services and keys from `.env` |
-| Evals | `{components,workflows}/<name>/evals/` | By hand | Claude credentials; each run costs money |
+| Evals | `{components,workflows}/<name>/evals/` | By hand | `OPENROUTER_API_KEY`; each run costs money |
 
 ```bash
 uv run pytest                                      # unit only (default)
@@ -178,9 +178,12 @@ app's Run tests button, run it in GitHub Actions, which saves to Supabase. The a
 `supabase/migrations/`; change both together.
 
 - Copy the root `.env.example` to `.env` (workspace root) and fill in what you need.
-- `ANTHROPIC_API_KEY` is optional locally: if you are signed in with `ant auth login`, the
-  Anthropic SDK uses that sign-in. Set the key for unattended runs (CI or cloud jobs). Claude tests
-  use the `require_anthropic_credentials` fixture, which **fails** if neither is available.
+- Every LLM call goes through OpenRouter with one key, `OPENROUTER_API_KEY`. The key's daily limit
+  caps LLM spending for the whole project. When it's reached, calls raise `BudgetExceededError`: stop,
+  don't retry. It resets at midnight UTC. Tests that call an LLM use the `require_openrouter_key`
+  fixture, which **fails** without the key.
+- Spending limits for every paid service, and what to do when one is reached:
+  [`docs/cost-controls.md`](docs/cost-controls.md).
 - Other integration tests call `require_env("VAR")` (from `conftest.py`), which **fails** the test
   when a variable is missing, so an unrun test is visible.
 - Use dedicated test resources, unique names or prefixes per run, and clean up afterwards.

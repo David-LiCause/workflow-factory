@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from clients.llm import ClaudeError
+from clients.llm import LLMError
 from clients.llm.tests.mock_llm import MockLLM
 from health_ai_research_digest import context as context_module
 from health_ai_research_digest.context import Context
@@ -140,7 +140,7 @@ def test_records_metrics_for_every_extraction(context, llm):
     assert sum(m.llm_calls for m in state["metrics"]) == 3
 
 
-CUT_OFF = ClaudeError("Claude's reply was cut off at max_tokens; raise max_tokens or chunk less")
+CUT_OFF = LLMError("The reply was cut off at max_tokens; raise max_tokens or send less at once")
 
 
 def test_paper_whose_reply_is_cut_off_goes_to_review(context, llm):

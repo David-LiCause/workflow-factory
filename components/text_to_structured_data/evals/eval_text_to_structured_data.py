@@ -5,7 +5,7 @@ The articles and answers are in ``articles.py``, and the matching rules in ``sco
 Run all of them, or name the ones to run (e.g. ``deal_disney award_epscor``):
 ``uv run --with pydantic-evals python -m
 components.text_to_structured_data.evals.eval_text_to_structured_data [name ...]``
-Needs Claude credentials (``ant auth login``, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from components.text_to_structured_data.evals.scoring import (
     rows_found,
 )
 
-MODEL = "claude-haiku-5-5"
+MODEL = "anthropic/claude-haiku-5.5"
 
 
 def _rows(ctx: EvaluatorContext) -> tuple:

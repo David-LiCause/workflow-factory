@@ -6,9 +6,10 @@ requires_integration_tests: true  # talks to an API, website or database
 
 ## Description
 
-Claude (through the Anthropic Messages API), OpenAI models (through the Responses API) or Gemini
-models (through the Gemini Developer API): plain text replies, structured replies validated against a Pydantic model, and answers from a web search
-with their sources. Components that need a model take it as a keyword-only `llm: LLM` parameter.
+Claude, OpenAI, Gemini and other models, all through [OpenRouter](https://openrouter.ai) with one API
+key: plain text replies, structured replies validated against a Pydantic model, and answers from a
+web search with their sources. The key's spending limit caps the cost of every call. Components that
+need a model take it as a keyword-only `llm: LLM` parameter.
 
 ## Use cases
 
@@ -22,17 +23,17 @@ with their sources. Components that need a model take it as a keyword-only `llm:
 ## Class
 
 ```python
-LLM(model="claude-haiku-5-5", *, api_key=None, max_tokens=16000, client=None)
+LLM(model="anthropic/claude-haiku-5.5", *, api_key=None, max_tokens=16000, client=None)
 ```
 
 ### Parameters
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `model` | text | `claude-haiku-5-5` | The model to use. Add `openai:` or `gemini:` in front for those providers; no prefix means Claude. |
-| `api_key` | text | optional | The provider's API key. Left out, its env var or sign-in is used. |
+| `model` | text | `anthropic/claude-haiku-5.5` | The model to use, by its name on openrouter.ai/models. |
+| `api_key` | text | optional | The OpenRouter API key. Left out, `OPENROUTER_API_KEY` is used. |
 | `max_tokens` | number | `16000` | The longest reply allowed, in tokens. |
-| `client` | any object | optional | A ready-made provider client, for tests. |
+| `client` | any object | optional | A ready-made OpenAI SDK client, for tests. |
 
 ### Methods
 
@@ -57,7 +58,7 @@ class Capital(BaseModel):
     capital: str
 
 
-llm = LLM("claude-haiku-5-5")
+llm = LLM("anthropic/claude-haiku-5.5")
 llm.complete([Message(role="user", content="Capital of France? One word.")]).content
 # 'Paris'
 llm.complete_structured([Message(role="user", content="Capital of Japan?")], Capital)
@@ -66,20 +67,18 @@ llm.complete_structured([Message(role="user", content="Capital of Japan?")], Cap
 
 ## Integration tests
 
-- **Replies as text and structured data:** asks Claude, OpenAI and Gemini simple questions. Passes
-  when each answers correctly in both forms.
+- **Replies as text and structured data:** asks Claude, OpenAI and Gemini models simple questions.
+  Passes when each answers correctly in both forms.
 - **Searches the web:** asks each one a question that needs a search. Passes when the answer is
   right and has sources.
 - **Counts usage:** passes when every call reports its tokens and cost.
 
-**Disabled for now:** the OpenAI and Gemini tests, because their keys aren't set up. Only Claude is
-tested.
-
 ## Limitations
 
-- Costs are estimates, not a bill. A model with no known price is counted as $0, with a warning.
-- A reply that is refused or cut off raises an error, and can still be billed.
-- If a provider fails, it doesn't fall back to another one.
-- Web search differs by provider. Gemini can't filter sites or enforce the search limit, and its search
-  cost can be underestimated. OpenAI and Gemini don't return the text they quote.
+- If OpenRouter is down, every call fails. There is no fallback, because it would bypass the limit.
+- The spending limit can be passed slightly: calls that are already running are charged when they
+  finish.
+- A reply that is refused or cut off raises an error, and is still charged.
+- Web search uses a beta feature of OpenRouter, so it may change. Only Claude quotes its sources;
+  other models only link them, and only if the prompt asks for links.
 - Web pages are untrusted and can mislead the model. Keep secrets and private data out of searches.

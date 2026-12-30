@@ -7,7 +7,7 @@ cases that failed or that a change affects.
 Run all cases, or name the ones to run (e.g. ``eiffel_tower acadia_1919``):
 ``uv run --with pydantic-evals python -m
 components.web_research.evals.eval_web_research [name ...]``
-Needs Claude credentials (``ant auth login``, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 from clients.llm import LLM
 from components.web_research import WebResearchInput, WebResearchOutput, web_research
 
-MODEL = "claude-haiku-5-5"
+MODEL = "anthropic/claude-haiku-5.5"
 MAX_SEARCHES = 3
 
 

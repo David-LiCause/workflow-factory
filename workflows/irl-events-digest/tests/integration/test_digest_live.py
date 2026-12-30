@@ -2,7 +2,7 @@
 
 Checks the contract (it runs, the source is read, calls are reported), not output quality.
 Run: `uv run pytest -m integration workflows/irl-events-digest`
-Needs the local browser and Claude credentials; fails without them.
+Needs the local browser and OPENROUTER_API_KEY; fails without them.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from irl_events_digest.digest.sources import SOURCES
 pytestmark = pytest.mark.integration
 
 
-def test_one_source_live(tmp_path, require_anthropic_credentials, record_property) -> None:
+def test_one_source_live(tmp_path, require_openrouter_key, record_property) -> None:
     source = next(s for s in SOURCES if s.name == "mit_open_learning")
     context = Context(
         storage_root=str(tmp_path / "storage"),

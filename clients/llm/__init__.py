@@ -1,8 +1,8 @@
-"""Claude, OpenAI or Gemini models: text, structured and web-search replies. See ``README.md``."""
+"""Claude, OpenAI, Gemini and other models, through OpenRouter. See ``README.md``."""
 
 from clients.llm.llm import LLM, Message, Usage
 from clients.llm.types import (
-    ClaudeError,
+    BudgetExceededError,
     LLMError,
     SearchError,
     SearchResult,
@@ -12,7 +12,7 @@ from clients.llm.types import (
 
 __all__ = [
     "LLM",
-    "ClaudeError",
+    "BudgetExceededError",
     "LLMError",
     "Message",
     "SearchError",

@@ -85,7 +85,7 @@ graph TD;
 | --- | --- | --- |
 | `send_email` | `True` | Emails the digest. When off, it is only saved |
 | `use_unlocker` | `False` | Uses Bright Data (paid) when a page is blocked, except on sites that refuse automated requests |
-| `model` | `claude-haiku-5-5` | Claude model that extracts the events |
+| `model` | `anthropic/claude-haiku-5.5` | Claude model that extracts the events |
 
 ## Workflow output
 

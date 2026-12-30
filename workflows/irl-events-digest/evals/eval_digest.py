@@ -4,7 +4,7 @@ The calendars and their known answers are in ``calendars.py``, and how a saved e
 a known one is in ``scoring.py``. Each page is saved as that source's page for the run date, so
 nothing is fetched; the real model extracts.
 Run: `uv run --with pydantic-evals python workflows/irl-events-digest/evals/eval_digest.py`
-Needs Claude credentials (`ant auth login`, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """
 
 from __future__ import annotations

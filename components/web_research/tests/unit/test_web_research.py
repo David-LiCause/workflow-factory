@@ -5,7 +5,14 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from clients.llm import ClaudeError, SearchError, SearchResult, Source, WebSearchUnsupportedError
+from clients.llm import (
+    BudgetExceededError,
+    LLMError,
+    SearchError,
+    SearchResult,
+    Source,
+    WebSearchUnsupportedError,
+)
 from clients.llm.tests.mock_llm import MockLLM
 from components.web_research import WebResearchInput, web_research
 
@@ -70,14 +77,19 @@ def test_sourced_answer_survives_a_partial_failure() -> None:
 
 
 def test_declined_or_unfinished_research_is_reported_with_its_cost() -> None:
-    result, _ = research(ClaudeError("Claude declined the request"))
+    result, _ = research(LLMError("The model declined the request"))
     assert not result.output.found
     assert "declined" in result.output.failure
     assert result.metrics.cost_usd == pytest.approx(0.05)
 
 
 @pytest.mark.parametrize(
-    "error", [RuntimeError("bad credentials"), WebSearchUnsupportedError("turned off")]
+    "error",
+    [
+        RuntimeError("bad credentials"),
+        WebSearchUnsupportedError("no tools"),
+        BudgetExceededError("limit reached"),
+    ],
 )
 def test_unexpected_errors_raise(error: RuntimeError) -> None:
     with pytest.raises(type(error)):

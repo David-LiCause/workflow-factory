@@ -4,9 +4,8 @@
 # Separate from metrics.yml, so merges never use the paid keys. The logs are public.
 #
 # Secrets, in the `metrics` environment, which only main can use: METRICS_WRITE_DATABASE_URL,
-# ANTHROPIC_API_KEY, BRIGHTDATA_API_KEY, BRIGHTDATA_ZONE and SEC_USER_AGENT. These are only for tests
-# that are disabled for now: SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT (email_sender),
-# OPENAI_API_KEY and GEMINI_API_KEY (llm).
+# OPENROUTER_API_KEY, BRIGHTDATA_API_KEY, BRIGHTDATA_ZONE and SEC_USER_AGENT. These are only for tests
+# that are disabled for now: SMTP_USERNAME, SMTP_PASSWORD and TEST_EMAIL_RECIPIENT (email_sender).
 name: Paid checks
 # The app finds a run by this title (apps/api, github.py). Change both together.
 run-name: "${{ inputs.check }}: ${{ inputs.name }}"
@@ -27,7 +26,7 @@ on:
 permissions:
   contents: read
 
-# One run at a time, and the rest wait: together they go over Claude's limit on simultaneous requests.
+# One run at a time, and the rest wait: together they could go over the limit on simultaneous LLM requests.
 concurrency:
   group: paid-checks
   queue: max # without this, a new run cancels the one that is waiting
@@ -64,9 +63,7 @@ jobs:
           CHECK: ${{ inputs.check }}
           TARGET: ${{ inputs.name }}
           METRICS_WRITE_DATABASE_URL: ${{ secrets.METRICS_WRITE_DATABASE_URL }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           BRIGHTDATA_API_KEY: ${{ secrets.BRIGHTDATA_API_KEY }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

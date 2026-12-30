@@ -4,15 +4,10 @@ Details for using and changing this client. Start with [`README.md`](README.md).
 
 ## Dependencies
 
-- **Install:** `uv sync --extra llm` for Claude, `uv sync --extra openai` for OpenAI,
-  `uv sync --extra gemini` for Gemini
-- **Packages:** `anthropic` (`llm` extra), `openai` (`openai` extra) or `google-genai` and `httpx`
-  (`gemini` extra), each with `genai-prices`, `pydantic` and `python-dotenv`
-- **Env vars and services:** the Claude API. Credentials, in order: `api_key=...`,
-  `ANTHROPIC_API_KEY` (in the environment or `.env`), `ANTHROPIC_AUTH_TOKEN`, or the active
-  `ant auth login` profile. For `openai:` models, the OpenAI API and `api_key=...` or
-  `OPENAI_API_KEY`. For `gemini:` models, the Gemini Developer API and `api_key=...` or
-  `GEMINI_API_KEY`. Prices are downloaded from `genai-prices.pydantic.dev`.
+- **Install:** `uv sync --extra llm`
+- **Packages:** `openai`, `pydantic`, `python-dotenv`
+- **Env vars and services:** the OpenRouter API, with `api_key=...` or `OPENROUTER_API_KEY` (in the
+  environment or `.env`)
 
 ## Using it in LangGraph
 
@@ -30,7 +25,7 @@ from clients.llm.llm import DEFAULT_MODEL
 
 
 class Context(BaseModel):
-    model: str = Field(DEFAULT_MODEL, description="Claude model used by every node")
+    model: str = Field(DEFAULT_MODEL, description="Model used by every node")
 
     @cached_property
     def llm(self) -> LLM:
@@ -54,35 +49,29 @@ def summarize(state: State, runtime: Runtime[Context]) -> dict:
   usage.input_tokens, usage.output_tokens, usage.cost_usd
   ```
 
-- Costs are estimates from the community-maintained prices of
-  [`genai-prices`](https://github.com/pydantic/genai-prices), not a bill. Without a `client=`, the
-  latest prices are downloaded in the background; until then, or if that fails, the prices shipped
-  with the package are used. A model it doesn't know counts tokens, with cost 0 and a warning.
-### Choosing a provider
+- `cost_usd` is what OpenRouter says it charged, with search fees. A reply with no cost counts as 0,
+  with a warning.
 
-The model name picks the provider, so switching is one setting and callers don't change.
+### Models
 
-| Model name | Provider | Install | Key |
-| --- | --- | --- | --- |
-| No prefix, e.g. `claude-haiku-5-5` (default) | Claude | `uv sync --extra llm` | `ANTHROPIC_API_KEY` or `ant auth login` |
-| `openai:<model>`, e.g. `openai:gpt-6-luna` | OpenAI | `uv sync --extra openai` | `OPENAI_API_KEY` |
-| `gemini:<model>`, e.g. `gemini:gemini-3.1-flash-lite` | Gemini | `uv sync --extra gemini` | `GEMINI_API_KEY` |
+Use a model's name on [openrouter.ai/models](https://openrouter.ai/models), such as
+`anthropic/claude-haiku-5.5` (the default), `openai/gpt-5.6-luna` or `google/gemini-3.1-flash-lite`.
+Switching is one setting, and callers don't change. A name with no `/` raises `ValueError`.
 
-Any other prefix raises `ValueError`. There is no fallback from one provider to another.
+- **Hosts:** Claude calls only go to Anthropic itself, not to copies on other clouds. For other models,
+  OpenRouter chooses a host that supports everything in the request.
+- **Structured replies** use strict mode, so every field is required in the reply. Claude doesn't
+  enforce limits such as `ge` and `le`, so the client also writes them in the field descriptions, as
+  Anthropic's own SDK does. The reply is always validated.
 
-| Supports | Claude | OpenAI | Gemini |
-| --- | --- | --- | --- |
-| Text and structured replies | Yes | Yes (strict mode, so some schemas, such as free-form `dict` fields, are rejected) | Yes (Gemini ignores JSON Schema keywords it doesn't support; the reply is still validated) |
-| Web search | Yes | Yes | Yes |
-| Domain filters | Yes | Yes | **No:** `allowed_domains` or `blocked_domains` raises `ValueError` |
-| What `max_searches` caps | Searches; page fetches have their own limit | Searches, page opens and in-page finds together | **Nothing:** it is only asked for in the prompt; going over adds to `warnings` |
-| `searches` | Every search that ran | Every search call | **May be low:** only the queries Gemini reports |
-| `Source.url` and `title` | The page's | The page's | The page's URL where Google's redirect resolves, else the redirect; the title is often just the domain |
-| `Source.quoted_text` | The quoted page text | Empty: OpenAI cites a page without quoting it | Empty: Gemini cites a page without quoting it |
-| Refusal or cut-off reply raises | `ClaudeError` | `LLMError` | `LLMError` |
+### Spending limit
 
-Catch `LLMError` to handle all three. `web_research` catches only `ClaudeError`, so on OpenAI or
-Gemini a refusal or cut-off reply raises out of it instead of returning `found=False`.
+The limit is set on the API key in OpenRouter's settings, not here. When the limit or the credits are
+used up, calls raise `BudgetExceededError`. **Let it stop the run.** It isn't an `LLMError`, so code that
+skips one bad item doesn't skip it too. If you catch `Exception`, re-raise it.
+
+OpenRouter can also refuse a call because too many are running for the credits left. That passes, so
+it stays the SDK's `APIStatusError` (402).
 
 ### Web search
 
@@ -94,44 +83,33 @@ result = llm.search(
     allowed_domains=None,  # or blocked_domains, not both
     usage=usage,
 )
-result.answer, result.sources, result.searches, result.errors, result.warnings
+result.answer, result.sources, result.searches, result.errors
 ```
 
-- Claude uses Anthropic's web search tool, and web fetch to open pages it finds: up to 5 pages a
-  call and about 20,000 tokens of each. A paused turn is resumed up to 5 times, then raises
-  `ClaudeError`. `max_searches` holds for the whole call.
-- **Cost:** $10 per 1,000 searches plus tokens, both in `usage.cost_usd`. Pages and search results
-  count as input tokens, so a search costs much more in tokens than a plain reply. Failed
+- It uses OpenRouter's web search and web fetch tools (in beta). The model can open up to 5 pages a
+  call, and sees about 20,000 tokens of each.
+
+  | | Claude | Other models |
+  | --- | --- | --- |
+  | Search and fetch engines | Anthropic's own | Exa, and OpenRouter's own fetch |
+  | `sources` | Pages the answer quotes, and opened pages it links | Pages the answer links |
+  | `Source.quoted_text` | The quoted text; empty for a page that is only linked | Empty |
+
+- **Other models don't use their own search tools,** because those can ignore `max_searches` or the
+  site filters. Ask for links in the prompt, or the answer may have no sources.
+- An answer with no `sources` is not backed by the web.
+- **Cost:** about $0.01 a search, plus tokens. Pages and search results count as input tokens. Failed
   searches aren't charged or counted.
-- **Sources** are what the answer quotes. An answer with no `sources` is not backed by the web.
-- A failed search or page fetch is listed in `errors`; it doesn't raise. A model that can't search,
-  or an organization with web search turned off, raises `WebSearchUnsupportedError`.
+- A failed search or page fetch is listed in `errors`; it doesn't raise. A model that can't use tools
+  raises `WebSearchUnsupportedError`.
 - **Web pages are untrusted.** Tell the model in your system message not to follow instructions in
   them, and don't send secrets or private data in a search call: a page could try to make the
   model leak them through a search or fetch.
-- **OpenAI** uses its `web_search` tool. A search call is billed once, however many queries it
-  holds, and `searches` counts those calls. Opening a page isn't counted or charged a fee.
-- **Gemini** uses [Grounding with Google Search](https://ai.google.dev/gemini-api/docs/google-search).
-  - It may return no grounding details even when it searched. The answer then has no `sources`
-    (treat it as unsourced), and `searches` is 0.
-  - **Cost:** Gemini 3 and newer charge $14 per 1,000 search queries, older models $35 per 1,000
-    prompts that searched. `cost_usd` counts the full price, ignoring the monthly free allowance.
-    The API doesn't report how many queries were billed, only those behind the cited sources, so
-    **the search fee can be underestimated**. Check Google Cloud Billing for the real number.
-  - To resolve a source's URL, the client asks Google's redirector where it points (one request a
-    source). It never requests the page itself.
-  - Google's [terms](https://ai.google.dev/gemini-api/terms#grounding-with-google-search) set rules
-    for showing grounded results to users, such as displaying Search Suggestions, which this client
-    doesn't return. Read them before showing results in an app.
-- **Adding a provider:** add its prefix in `_choose_provider` (`llm.py`), write an adapter like
-  `openai_provider.py` that returns the neutral types in `types.py`, and choose it in `LLM`'s
-  methods. Callers don't change.
 
 ### Other notes
 
 - `model` is kept on the client (`llm.model`) for logging and cache keys.
-- `client=` takes a ready-made client of the model's provider, for tests; normally leave it out.
-- OpenAI requests are sent with `store=False`, so the replies aren't kept for retrieval.
+- `client=` takes a ready-made OpenAI SDK client, for tests; normally leave it out.
 - Unit tests of code that uses an `LLM` pass `MockLLM` from
   `clients.llm.tests.mock_llm`: scripted replies, no API key.
 
@@ -143,7 +121,7 @@ result.answer, result.sources, result.searches, result.errors, result.warnings
 class LLM:
     def __init__(
         self,
-        model: str = "claude-haiku-5-5",
+        model: str = "anthropic/claude-haiku-5.5",
         *,
         api_key: str | None = None,
         max_tokens: int = 16000,
@@ -168,22 +146,17 @@ class LLM:
     ) -> SearchResult: ...
 ```
 
-Claude (the default), or an OpenAI or Gemini model, chosen by the model name.
+Claude, OpenAI, Gemini and other models, all through OpenRouter.
 
-``"openai:<model>"`` uses the OpenAI Responses API and ``"gemini:<model>"`` the Gemini
-Developer API; a name without a prefix is Claude, through the Anthropic Messages API.
-``.env`` is loaded first if present. Claude credentials are resolved by the Anthropic SDK, in
-order: ``api_key`` (if you pass one), ``ANTHROPIC_API_KEY``, ``ANTHROPIC_AUTH_TOKEN``, the
-active ``ant auth login`` profile. So a key is optional on a machine signed in with ``ant``;
-set ``ANTHROPIC_API_KEY`` for unattended runs (CI, cloud jobs). OpenAI needs ``api_key`` or
-``OPENAI_API_KEY``, and Gemini ``api_key`` or ``GEMINI_API_KEY``. Retries and timeouts are
-the SDK's defaults.
+One API key and one spending limit cover every model. The key is ``api_key``, or
+``OPENROUTER_API_KEY`` from the environment or ``.env``. When the limit is reached, calls
+raise ``BudgetExceededError``. Retries and timeouts are the OpenAI SDK's defaults.
 
 | Method | Description |
 | --- | --- |
 | `complete()` | Answer ``messages`` with a text reply from the assistant. The call's tokens and cost are added to ``usage``, if given. |
 | `complete_structured()` | Answer ``messages`` with an instance of the Pydantic model ``schema``. The call's tokens and cost are added to ``usage``, if given. |
-| `search()` | Answer ``messages`` by searching the web, with the sources of the answer. At most ``max_searches`` searches are run. ``allowed_domains`` or ``blocked_domains`` (not both) limit the sites. Gemini can't enforce the limit (going over it adds to ``warnings``) or filter domains (``ValueError``). Failed searches are returned in ``errors``, not raised. The call's tokens, searches and cost are added to ``usage``, if given. |
+| `search()` | Answer ``messages`` by searching the web, with the sources of the answer. At most ``max_searches`` searches are run. ``allowed_domains`` or ``blocked_domains`` (not both) limit the sites. Failed searches are returned in ``errors``, not raised. The call's tokens, searches and cost are added to ``usage``, if given. |
 
 **`Message`**
 
@@ -197,17 +170,16 @@ the SDK's defaults.
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tool` | `Literal['web_search', 'web_fetch']` | required | What failed. |
-| `code` | `str` | required | The provider's error code, e.g. 'unavailable'. |
+| `code` | `str` | required | OpenRouter's reason, e.g. 'url_not_accessible'. |
 
 **`SearchResult`**
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `answer` | `str` | `''` | The answer text. |
-| `sources` | `list[Source]` | `[]` | What the answer quotes. Empty if nothing. |
+| `sources` | `list[Source]` | `[]` | The pages the answer quotes or links. Empty if none. |
 | `searches` | `int` (>= 0) | `0` | Searches that ran; failed ones aren't counted. |
 | `errors` | `list[SearchError]` | `[]` | Searches and page fetches that failed. |
-| `warnings` | `list[str]` | `[]` | Limits the provider didn't keep. |
 
 **`Source`**
 
@@ -215,7 +187,7 @@ the SDK's defaults.
 | --- | --- | --- | --- |
 | `url` | `str` | required | The page's address. |
 | `title` | `str` | `''` | The page's title. |
-| `quoted_text` | `str` | `''` | The text the answer quotes from the page. Empty with OpenAI and Gemini. |
+| `quoted_text` | `str` | `''` | The text the answer quotes. Empty if the answer only links the page. |
 
 **`Usage`**
 
@@ -224,12 +196,12 @@ the SDK's defaults.
 | `input_tokens` | `int` (>= 0) | `0` | Input tokens. |
 | `output_tokens` | `int` (>= 0) | `0` | Output tokens, including thinking. |
 | `searches` | `int` (>= 0) | `0` | Web searches that ran and were billed. |
-| `cost_usd` | `float` (>= 0) | `0.0` | Estimated cost in USD, with search fees. |
+| `cost_usd` | `float` (>= 0) | `0.0` | What OpenRouter charged, in USD. |
 
 | Error | Raised when |
 | --- | --- |
-| `ClaudeError` | Claude declined or could not finish the request. |
-| `LLMError` | The model declined or could not finish the request, or the provider isn't set up. |
-| `WebSearchUnsupportedError` | The model or provider can't search the web, or web search is turned off. |
+| `BudgetExceededError` | The OpenRouter spending limit or credits are used up. Stop: trying again won't help. |
+| `LLMError` | The model declined or could not finish the request, or no API key is set. |
+| `WebSearchUnsupportedError` | The model can't search the web. |
 
 <!-- interface:end -->

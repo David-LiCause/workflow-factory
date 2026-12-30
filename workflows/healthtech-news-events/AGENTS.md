@@ -13,8 +13,8 @@ Details for running and changing this workflow. Start with [`README.md`](README.
 uv run python -m healthtech_news_events.collect   # from the workspace root
 ```
 
-Needs the local browser (`uv run crawl4ai-setup`, once) and Claude credentials
-(`ANTHROPIC_API_KEY` or an `ant auth login` sign-in). `use_unlocker` also needs the Bright Data
+Needs the local browser (`uv run crawl4ai-setup`, once) and
+`OPENROUTER_API_KEY`. `use_unlocker` also needs the Bright Data
 settings in [`web_scraper`](../../components/web_scraper/README.md).
 
 To change a setting, set it in LangGraph Studio, or pass `Context(...)` to `graph.invoke`; the
@@ -51,7 +51,7 @@ fetches or API calls. To fetch a page again, delete its file in
 | --- | --- | --- | --- |
 | `storage_root` | `str` | computed | Local path or bucket URL for page snapshots and the extraction cache. Default: $HEALTHTECH_NEWS_EVENTS_STORAGE_ROOT, else data/storage/healthtech-news-events. |
 | `database_url` | `str` | computed | SQLAlchemy URL for the events and review_queue tables. Default: $HEALTHTECH_NEWS_EVENTS_DATABASE_URL, else sqlite:///data/db/healthtech-news-events/events.db. |
-| `model` | `str` | `'claude-haiku-5-5'` | Claude model used for extraction |
+| `model` | `str` | `'anthropic/claude-haiku-5.5'` | Claude model used for extraction |
 | `run_date` | `date` | computed | Date recorded on rows and snapshots. Default: today. |
 | `use_unlocker` | `bool` | `False` | Fall back to Bright Data when a page is blocked (paid; off by default) |
 

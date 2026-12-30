@@ -5,10 +5,10 @@ Details for using and changing this component. Start with [`README.md`](README.m
 ## Dependencies
 
 - **Install:** `uv sync --extra llm`
-- **Packages:** `anthropic`, `genai-prices`, `pydantic`, `python-dotenv`
+- **Packages:** `openai`, `pydantic`, `python-dotenv`
 - **Components:** none (uses the `llm` client, `clients.llm`)
-- **Env vars and services:** the Claude API. `LLM` reads `ANTHROPIC_API_KEY` from the
-  environment or a git-ignored `.env` (copy `.env.example`), or uses an `ant auth login` profile.
+- **Env vars and services:** OpenRouter. `LLM` reads `OPENROUTER_API_KEY` from the
+  environment or a git-ignored `.env` (copy `.env.example`).
 
 ## Using it in LangGraph
 

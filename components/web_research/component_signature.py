@@ -44,6 +44,6 @@ class WebResearchOutput(BaseModel):
     found: bool = Field(description="Whether the web gave a sourced answer.")
     answer: str = Field("", description="The answer; empty when not found.")
     sources: list[Source] = Field(
-        [], description="The pages the answer quotes: url, title and quoted_text."
+        [], description="The pages the answer quotes or links: url, title and quoted_text."
     )
     failure: str | None = Field(None, description="Why there is no answer; None when found.")

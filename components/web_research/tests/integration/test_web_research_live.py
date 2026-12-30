@@ -2,7 +2,7 @@
 
 It checks the contract, not output quality.
 Run, from the component folder: ``uv run pytest -m integration tests/integration``
-Needs Claude credentials (``ant auth login``, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from components.web_research import WebResearchInput, web_research
 pytestmark = pytest.mark.integration
 
 
-def test_answers_with_sources(require_anthropic_credentials: None, record_property) -> None:
+def test_answers_with_sources(require_openrouter_key: None, record_property) -> None:
     question = WebResearchInput(
         question="What year did the Eiffel Tower open to the public?", max_searches=1
     )

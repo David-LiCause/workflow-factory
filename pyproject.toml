@@ -30,20 +30,6 @@ db = [
     "sqlalchemy>=2.1.9",
 ]
 llm = [
-    "anthropic>=2.14.0",
-    "genai-prices>=0.4.1",
-    "pydantic>=2.14.4",
-    "python-dotenv>=1.2.4",
-]
-gemini = [
-    "genai-prices>=0.4.1",
-    "google-genai>=3.12.0",
-    "httpx>=0.28.1",
-    "pydantic>=2.14.4",
-    "python-dotenv>=1.2.4",
-]
-openai = [
-    "genai-prices>=0.4.1",
     "openai>=3.59.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
@@ -109,5 +95,5 @@ dev = [
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",
-    "workflow-factory[db,fda,gemini,llm,openai,scraper,sec,storage]",
+    "workflow-factory[db,fda,llm,scraper,sec,storage]",
 ]

@@ -14,8 +14,8 @@ uv run python -m irl_events_digest.digest             # from the workspace root:
 uv run python -m irl_events_digest.digest --no-send   # save only
 ```
 
-Needs the local browser (`uv run crawl4ai-setup`, once) and Claude credentials
-(`ANTHROPIC_API_KEY` or an `ant auth login` sign-in). `use_unlocker` also needs the Bright Data
+Needs the local browser (`uv run crawl4ai-setup`, once) and
+`OPENROUTER_API_KEY`. `use_unlocker` also needs the Bright Data
 settings in [`web_scraper`](../../components/web_scraper/README.md).
 
 To email the digest, set these in `.env`:
@@ -72,7 +72,7 @@ command above uses the defaults, apart from `--no-send`.
 | --- | --- | --- | --- |
 | `storage_root` | `str` | computed | Local path or bucket URL for saved pages and the extraction cache. Default: $IRL_EVENTS_DIGEST_STORAGE_ROOT, else data/storage/irl-events-digest. |
 | `database_url` | `str` | computed | SQLAlchemy URL for the events and review_queue tables. Default: $IRL_EVENTS_DIGEST_DATABASE_URL, else sqlite:///data/db/irl-events-digest/events.db. |
-| `model` | `str` | `'claude-haiku-5-5'` | Claude model used for extraction |
+| `model` | `str` | `'anthropic/claude-haiku-5.5'` | Claude model used for extraction |
 | `run_date` | `date` | computed | First day of the 7-day window. Default: today in America/New_York. |
 | `use_unlocker` | `bool` | `False` | Fall back to Bright Data when a page is blocked (paid; off by default). Never used for sources that refuse automated requests. |
 | `send_email` | `bool` | `True` | Email the digest to $IRL_EVENTS_DIGEST_RECIPIENT; skipped when that is not set. Either way it is saved. |
