@@ -16,6 +16,7 @@ from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.pool import NullPool
 
 from clients.database.database import normalize_url
 from workflow_factory_api.contracts.workflows import ColumnInfo, TableInfo
@@ -52,8 +53,14 @@ def _engine(url: str) -> Engine:
     if backend == "postgresql":
         return sa.create_engine(
             parsed,
-            connect_args={"options": "-c default_transaction_read_only=on", "connect_timeout": 10},
-            pool_pre_ping=True,  # hosted databases drop idle connections
+            connect_args={
+                "options": "-c default_transaction_read_only=on",
+                "connect_timeout": 10,
+                "prepare_threshold": None,  # Supabase's transaction pooler can't keep them
+            },
+            # Close each connection after use. Vercel pauses idle copies of the app, and any
+            # connections they kept would use up Supabase's limit.
+            poolclass=NullPool,
         )
     raise UnsupportedDatabaseError(f"Read-only access isn't set up for {backend!r} databases")
 
