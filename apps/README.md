@@ -30,7 +30,8 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 
 ## What's built
 
-- **Main page (`/`):** the overview, then the lists. The sidebar links to its sections (`/#workflows`),
+- **Main page (`/`):** the overview (description, graphic, core principles, how it works), then
+  the lists. The sidebar links to its sections (`/#workflows`),
   with the lists grouped under Library;
   `/workflows`, `/components` and `/clients` redirect to them. The overview's graphic isn't made yet:
   its space shows only in local development (`OverviewGraphic` in `web/src/pages/home/HomePage.tsx`).

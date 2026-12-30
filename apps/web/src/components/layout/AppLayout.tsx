@@ -45,7 +45,7 @@ function NavLink({ item, current }: { item: NavItem; current: boolean }) {
 function Logo() {
   return (
     <Link to="/" className="text-name font-medium whitespace-nowrap text-ink no-underline">
-      workflow-factory
+      Workflow Factory
     </Link>
   )
 }

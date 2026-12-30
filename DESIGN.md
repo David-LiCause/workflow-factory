@@ -198,9 +198,9 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 - **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the main page.
 
 **Main page.** The app's landing page, top to bottom:
-1. Overview: a plain headline, a short paragraph and the core ideas. The tone is first person and matter-of-fact, not a sales pitch.
+1. Overview: the name as the headline, with a description of one or two short sentences. The tone is plain and matter-of-fact, not a sales pitch.
 2. A full-width graphic, still to be made.
-3. How it works: the process in the root README, in three steps.
+3. Core principles, then How it works, both from the root README. They share one style: a section title, an intro line and a thin rule above the content.
 4. Workflows, Workflow components and Workflow clients, each a grid of record cards.
 
 ## Elevation & Depth

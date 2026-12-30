@@ -27,22 +27,22 @@ export default function HomePage() {
 }
 
 // The overview's text follows the root README: change both together.
-const ideas = [
+const principles = [
   {
     title: "Consistent architecture",
     text: "Every workflow is built the same way, from reusable components and clients.",
   },
   {
     title: "Clear review boundaries",
-    text: "There is a clear separation between the parts of the codebase that need human review and the parts that don't.",
+    text: "There is a clear separation between the parts of the codebase that require human review and the parts that don't.",
   },
   {
     title: "Narrow scope for human review",
-    text: "Review is kept to what is needed to maintain the codebase: product intent, eval metrics, cost metrics and test coverage.",
+    text: "Human review is narrowly scoped to the minimum amount of information required to maintain the codebase.",
   },
   {
     title: "Strict conformance tests",
-    text: "CI/CD checks that each change follows the intended project structure, to avoid drift.",
+    text: "Conformance tests are applied through CI/CD checks to ensure that code changes adhere to the intended project structure and avoid drift.",
   },
 ]
 
@@ -80,24 +80,29 @@ const steps = [
 function Overview() {
   return (
     <section id="overview" tabIndex={-1} aria-labelledby="page-title" className={anchor}>
-      <h1 id="page-title" className="max-w-[24ch] text-headline font-medium text-balance sm:text-hero">
-        Personal software factory for building LangGraph workflows
+      <h1 id="page-title" className="text-headline font-medium sm:text-hero">
+        Workflow Factory
       </h1>
-      <p className="mt-6 max-w-[65ch] text-name text-quiet">
-        I'm building this to have my own software factory for LangGraph workflows. I define what to
-        build and review the results, and AI builds and maintains the code and tests. A core challenge
-        is deciding where human review is needed, so the setup is based on four ideas.
+      <p className="mt-4 max-w-[65ch] text-name text-quiet">
+        A personal software factory for building LangGraph workflows. Reusable components and clients
+        are built into workflows, following the software factory pattern.
       </p>
-      <dl className="mt-8 grid max-w-4xl gap-x-8 gap-y-5 sm:grid-cols-2">
-        {ideas.map((idea) => (
-          <div key={idea.title}>
-            <dt className="text-name font-medium">{idea.title}</dt>
-            <dd className="mt-1 text-detail text-quiet">{idea.text}</dd>
+
+      <OverviewGraphic />
+
+      <h2 className="mt-16 text-section font-medium">Core principles</h2>
+      <p className="mt-1 max-w-[65ch] text-detail text-quiet">
+        This repo includes an opinionated pattern for creating a software factory, based on the
+        following principles.
+      </p>
+      <dl className="mt-5 grid gap-x-8 gap-y-6 border-t border-rule pt-5 sm:grid-cols-2">
+        {principles.map((principle) => (
+          <div key={principle.title}>
+            <dt className="text-name font-medium">{principle.title}</dt>
+            <dd className="mt-1 max-w-[65ch] text-detail text-quiet">{principle.text}</dd>
           </div>
         ))}
       </dl>
-
-      <OverviewGraphic />
 
       <h2 className="mt-16 text-section font-medium">How it works</h2>
       <p className="mt-1 max-w-[65ch] text-detail text-quiet">
