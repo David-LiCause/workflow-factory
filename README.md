@@ -1,24 +1,27 @@
-
 # Workflow Factory
+
+Live site: [workflow-factory.davidlicause.com](https://workflow-factory.davidlicause.com)
 
 Reusable pattern to set up a software factory for building LangGraph workflows. 
 
 A core challenge in moving to a software factory pattern is deciding where human review is needed in the development process. This repo includes an opinionated pattern for creating a software factory for building LangGraph workflows, based on the following principles:
- - Consistent architecture: Every workflow is built the same way, from reusable components and clients.
- - Clear review boundaries: There is a clear separation between the parts of the codebase that require human review and the parts that don't.
- - Narrow scope for human review: Human review is narrowly scoped to the minimum amount of information required to maintain the codebase.
- - Strict conformance tests: Conformance tests are applied through CI/CD checks to ensure that code changes adhere to the intended project structure and avoid drift.
+
+- Consistent architecture: Every workflow is built the same way, from reusable components and clients.
+- Clear review boundaries: There is a clear separation between the parts of the codebase that require human review and the parts that don't.
+- Narrow scope for human review: Human review is narrowly scoped to the minimum amount of information required to maintain the codebase.
+- Strict conformance tests: Conformance tests are applied through CI/CD checks to ensure that code changes adhere to the intended project structure and avoid drift.
 
 ## Workflow Architecture: Overview
 
 Each LangGraph workflow in this repo is structured as follows:
- - Workflows: Lightweight orchestration layer that defines the graph (state, nodes and edges) and any workflow-specific logic, and calls components and clients for everything else.
- - Components: Modular, reusable components containing the logic for a single node in the workflow, structured as Python functions.
- - Clients: Modular, reusable clients that connect to outside systems, such as LLMs or databases, structured as Python classes.
+
+- Workflows: Lightweight orchestration layer that defines the graph (state, nodes and edges) and any workflow-specific logic, and calls components and clients for everything else.
+- Components: Modular, reusable components containing the logic for a single node in the workflow, structured as Python functions.
+- Clients: Modular, reusable clients that connect to outside systems, such as LLMs or databases, structured as Python classes.
 
 ## Workflow Architecture: Boundary for Human Review
 
-Every workflow, component and client has a clear boundary for human review. The scope of human review is kept intentionally narrow, and focused on alignment of product intent, eval metrics, cost metrics, and test coverage. The code and tests within each workflow/component/client are built and maintained by AI. 
+Every workflow, component and client has a clear boundary for human review. The scope of human review is kept intentionally narrow, and focused on alignment of product intent, eval metrics, cost metrics, and test coverage. The code and tests within each workflow/component/client are built and maintained by AI.
 
 ![Human vs AI scope](docs/images/human-vs-ai-scope.svg)
 
