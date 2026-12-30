@@ -15,6 +15,18 @@ uv run pytest apps/api          # API tests
 npm --prefix apps/web run build # typecheck + build
 ```
 
+## Hosting
+
+Vercel hosts the app as one site, set up in `vercel.json` at the repo root:
+
+- **`web`:** the built React app. Paths that aren't files open `index.html`, so links to a page work.
+- **`api`:** everything under `/api/`, run from source by `api/vercel_app.py`. Its install leaves out
+  `crawl4ai`, because Vercel allows 225 MB when the install command is custom. Files the API doesn't
+  read are left out too. Keep `evals/`: the API looks there to choose a component's cost results.
+
+The hosted app is read-only. Its only setting is `METRICS_DATABASE_URL`, with the read-only
+`metrics_reader` login. Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
+
 ## What's built
 
 - **Workflows tab:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
