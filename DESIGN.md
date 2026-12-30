@@ -1,299 +1,257 @@
 ---
-name: workflow-factory
-description: "A workbench over your own repo, laid out like a listings site: a rail of records, one big heading, a strip of cells, ruled rows."
+name: Workflow Factory
+description: Near-white pages, black text and thin borders, with one pale tint for each type of thing.
 colors:
-  ground: "#ffffff"
-  surface: "#f4f4f4"
-  ink: "#000000"
-  quiet: "#555555"
-  rule: "#e6e6e6"
-  link: "#1f35ff"
-  accent: "#ffef3b"
-  on-accent: "#000000"
-  danger: "#b00020"
-  warn: "#8a5a00"
-  chart-grey: "#737373"
+  ground: "#FCFCFC"
+  panel: "#FFFFFF"
+  surface: "#F5F5F5"
+  border: "rgb(10 10 10 / 0.1)"
+  ink: "#171717"
+  quiet: "#6B6B6B"
+  headline-grey: "#8A8A8A"
+  workflow-fill: "#EAF1FD"
+  workflow-border: "#CFDFF7"
+  workflow-text: "#163F6B"
+  workflow-quiet: "#4A6A8F"
+  workflow-mark: "#2F6DB5"
+  component-fill: "#FCEBE1"
+  component-border: "#F2D2BF"
+  component-text: "#5D2A1A"
+  component-quiet: "#8A5A48"
+  component-mark: "#B5603C"
+  client-fill: "#F0ECFB"
+  client-border: "#DAD1F3"
+  client-text: "#40307A"
+  client-quiet: "#6A5C99"
+  client-mark: "#7A5FC4"
+  status-pass: "#15803D"
+  status-attention: "#B45309"
+  status-fail: "#B91C1C"
 typography:
-  display:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "56px"
-    fontWeight: 800
-    lineHeight: "56px"
-    letterSpacing: "-0.04em"
-  section:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+  hero:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "48px"
+    fontWeight: 500
+    lineHeight: "48px"
+    letterSpacing: "-1.2px"
+  section-headline:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "36px"
+    fontWeight: 500
+    lineHeight: "40px"
+    letterSpacing: "-0.9px"
+  page-title:
+    fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "28px"
-    fontWeight: 800
-    lineHeight: "32px"
-    letterSpacing: "-0.02em"
-  figure:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "26px"
-    fontWeight: 800
-    lineHeight: "32px"
-    fontFeature: "tnum"
-  logo:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "24px"
-    fontWeight: 800
-    lineHeight: "30px"
-    letterSpacing: "-0.03em"
-  name:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "20px"
-    fontWeight: 800
-    lineHeight: "26px"
-    letterSpacing: "-0.015em"
-  lede:
-    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontWeight: 500
+    lineHeight: "36px"
+    letterSpacing: "-0.5px"
+  section-title:
+    fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "18px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: "28px"
+  metric-value:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 500
+    lineHeight: "32px"
+    letterSpacing: "-0.5px"
+    fontFeature: "'tnum' 1"
   body:
-    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "15px"
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: "22px"
-  fact:
-    fontFamily: "Geist Mono, ui-monospace, monospace"
-    fontSize: "13px"
+    lineHeight: "24px"
+  body-app:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
-  label:
-    fontFamily: "Geist Mono, ui-monospace, monospace"
-    fontSize: "12px"
-    fontWeight: 400
-    lineHeight: "16px"
-    letterSpacing: "0.08em"
+  code:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
 rounded:
-  tag: "2px"
-  code: "3px"
-  row: "6px"
-  box: "8px"
-  pill: "9999px"
+  control: "8px"
+  card: "12px"
 spacing:
-  cell-y: "12px"
-  cell-x: "14px"
-  rail-stack: "36px"
-  section-top: "56px"
-  gutter: "56px"
-  rail-gap: "64px"
-  rail: "248px"
+  card-gap: "16px"
+  card-padding: "20px"
+  card-padding-wide: "24px"
+  section-app: "48px"
+  section-overview: "96px"
 components:
-  rail-item:
-    backgroundColor: "{colors.ground}"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.panel}"
+    rounded: "{rounded.control}"
+  button-secondary:
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.row}"
-    padding: "8px"
-  rail-item-hover:
+    rounded: "{rounded.control}"
+  button-secondary-hover:
     backgroundColor: "{colors.surface}"
-  rail-item-current:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-  strip-cell:
-    backgroundColor: "{colors.ground}"
+  metric-card-workflow:
+    backgroundColor: "{colors.workflow-fill}"
+    textColor: "{colors.workflow-text}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  metric-card-component:
+    backgroundColor: "{colors.component-fill}"
+    textColor: "{colors.component-text}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  metric-card-client:
+    backgroundColor: "{colors.client-fill}"
+    textColor: "{colors.client-text}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  record-card:
+    backgroundColor: "{colors.panel}"
     textColor: "{colors.ink}"
-    typography: "{typography.figure}"
-    padding: "12px 14px"
-    width: "128px"
-  strip-cell-hover:
-    backgroundColor: "{colors.surface}"
-  strip-cell-chosen:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-  tag:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    typography: "{typography.label}"
-    rounded: "{rounded.tag}"
-    padding: "1px 6px"
-  nav-tab-current:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    rounded: "{rounded.tag}"
-    padding: "0 4px"
-  search-input:
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  sidebar-item-current:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.box}"
-    height: "44px"
-    padding: "0 16px 0 42px"
-  callout:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.quiet}"
-    rounded: "{rounded.box}"
-    padding: "16px"
-  text-button:
-    textColor: "{colors.link}"
-  text-button-disabled:
-    textColor: "{colors.quiet}"
+    rounded: "{rounded.control}"
 ---
 
-# Design System: workflow-factory
+# Design System: Workflow Factory
+
+<!-- Target design, agreed before implementation. The app's code does not match it yet. Do not take colors, type or components from the old UI. Once the restyle is built, re-run /impeccable document to record what shipped. -->
 
 ## Overview
 
-**Creative North Star: "The Listings Board"**
+Workflow Factory looks like a well-made report: near-white pages, black text, thin borders and lots of space. Color is rare and always means something. The design works first for a hiring manager who is skimming, so headings are clear, key numbers come first and decoration is minimal.
 
-The workbench reads like a classified-listings site whose listings happen to be your own workflows and components. A rail of records runs down the left; the chosen record gets one very large heading with its count at the right, a mono line of facts beneath it, a sentence of description, and then sections, each opened by an extrabold heading over a 2px black rule. Below the rule, things are either a strip of cells (figures, or choices) or ruled rows. Nothing is boxed for the sake of being boxed.
+[Evidence](https://evidence.dev/) is the main reference. When this file doesn't cover something, follow Evidence's look, but not its sales-page layout. The tinted metric cards come from [Steep](https://steep.app/), without its serif headlines, line illustrations or large soft corners. Full-width visuals come from [Wattenberger 2019](https://2019.wattenberger.com/).
 
-The page is white and the type is black. One saturated yellow does a single job: it marks what is chosen or flagged (the current tab, the chosen rail row, the chosen strip cell, a tag, the active search match, the graph's start and end, selected text). Link blue is reserved for links and focus. Grey is a soft surface for the few things that are genuinely a box (the search field, call-outs, the graph's backdrop, code) and a quiet colour for secondary text. The app is light only.
+This is a replacement for the app's earlier indigo style, not an adjustment of it. The app's pages, tabs and functions stay; its old look carries no weight.
 
-The world was pinned by the user from a music-listings redesign and adapted for an operating workbench: headings moved to Hanken Grotesk (the pinned source's grotesk read too much like a band site; Geist was tried and rejected as overused), the mono small-caps labels were kept, the strip of cells now carries KPI figures, the table chooser and the Info/Evals switch, the rail lists records rather than filters, and the kicker the source put above headings was dropped in favour of a fact line below. It refuses the SaaS dashboard shell: boxed KPI tiles, cards inside cards, sidebar chrome, tinted panels.
-
-**Key Characteristics:**
-- White ground, black ink, one yellow for "chosen", one blue for "link".
-- Hanken Grotesk extrabold with tight negative tracking for every heading and figure; system sans for reading; Geist Mono for labels, facts, code and component names.
-- Structure from rules, not boxes: 2px black under section headings, 1px #e6e6e6 between rows.
-- One reusable strip-of-cells pattern for figures and for choices.
-- Flat; the only shadow belongs to the search menu, which floats.
+**Key characteristics:**
+- Near-white pages with white panels and 1px borders
+- One sans family at medium weight, with two-tone large headlines
+- Three pale tints, one each for workflows, components and clients
+- Ink, not a brand color, for buttons, links and focus rings
+- Flat, still pages; light only
 
 ## Colors
 
-A black-and-white page with one loud yellow and one electric blue, each with a single meaning.
-
-### Primary
-- **Marker Yellow** (accent): the only fill that says "this one". The chosen rail row, the chosen strip cell, the current header tab label, tags, the active search match, the graph's start and end nodes, and `::selection`. Type on it is always On-Accent black.
-
-### Secondary
-- **Signal Blue** (link): links (always underlined, 3px offset), text buttons, and the 2px focus outline. Never a fill, never decoration.
+A neutral base, with three tints that identify types.
 
 ### Neutral
-- **Paper White** (ground): the page and the floating search menu.
-- **Bench Grey** (surface): the search fields, call-outs and notices, the graph's backdrop, inline and block code, and row/cell hover.
-- **Ink Black** (ink): headings, names, body text, icons, the 2px section rule and table-header rule.
-- **Pencil Grey** (quiet): secondary lines, labels, placeholders, asides, breadcrumb separators.
-- **Hairline** (rule): row rules, strip cell dividers, the header's and footer's edges, the search menu border.
-- **Tremor's gray ramp** is reset to pure neutral (zero chroma) in `index.css`, so copied Tremor tables and charts match these roles.
-- **Chart Grey** (chart-grey, Tremor's gray-500): the third chart series only; it clears 3:1 against white where gray-400 did not.
+
+- **Ground:** page background.
+- **Panel:** cards, tables and panels.
+- **Surface:** hover, the selected menu item and code.
+- **Border:** all thin borders on white or near-white.
+- **Ink:** text, main buttons, links, the current tab and focus rings. Links in running text are underlined.
+- **Quiet:** secondary text.
+- **Headline grey:** the second line of large headlines only. Its contrast is about 3.4:1, so never use it for body copy.
+
+### Types
+
+Each type has a fill, border, text, quiet text and chart mark color.
+
+- **Workflows:** blue.
+- **Components:** peach.
+- **Clients:** violet.
+
+Use tints on metric cards, type tags, type icons and the first series in a chart. Do not tint page backgrounds, the sidebar, tables, docs or buttons. The mark colors are for chart shapes and icons, not text.
 
 ### Status
-- **Alarm Red** (danger): error text and a failing eval.
-- **Ochre** (warn): a dashboard widget whose table or file couldn't load.
+
+- **Pass**, **needs attention** and **fail** are for text and small icons, never card fills.
+- Always include a word, such as "missed".
+- On a tinted card, color only the status icon and set the word in that type's text color. The pass and attention colors fall just below 4.5:1 on the tints.
 
 ### Named Rules
-**The One Meaning Rule.** Yellow means chosen or flagged and nothing else; blue means link or focus and nothing else. Never use yellow as a highlight colour for emphasis, a background for a section, or a chart series.
 
-**The Roles Not Shades Rule.** Pages use the named roles (`ground`, `surface`, `ink`, `quiet`, `rule`, `link`, `accent`), never raw hex or Tailwind palette steps. A restyle is an edit to the `@theme` block. The one sanctioned exception is the Mermaid theme, which needs literal values and mirrors the roles.
+**The One Type Rule.** A page about one type uses only that type's tint. The tints appear together only where types are listed together, such as the Overview page.
 
-**The Ink-First Chart Rule.** Chart series go ink, then link blue, then Chart Grey (gray-500). No rainbow categorical palette, and no series lighter than gray-500.
+**The Never Color Alone Rule.** Every tint or status color comes with a name, word or icon that says the same thing.
 
 ## Typography
 
-**Display Font:** Hanken Grotesk (with system-ui)
-**Body Font:** the system sans (system-ui, -apple-system, Segoe UI)
-**Label/Mono Font:** Geist Mono (with ui-monospace)
-
-Both families are self-hosted woff2 files in `public/fonts`; no page calls a font host.
-
-**Character:** A heavy, tightly tracked grotesk does all the shouting, the native system face does the reading, and a small mono in spaced capitals labels and annotates. The contrast between 800-weight headings and plain 15px body is the hierarchy; there is no mid-weight display tier.
+**Font:** Inter for headings and text, self-hosted by the app. **Code:** the system monospace font, for code, paths and commit facts only.
 
 ### Hierarchy
-- **Display** (800, 56px/56px, -0.04em; 36px/40px below `sm`): the record's name, once per page. A component's name sets in the mono face here.
-- **Section** (800, 28px/32px, -0.02em): section headings (Dashboard, Tables, Graph, README, Signatures, SPEC), always over the 2px rule.
-- **Figure** (800, 26px/32px, tabular): the value inside a strip cell.
-- **Logo** (800, 24px/30px, -0.03em): the `workflow-factory` wordmark in the header.
-- **Name** (800, 20px/26px, -0.015em): widget titles on the dashboard, notice titles, Markdown h2.
-- **Lede** (400, 18px/28px, max 52ch): the record's one-sentence description under the fact line.
-- **Body** (400, 15px/22px, max 60ch for prose): table cells, Markdown, signatures' docs, quiet and error lines.
-- **Fact** (Geist Mono 400, 13px/20px, quiet): the line of facts under the heading, signatures, code blocks, Markdown widget sources.
-- **Label** (Geist Mono 400, 12px/16px, 0.08em, uppercase, quiet): rail list labels, strip cell labels, table column headers, search menu kinds.
+
+- **Hero:** the Overview page's main headline.
+- **Section headline:** section headings on the Overview page.
+- **Page title:** the title of each working page in the app.
+- **Section title:** headings within a working page.
+- **Metric value:** the large number on a metric card, in tabular figures.
+- **Body:** running text on the Overview page.
+- **Body app:** text, tables and controls on working pages.
 
 ### Named Rules
-**The Facts Below Rule.** Nothing sits above a heading. Context about a record (its folder, its graph id, its extra) goes in the mono fact line directly below it.
 
-**The Mono Means Code Rule.** Component names, package paths, signatures and code set in Geist Mono; workflow names and prose do not.
+**The Medium Weight Rule.** Headlines are weight 500, never bolder. Size and space create the hierarchy.
+
+**The Two-Tone Rule.** Large headlines (hero and section headline) have a first line in ink and a second in headline grey. Smaller titles are ink only.
 
 ## Layout
 
-A full-width page with 56px side gutters on large screens (32px from `sm`, 16px on mobile). Below the header, a 248px rail sits left of the content with a 64px gap; below `lg` the rail's list stacks above the content and its call-out moves below the content, so the record's heading stays near the top. The header's wordmark column matches the rail's width so the search field starts over the content column.
+- **App structure:** a sidebar with Overview, Workflows, Components and Clients, in that order.
+- **List pages:** record cards in a grid.
+- **Detail pages:** metric cards in the page's type color, above plain white tables.
+- **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the Overview page.
 
-Inside the content: breadcrumbs, then the display heading with its count right-aligned on the baseline, then the fact line (12px below), the lede (16px below), and sections at 56px intervals. The first viewport at 1440x900 shows the heading, the description and the first section's strip.
+**Overview page.** The app's landing page. Its starting layout, top to bottom:
+1. A two-tone headline with one line of text below.
+2. A row of metric cards in the three type colors, using real numbers only.
+3. A full-width visual, such as a workflow graph, in a white bordered panel.
+4. Three cards linking to Workflows, Components and Clients.
 
-Strips are a two-column grid of cells below `sm` (hairlines between and under cells) and a single row from `sm` up, where cells grow equally from a 128px minimum and the row scrolls sideways if they don't fit. Data tables scroll sideways (pinning a lead column when the table has one, and fading the right edge while columns are hidden), truncate long cells with the full text on hover, and use tabular figures. The record's description holds a 52ch measure; other prose holds 60ch.
+Its wording and numbers are undecided.
 
 ## Elevation & Depth
 
-The system is flat. Depth comes from rules and the grey surface, not from shadows. The one exception is the search results menu, which floats over the page and carries a soft ambient shadow and a hairline border.
+Flat. Borders and small changes in background separate things. Cards have no shadow. Only things that float, such as menus and tooltips, have a light shadow.
 
-### Shadow Vocabulary
-- **Menu float** (`box-shadow: 0 12px 32px rgb(0 0 0 / 0.12)`): only on the search results menu.
-
-### Named Rules
-**The Rules Not Boxes Rule.** Group with a rule, not a container. A section is a heading over a 2px ink rule; a list is rows divided by 1px hairlines; a strip is cells divided by hairlines between a top rule and a bottom hairline. Grey boxes are only for inputs, call-outs, notices, code and the graph.
+**Motion:** sections on the Overview page fade in gently, once, as they scroll into view. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Turn fades off when reduced motion is set.
 
 ## Shapes
 
-Mostly square. 8px corners on the few real boxes (search fields, the search menu, call-outs, notices, the graph backdrop, code blocks); 6px on the rail's row highlight; 3px on inline code; 2px on tags and the current tab's yellow label. Strip cells and table rows are square-cornered and edge-to-edge. Icons are Remix line icons as SVG.
+- **Corners:** 12px on cards and panels, 8px on inputs, buttons and menu items.
+- **Borders:** 1px. Grey on white panels, and the type's border color on tinted cards.
 
 ## Components
 
-### Header
-- **Style:** a hairline under it; the wordmark at left in the logo style; the search field fills the middle; the two tabs (Workflows, Components) sit at the right as a line icon over a small label.
-- **States:** the current tab's label sits on a 2px-cornered yellow chip; others turn link blue on hover. Below `sm` the labels hide, the current tab's icon sits on a 4px-cornered yellow chip instead, and the search field drops to its own row.
-
-### Search field and menu
-- **Style:** 44px tall, Bench Grey fill, 8px corners, an ink search icon inset left, Pencil Grey placeholder. The table browser uses a 40px version at 15px.
-- **Focus:** a 2px ink outline (the global focus ring elsewhere is 2px Signal Blue, 2px offset).
-- **Menu:** white, hairline border, 8px corners, the menu float shadow; each match shows its kind in a mono label column and its name over a quiet detail line; the active match is on yellow. An empty match states what wasn't found.
-
-### Rail list
-- **Style:** a mono label, then records as rows divided by hairlines; 15px names, an optional mono count at the right.
-- **States:** hover is Bench Grey; the current record is on yellow, semibold, with a 6px highlight that bleeds 8px past the column.
-- **Foot:** an optional call-out below the list on wide screens (grey, 8px corners, a bold Hanken title and quiet text); below `lg` it follows the content instead.
-
-### Page heading
-The display-size name with its count at the right (the count's number in semibold), the mono fact line below it, then the lede. Breadcrumbs above it use link-blue underlined crumbs and a quiet slash.
-
-### Strip of cells (signature)
-- **Style:** equal cells (two columns below `sm`, one row from `sm` up); each holds a mono label, a figure, and a 12px detail line. A 2px ink rule above (omitted when it sits directly under a section's own rule) and a hairline below; hairlines between cells.
-- **Uses:** a dashboard's KPI figures (static), a workflow's table chooser (buttons, `aria-pressed`), a component's Info/Evals switch (links, so the view is in the URL).
-- **States:** interactive cells hover to Bench Grey; the chosen cell is on yellow with its label and detail in black.
-
-### Section
-An extrabold section-size heading with an optional quiet aside at the right on the same baseline, 16px of space, then the 2px ink rule and the content.
-
-### Data table
-- **Header:** mono label-style column names in Pencil Grey over an ink rule.
-- **Rows:** 15px, tabular figures, 10px vertical padding, hairline below each, Bench Grey on hover; long cells truncate with a tooltip.
-- **Lead column:** in the table browser, the column that names a row is the first match of `title`, then `name`, then any `*_id`, then `id`. When one is found it moves to the front, sticks to the left on a white ground and sets semibold, so the row's identity stays in view while the table scrolls sideways. With no match, no column is pinned or bold. Dashboard table widgets have no lead column.
-- **Right-edge fade:** while columns are hidden to the right, a 48px gradient from transparent ground to ground covers the table's right edge; it disappears once the table is scrolled to the end.
-- **Paging:** "Previous page" / "Next page" as text buttons at the right; a semibold range over the total sits beside the search field.
-
-### Tags
-Mono 12px on yellow with 2px corners, used for a component's extra and a passing eval.
-
-### Text buttons
-Actions that read as links: Signal Blue, underlined, underline drops on hover; disabled turns Pencil Grey with no underline. Used for "Show the whole README", paging. There is no filled button in the system.
-
-### Notices and text states
-- **Notice:** a grey 8px box with a name-size title and a quiet 15px line; used for unbuilt views.
-- **Quiet / error / warn lines:** a single 15px line in Pencil Grey, Alarm Red (`role="alert"`) or Ochre, with 12px vertical padding.
-
-### Markdown
-READMEs, SPECs and digests render in body size with Hanken headings (24px h1, name-size h2, 17px bold h3), a 60ch measure, grey code blocks, mono uppercase table headers over an ink rule, and hairline-ruled blockquotes. Long documents show a first part cut between blocks with a text button to expand. Relative repo links render as semibold text, since the app doesn't serve those files.
-
-### Charts and graph
-Tremor bar charts in ink, then link blue, then Chart Grey; legends only for more than one series. A Markdown widget's source path sits as a right-aligned mono aside (13px, quiet) on the widget's heading row. The Mermaid graph draws white nodes with 1.5px black borders and grey edges on the Bench Grey backdrop, with the start and end nodes on yellow.
+- **Metric card:** tinted fill and border. A label at the top, a large value, then one line of detail in the type's quiet color.
+- **Record card:** one workflow, component or client. White with a grey border, a small tinted icon, a name and a short description. The border darkens on hover.
+- **Table:** no outer box or stripes. Quiet header text, thin lines between rows, and numbers right-aligned in tabular figures.
+- **Tabs:** plain text, with an ink underline on the current tab.
+- **Buttons:** the main action is ink with white text. Others are white with a thin border. One main button per view.
+- **Sidebar item:** the current item has a surface background and ink text, with no color.
+- **Charts:** the page's type mark color first, then ink, then grey. Light gridlines, and direct labels instead of a legend where they fit.
+- **Workflow graph:** white nodes with thin grey borders. The start and end nodes use the workflow blue.
+- **Focus:** every interactive element shows a clear ink focus ring.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** mark exactly one chosen thing per group with the yellow accent and black type on it.
-- **Do** open every section with a section-size Hanken heading over a 2px ink rule.
-- **Do** reuse the strip of cells for any row of figures or any small set of mutually exclusive views.
-- **Do** put record context in the mono fact line below the heading.
-- **Do** use the named colour roles from `@theme` and the named type sizes (`text-display`, `text-section`, `text-name`, `text-logo`, `text-detail`, `text-label`); they are registered as font sizes with tailwind-merge in `lib/utils.ts`, so add any new size there too or a later colour class will drop it.
-- **Do** underline links in Signal Blue and keep the 2px blue focus ring.
-- **Do** keep the record's description to 52ch, other prose to 60ch, and tables to tabular figures.
+
+- **Do** put the key numbers near the top of the page.
+- **Do** use the same tint for a type everywhere it appears.
+- **Do** show missing or missed results plainly, with a word.
+- **Do** keep all text at 4.5:1 contrast or better, except headline grey on large headlines.
 
 ### Don't:
-- **Don't** put a kicker, eyebrow or small label above a heading.
-- **Don't** box KPI figures as tiles or cards; they go in a strip.
-- **Don't** nest cards in cards or tint panels to group content; use rules.
-- **Don't** use yellow for emphasis or as a chart colour, or blue for anything that isn't a link or focus.
-- **Don't** add a dark theme or `dark:` styles; the app is light only.
-- **Don't** use raw hex or Tailwind palette steps (`blue-500`, `gray-600`) in pages.
-- **Don't** add shadows to static surfaces; only floating menus get the menu float.
-- **Don't** add filled buttons; actions are text buttons or strip cells.
+
+- **Don't** use indigo, or any type tint, for buttons, links or navigation.
+- **Don't** use gradients anywhere in the app.
+- **Don't** use shadows on cards, or hover effects that lift or grow.
+- **Don't** use serif headlines, extra-bold type or decorative illustrations.
+- **Don't** add a dark theme.
+
+## Starting values to check
+
+These are accepted for the first build but should be checked on real pages, then adjusted here:
+
+- The three type hues and the neutral colors
+- Status colors
+- Page title, section title, metric value and body text sizes
+- Corner sizes and spacing
+- The Overview page's layout
