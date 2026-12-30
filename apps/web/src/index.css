@@ -47,17 +47,6 @@
   --color-component-mark: #b5603c;
   --color-client-mark: #7a5fc4;
 
-  /* Who a part of the review scope graphic belongs to. Only for that graphic. */
-  --color-human-fill: #fdf4d3;
-  --color-human-rule: #ecd993;
-  --color-human-text: #54400a;
-  --color-human-quiet: #75601f;
-  --color-human-mark: #936a00;
-  --color-ai-fill: #def3f1;
-  --color-ai-rule: #afdcd8;
-  --color-ai-text: #124a4a;
-  --color-ai-mark: #0b7a7a;
-
   /* The copied Tremor components use Tailwind's greys: these make them neutral, like the rest. */
   --color-gray-50: #f5f5f5;
   --color-gray-200: #e6e6e6;
@@ -159,24 +148,46 @@
   Scroll motion for the overview's review scope and steps (DESIGN.md, Motion). Progress follows the
   scroll position, so nothing plays by itself. Everything is in its finished state by default:
   without support for scroll timelines, with reduced motion and in print, nothing is hidden.
-  Each view() is inset from the bottom, so its range starts when an item's top edge crosses that
+  A step's view() is inset from the bottom, so its range starts when its top edge crosses that
   height in the window.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
-    /* A frame settles, then what is in it: the human scope item by item, then the AI scope. --i is
-       an item's place in that sequence. */
+    /* The review scope graphic builds up in order: each part starts --at (its frame's place in the
+       graphic) plus --i beats after the timeline starts, as a share of the window's height. From sm
+       up the whole graphic is one timeline, so Workflow is complete before the frames under it
+       start. On phones the frames are stacked and too tall for that, so each has its own. */
     .scroll-scope {
       view-timeline: --scope block;
-      view-timeline-inset: 0px 8%;
-      animation: scroll-settle linear both;
+    }
+    .scroll-scope-frame {
+      --at: 25vh;
+    }
+    .scroll-scope-frame + .scroll-scope-frame {
+      --at: 55vh;
+    }
+    @media (width < 40rem) {
+      .scroll-scope-frame,
+      .scroll-scope-frame + .scroll-scope-frame {
+        --at: 25vh;
+        view-timeline: --scope block;
+      }
+    }
+    .scroll-scope-part,
+    .scroll-scope-item,
+    .scroll-scope-arrow {
+      --start: calc(var(--at) + var(--i, 0) * 3.5vh);
+      animation: scroll-settle ease-out both;
       animation-timeline: --scope;
-      animation-range: entry 0px entry 14vh;
+      animation-range: entry var(--start) entry calc(var(--start) + 6vh);
     }
     .scroll-scope-item {
-      animation: scroll-settle-small linear both;
-      animation-timeline: --scope;
-      animation-range: entry calc(var(--i) * 4vh + 12vh) entry calc(var(--i) * 4vh + 19vh);
+      animation-name: scroll-slide;
+    }
+    /* Rises out of its clipped box, so it draws from the lower frame up to Workflow. */
+    .scroll-scope-arrow {
+      --start: calc(var(--at) - 4vh);
+      animation-name: scroll-draw-up;
     }
     /* The line's tip stays 65% of the way down the window; a step is in place when it arrives. */
     .scroll-line {
@@ -203,10 +214,15 @@
     transform: translateY(20px);
   }
 }
-@keyframes scroll-settle-small {
+@keyframes scroll-slide {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(-16px);
+  }
+}
+@keyframes scroll-draw-up {
+  from {
+    transform: translateY(100%);
   }
 }
 @keyframes scroll-line {
