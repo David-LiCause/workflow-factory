@@ -9,8 +9,9 @@ import { inlineMarkdown } from "@/pages/components/ComponentDocs"
 import { ComponentIndex } from "@/pages/components/ComponentsPage"
 import { WorkflowIndex } from "@/pages/workflows/WorkflowsPage"
 
+import { FactoryGraphic } from "./FactoryGraphic"
 import { anchor } from "./IndexSection"
-import { order, ReviewScope } from "./ReviewScope"
+import { ReviewScope } from "./ReviewScope"
 import { useAnchorScroll } from "./useAnchorScroll"
 
 export default function HomePage() {
@@ -28,13 +29,6 @@ export default function HomePage() {
 }
 
 // The overview's text follows the root README: change both together.
-const principles = [
-  { title: "Consistent architecture", text: "Every workflow is built the same way." },
-  { title: "Clear review boundaries", text: "Parts that require human review are kept separate." },
-  { title: "Narrow scope for human review", text: "Only the minimum required to maintain the codebase." },
-  { title: "Strict conformance tests", text: "CI/CD checks keep changes to the intended structure." },
-]
-
 const steps = [
   {
     title: "1. Human: define scope",
@@ -77,21 +71,14 @@ function Overview() {
         are built into workflows, following the software factory pattern.
       </p>
 
-      <OverviewGraphic />
+      <FactoryGraphic />
 
       <h2 className="mt-16 text-section font-medium">Development process</h2>
       <p className="mt-1 max-w-[65ch] text-detail text-quiet">
-        This repo includes an opinionated pattern for creating a software factory, based on four
-        principles.
+        Workflows share a consistent architecture, and human review is narrowed to the scope shown
+        below, while AI builds and maintains the code. Strict conformance tests keep it that way over
+        time.
       </p>
-      <dl className="mt-5 grid gap-x-8 gap-y-4 border-t border-rule pt-5 sm:grid-cols-2 xl:grid-cols-4">
-        {principles.map((principle, i) => (
-          <div key={principle.title} className="scroll-settle text-detail" style={order(i)}>
-            <dt className="font-medium">{principle.title}</dt>
-            <dd className="mt-0.5 text-quiet">{principle.text}</dd>
-          </div>
-        ))}
-      </dl>
       <ReviewScope />
 
       <h2 className="mt-16 text-section font-medium">How it works</h2>
@@ -128,15 +115,5 @@ function Overview() {
         </ol>
       </div>
     </section>
-  )
-}
-
-/** Where the overview graphic goes. Until it exists, its space shows in local development only. */
-function OverviewGraphic() {
-  if (!import.meta.env.DEV) return null
-  return (
-    <div className="mt-12 flex h-64 items-center justify-center rounded-card border border-dashed border-rule-strong bg-panel px-5 text-center text-detail text-quiet sm:h-96">
-      Overview graphic goes here (this box only shows locally)
-    </div>
   )
 }

@@ -23,6 +23,15 @@ colors:
   client-text: "#40307A"
   client-quiet: "#6A5C99"
   client-mark: "#7A5FC4"
+  human-fill: "#FDF4D3"
+  human-border: "#ECD993"
+  human-text: "#54400A"
+  human-quiet: "#75601F"
+  human-mark: "#936A00"
+  ai-fill: "#DEF3F1"
+  ai-border: "#AFDCD8"
+  ai-text: "#124A4A"
+  ai-mark: "#0B7A7A"
   status-pass: "#15803D"
   status-attention: "#B45309"
   status-fail: "#B91C1C"
@@ -157,6 +166,12 @@ Each type has a fill, border, text, quiet text and chart mark color.
 
 Use tints on metric cards, type tags, type icons and the first series in a chart. Do not tint page backgrounds, the sidebar, tables, docs or buttons. The mark colors are for chart shapes and icons, not text.
 
+### Review scope
+
+- **Human scope:** amber. **AI scope:** teal.
+- Only for the review scope graphic in Development process. It is the exception to that section's ink and neutrals, so the two scopes can be told apart at a glance.
+- Always with the label and icon. Neither color stands for a type or a status.
+
 ### Status
 
 - **Pass**, **needs attention** and **fail** are for text and small icons, never card fills.
@@ -199,15 +214,15 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 **Main page.** The app's landing page, top to bottom:
 1. Overview: the name as the headline, with a description of one or two short sentences. The tone is plain and matter-of-fact, not a sales pitch.
-2. A full-width graphic, still to be made.
-3. Development process, then How it works, both from the root README. They share one style: a section title, an intro line and a thin rule above the content. Development process is the four principles in a compact row, then the review scope graphic: a frame each for Workflow, Component and Client, split into Human scope (white, ink text, solid dots) and AI scope (surface grey, quiet text, hollow dots), always labelled. Steps run down a thin vertical line.
+2. The overview graphic: a full-width animated factory (see Overview graphic).
+3. Development process, then How it works, both from the root README. Each has a section title and a short intro. Development process is then the review scope graphic: a frame each for Workflow, Component and Client, holding an amber Human scope box (solid dots) and a teal AI scope box (hollow dots), always labelled. Steps run down a thin vertical line.
 4. Workflows, Workflow components and Workflow clients, each a grid of record cards.
 
 ## Elevation & Depth
 
 Flat. Borders and small changes in background separate things. Cards have no shadow. Only things that float, such as menus and tooltips, have a light shadow.
 
-**Motion:** on the main page, the principles, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each rises 20px or less and fades in, tied to scroll position. In the graphic, a frame settles first, then its human scope item by item, then its AI scope. A thin line beside the steps fills with ink and reaches each step as it settles. Nothing else on the main page moves, so the lists below stand out by their color. Use only ink and neutrals, opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
+**Motion:** on the main page, the principles, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each rises 20px or less and fades in, tied to scroll position. In the graphic, a frame settles first, then its human scope item by item, then its AI scope. A thin line beside the steps fills with ink and reaches each step as it settles. Apart from the overview graphic, nothing else on the main page moves, so the lists below stand out by their color. Use only ink and neutrals, opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
 
 ## Shapes
 
@@ -226,6 +241,27 @@ Flat. Borders and small changes in background separate things. Cards have no sha
 - **Workflow graph:** white nodes with thin grey borders. The start and end nodes use the workflow blue.
 - **Focus:** every interactive element shows a clear ink focus ring.
 
+## Overview graphic
+
+An isometric, cutaway factory on an island, with thin dark outlines, flat fills and a hard shadow. It shows how a workflow gets built: a person adds a ticket, robots add components and clients, tests and evals run, a person approves, and a truck takes it to `main`. It loops, has a pause button, and starts still with reduced motion.
+
+**Color scheme: Greenhouse.** Deep green and cream, with tomato and plum for the parts being built. It is for this graphic only: the rest of the app keeps the colors above, so a type's color here differs from its tint elsewhere, and the shelves are labelled.
+
+| Role | Color |
+| --- | --- |
+| Outlines and lettering | `#16302B` |
+| Workflows (trays) | `#4FB898` |
+| Components | `#F5825F` |
+| Clients | `#A985DC` |
+| Island side and grass | `#2B6E59`, `#CFE3B4` |
+| Floor and walls | `#F3E3C3`, `#FFFDF6`, `#F3EEDD` |
+| Road | `#47655F` |
+| Robots | `#B5DBC6` |
+| Scanner, truck bed and hard hats | `#F7CD62` |
+| Approved | `#2FAE63` |
+
+Solid shapes also have a lighter top and a darker right side. The full palette is at the top of `apps/web/src/pages/home/factoryScene.ts`: change both together.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -240,7 +276,7 @@ Flat. Borders and small changes in background separate things. Cards have no sha
 - **Don't** use indigo, or any type tint, for buttons, links or navigation.
 - **Don't** use gradients anywhere in the app.
 - **Don't** use shadows on cards, or hover effects that lift or grow.
-- **Don't** use serif headlines, extra-bold type or decorative illustrations.
+- **Don't** use serif headlines, extra-bold type or decorative illustrations. The overview graphic is the one illustration.
 - **Don't** add a dark theme.
 
 ## Starting values to check
