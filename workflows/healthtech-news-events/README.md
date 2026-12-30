@@ -50,7 +50,7 @@ graph TD;
 
 | Param | Default | What it changes |
 | --- | --- | --- |
-| `model` | `claude-haiku-5-5` | Claude model that extracts the events |
+| `model` | `anthropic/claude-haiku-5.5` | Claude model that extracts the events |
 | `use_unlocker` | `False` | Uses Bright Data (paid) when a page is blocked |
 
 ## Workflow output

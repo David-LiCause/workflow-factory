@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import time
 
-from clients.llm import LLM, ClaudeError, Message, SearchResult, Usage
+from clients.llm import LLM, LLMError, Message, SearchResult, Usage
 from components.metrics import Metrics, Result
 from components.web_research.component_signature import WebResearchInput, WebResearchOutput
 
@@ -46,7 +46,7 @@ def web_research(input: WebResearchInput, *, llm: LLM) -> Result[WebResearchOutp
             blocked_domains=input.blocked_domains,
             usage=usage,
         )
-    except ClaudeError as exc:
+    except LLMError as exc:
         output = WebResearchOutput(found=False, failure=str(exc))
     else:
         output = _judge(reply)

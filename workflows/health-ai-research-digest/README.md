@@ -47,7 +47,7 @@ graph TD;
 | --- | --- | --- |
 | `lookback_days` | `7` | Days of submissions to include |
 | `max_papers` | `50` | Most papers to fetch per run |
-| `model` | `claude-haiku-5-5` | Claude model that reads the abstracts |
+| `model` | `anthropic/claude-haiku-5.5` | Claude model that reads the abstracts |
 
 ## Workflow output
 

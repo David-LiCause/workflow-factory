@@ -13,7 +13,7 @@ Details for running and changing this workflow. Start with [`README.md`](README.
 uv run python -m health_ai_research_digest.digest   # from the workspace root
 ```
 
-Needs Claude credentials (`ANTHROPIC_API_KEY` or an `ant auth login` sign-in).
+Needs `OPENROUTER_API_KEY`.
 
 To change a setting, set it in LangGraph Studio, or pass `Context(...)` to `graph.invoke`; the
 command above uses the defaults.
@@ -58,7 +58,7 @@ Run them with `make evals name=health-ai-research-digest`. They call Claude, so 
 | --- | --- | --- | --- |
 | `storage_root` | `str` | computed | Local path or bucket URL for feed snapshots, digests and the extraction cache. Default: $HEALTH_AI_RESEARCH_DIGEST_STORAGE_ROOT, else data/storage/health-ai-research-digest. |
 | `database_url` | `str` | computed | SQLAlchemy URL for the papers and review_queue tables. Default: $HEALTH_AI_RESEARCH_DIGEST_DATABASE_URL, else sqlite:///data/db/health-ai-research-digest/papers.db. |
-| `model` | `str` | `'claude-haiku-5-5'` | Claude model used for extraction |
+| `model` | `str` | `'anthropic/claude-haiku-5.5'` | Claude model used for extraction |
 | `run_date` | `date` | computed | Last day of the window. Default: today. |
 | `lookback_days` | `int` | `7` | Days of submissions to include |
 | `max_papers` | `int` | `50` | Most papers to fetch per run |

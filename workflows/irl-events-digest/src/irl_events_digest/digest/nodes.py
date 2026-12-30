@@ -8,6 +8,7 @@ from typing import Any
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
+from clients.llm import BudgetExceededError
 from components.email_sender import EmailSenderInput, email_sender
 
 from ..context import RECIPIENT_VAR, Context, get_context
@@ -24,7 +25,7 @@ EVENT_KEY = ["source", "title_key", "start"]
 
 def make_scrape_node(source: Source) -> Node:
     """Node: read ``source`` and keep its events in the window. Any failure marks only this
-    source unread; the others still run."""
+    source unread; the others still run. A spent LLM budget stops the run: every page needs it."""
 
     def scrape(state: DigestState, runtime: Runtime[Context]) -> dict[str, Any]:
         context = get_context(runtime)
@@ -36,6 +37,8 @@ def make_scrape_node(source: Source) -> Node:
                 reason = "no events found on the page"
         except SourceError as exc:
             reason = str(exc)
+        except BudgetExceededError:
+            raise
         except Exception as exc:  # noqa: BLE001 - one bad source must not stop the run
             reason = f"{type(exc).__name__}: {exc}"
 

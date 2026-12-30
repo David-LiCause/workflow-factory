@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from pydantic import BaseModel
 
+from clients.llm import BudgetExceededError
 from components.email_sender import EmailSenderOutput
 from components.metrics import Metrics, Result
 from components.web_scraper import WebScraperOutput
@@ -321,6 +322,16 @@ def test_one_failing_source_is_unread_and_the_rest_are_saved(context, web: Web) 
     assert [n for n, s in state["sources"].items() if not s["read"]] == ["mit_museum"]
     assert "HTTP 404" in state["errors"][0]
     assert len({e.source for e in stored(context)}) == 11
+
+
+def test_a_spent_budget_stops_the_run(context: Context, llm: LLM, monkeypatch) -> None:
+    def refuse(*args, **kwargs):
+        raise BudgetExceededError("limit reached")
+
+    monkeypatch.setattr(llm, "complete_structured", refuse)
+
+    with pytest.raises(BudgetExceededError):
+        graph.invoke({}, context=context)
 
 
 def test_rows_that_fail_validation_or_confidence_go_to_review(context, llm: LLM) -> None:

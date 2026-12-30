@@ -35,7 +35,7 @@ returns `found=False` with the reason when the web gives no sourced answer.
 | --- | --- | --- |
 | `found` | true/false | Whether the web gave a sourced answer. |
 | `answer` | text | The answer; empty when not found. |
-| `sources` | list of `Source` | The pages the answer quotes: url, title and quoted_text. |
+| `sources` | list of `Source` | The pages the answer quotes or links: url, title and quoted_text. |
 | `failure` | text or none | Why there is no answer; None when found. |
 
 ### Metrics

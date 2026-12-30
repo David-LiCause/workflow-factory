@@ -5,7 +5,7 @@ one is in ``scoring.py``. Each page is saved as that site's page for the day it 
 nothing is fetched; the real model extracts.
 Run all pages, or name the ones to run (e.g. ``medcity_ipo fierce_payers_dec``):
 `uv run --with pydantic-evals python workflows/healthtech-news-events/evals/eval_collect.py [name ...]`
-Needs Claude credentials (`ant auth login`, or ANTHROPIC_API_KEY in .env).
+Needs OPENROUTER_API_KEY in .env.
 """  # noqa: E501
 
 from __future__ import annotations

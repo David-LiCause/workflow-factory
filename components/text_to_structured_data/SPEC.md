@@ -105,18 +105,17 @@ over those chunks. All are 0 on a cache hit.
 
 - Raises `ValueError` if `min_confidence` is outside 0-1, `max_chunk_chars` < 1, or a
   `row_model` field has no description (R19).
-- Errors from the LLM (API errors, refusals, `ClaudeError`) propagate. Nothing is cached when any
+- Errors from the LLM (API errors, refusals, `LLMError`) propagate. Nothing is cached when any
   chunk fails.
 - Validation problems in LLM output never raise; they become `rejected` items (R7-R10).
 
 ## 6. Config and dependencies
 
 - Needs `pydantic` (extra `llm`). The component itself imports no provider SDK.
-- The real client is `clients.llm.LLM` (extra `llm`: `anthropic`, `genai-prices`,
-  `python-dotenv`); it reads
-  `ANTHROPIC_API_KEY` from the environment or `.env`. See `.env.example`.
+- The real client is `clients.llm.LLM` (extra `llm`: `openai`, `python-dotenv`); it reads
+  `OPENROUTER_API_KEY` from the environment or `.env`. See `.env.example`.
 
 ## 7. Out of scope
 
-Fetching or reading files, deduplication across rows, retries beyond the Anthropic SDK defaults,
-providers other than Claude, repeating a Markdown table's header row in later chunks.
+Fetching or reading files, deduplication across rows, retries beyond the SDK defaults,
+repeating a Markdown table's header row in later chunks.
