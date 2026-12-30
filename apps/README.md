@@ -1,7 +1,7 @@
 # apps
 
 The workflow-factory app: a web UI, read-only except for the run buttons. One scrolling main page has an
-overview and a list of every workflow, component and client; each of those has its own page with its docs and results.
+overview and a list of every workflow, component and client; each of those has its own page with its README and results.
 
 ```
 api/   # FastAPI, uv workspace member (workflow-factory-api)
@@ -36,12 +36,17 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
   `/workflows`, `/components` and `/clients` redirect to them. In `web/src/pages/home/`,
   `factoryScene.ts` draws the overview's graphic in code (colors: `DESIGN.md`), and `ReviewScope.tsx` redraws the root
   README's human and AI scope graphic: change both together.
-- **Workflow pages:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
-  description and five tabs: **Docs** (its README from Workflow steps on, with the graph drawn),
-  **Unit tests**, **Integration tests**, **Evals** and **Cost metrics**.
-- **Component pages:** the same five tabs for each component.
-- **Client pages:** **Docs**, **Unit tests** and **Integration tests**. Clients have no evals or cost
-  metrics: those belong to the components that use them.
+- **Detail pages:** each workflow, component and client has its description, then its tabs, in this
+  order (`web/src/components/RecordTabs.tsx`). Only tabs that apply to it are shown, and a link to
+  one that isn't opens the README. Workflows follow the order of `graphs` in `langgraph.json`.
+
+  | Tab | Shows | Shown when |
+  | --- | --- | --- |
+  | **README** (default) | The README, without its title, Description and graph, which the page shows elsewhere | Always |
+  | **Graph** | The workflow's graph, from its code, or from its README if the code can't be loaded | It is a workflow with a graph |
+  | **Evals**, **Cost metrics**, **Integration tests** | Latest results and a run button | The README has that section, and it doesn't start with `**Not applicable:**`. Disabled checks, and ones that haven't run yet, still show |
+  | **Unit tests** | Latest results, coverage and a run button | Always |
+
 - **Results:** the latest run on `main`, from Supabase (needs `METRICS_DATABASE_URL` in `.env`;
   without it, your latest local run). A workflow's unit tests include the components and clients it
   uses; its other results don't.
@@ -104,7 +109,7 @@ agreement.
 | Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
 | Components | `api/src/workflow_factory_api/routes/components.py`, `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
 | Clients | `api/src/workflow_factory_api/routes/clients.py`, `api/tests/test_clients.py`, `web/src/api/clients.ts`, `web/src/pages/clients/` |
-| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{CoverageView,CheckView,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/pages/home/`, `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{RecordTabs,CoverageView,CheckView,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/pages/home/`, `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.

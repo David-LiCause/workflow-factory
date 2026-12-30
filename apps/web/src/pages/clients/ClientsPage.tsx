@@ -1,13 +1,12 @@
 // Clients: ClientIndex is the main page's grid of cards, one per client; /clients/<name> is that
-// client's page, with Docs (the default), Unit tests (?tab=coverage) and Integration tests
-// (?tab=integration) tabs. Clients have no
-// evals or cost metrics: those belong to the components that use them.
+// client's page: its description, then its tabs (see RecordTabs).
 
-import { useParams, useSearchParams } from "react-router"
+import { useParams } from "react-router"
 
 import { useClient, useClients } from "@/api/clients"
-import { CheckView } from "@/components/CheckView"
-import { CoverageView } from "@/components/CoverageView"
+import { GitHubLink } from "@/components/GitHubLink"
+import { inlineMarkdown } from "@/components/Markdown"
+import { RecordTabs } from "@/components/RecordTabs"
 import {
   Breadcrumbs,
   Card,
@@ -15,26 +14,13 @@ import {
   ErrorText,
   PageHead,
   Quiet,
-  Tabs,
 } from "@/components/ui"
+import { readmeDescription } from "@/lib/readme"
 import { IndexSection } from "@/pages/home/IndexSection"
-import { inlineMarkdown, readmeDescription } from "@/pages/components/ComponentDocs"
-
-import { ClientDocs } from "./ClientDocs"
-
-type Tab = "docs" | "coverage" | "integration"
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: "docs", label: "Docs" },
-  { key: "coverage", label: "Unit tests" },
-  { key: "integration", label: "Integration tests" },
-]
 
 export default function ClientsPage() {
   const { clientName = "" } = useParams()
-  const [searchParams] = useSearchParams()
-  const tab = TABS.find((t) => t.key === searchParams.get("tab"))?.key ?? "docs"
-  return <ClientView name={clientName} tab={tab} />
+  return <ClientView name={clientName} />
 }
 
 export function ClientIndex() {
@@ -67,7 +53,7 @@ export function ClientIndex() {
   )
 }
 
-function ClientView({ name, tab }: { name: string; tab: Tab }) {
+function ClientView({ name }: { name: string }) {
   const client = useClient(name)
 
   return (
@@ -75,29 +61,15 @@ function ClientView({ name, tab }: { name: string; tab: Tab }) {
       <Breadcrumbs trail={[{ label: "Workflow clients", to: "/clients" }, { label: name }]} />
       <PageHead title={name} />
       {client.error && <ErrorText>{client.error.message}</ErrorText>}
+      {client.isPending && <Quiet>Loading…</Quiet>}
       {client.data && (
-        <p className="mt-4 max-w-[65ch] text-detail text-quiet">
-          {inlineMarkdown(readmeDescription(client.data.readme) || client.data.summary, { links: true })}
-        </p>
-      )}
-      <Tabs
-        className="mt-8"
-        label="Client"
-        tabs={TABS.map(({ key, label }) => ({
-          key,
-          label,
-          to: key === "docs" ? `/clients/${name}` : `/clients/${name}?tab=${key}`,
-          current: tab === key,
-        }))}
-      />
-      {tab === "coverage" ? (
-        <CoverageView kind="client" name={name} />
-      ) : tab === "integration" ? (
-        <CheckView kind="client" name={name} tab={tab} />
-      ) : client.isPending ? (
-        <Quiet>Loading…</Quiet>
-      ) : (
-        client.data && <ClientDocs client={client.data} />
+        <>
+          <p className="mt-4 max-w-[65ch] text-detail text-quiet">
+            {inlineMarkdown(readmeDescription(client.data.readme) || client.data.summary, { links: true })}
+          </p>
+          <GitHubLink path={`clients/${name}`} />
+          <RecordTabs kind="client" name={name} path={`/clients/${name}`} readme={client.data.readme} />
+        </>
       )}
     </>
   )

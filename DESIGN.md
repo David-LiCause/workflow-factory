@@ -206,7 +206,7 @@ The review scope graphic in Development process colors by who does the work, not
 - **App structure:** one scrolling main page, plus a page for each workflow, component and client.
 - **Sidebar:** links to the main page's sections: Overview, then Library with Workflows, Workflow components and Workflow clients indented under it. Library is only a menu group: it opens Workflows and is never highlighted. Narrow screens use a top bar without Library, whose links scroll sideways when they don't fit.
 - **Lists:** record cards in a grid, as sections of the main page.
-- **Detail pages:** metric cards in the page's type color, above plain white tables.
+- **Detail pages:** the name, its description, then a secondary "View on GitHub" button with the GitHub icon, which opens the record's folder on the public repo's `main` branch in a new tab. Then the tabs, with metric cards in the page's type color, above plain white tables.
 - **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the main page.
 
 **Main page.** The app's landing page, top to bottom:
@@ -231,11 +231,11 @@ Flat. Borders and small changes in background separate things. Cards have no sha
 - **Metric card:** tinted fill and border. A label at the top, a large value, then one line of detail in the type's quiet color.
 - **Record card:** one workflow, component or client. White with a grey border, a small tinted icon, a name and a short description. The border darkens on hover.
 - **Table:** no outer box or stripes. Quiet header text, thin lines between rows, and numbers right-aligned in tabular figures.
-- **Tabs:** plain text, with an ink underline on the current tab.
+- **Tabs:** plain text, with an ink underline on the current tab. Detail pages use this order: README (the default, in capitals), Graph, Evals, Cost metrics, Integration tests, Unit tests. A tab that doesn't apply is left out, not shown empty or disabled.
 - **Buttons:** the main action is ink with white text. Others are white with a thin border. One main button per view.
 - **Sidebar item:** the current item has a surface background and ink text, with no color.
 - **Charts:** the page's type mark color first, then ink, then grey. Light gridlines, and direct labels instead of a legend where they fit.
-- **Workflow graph:** white nodes with thin grey borders. The start and end nodes use the workflow blue.
+- **Workflow graph:** in its own tab, on a white card. White nodes with thin grey borders. The start and end nodes use the workflow blue.
 - **Focus:** every interactive element shows a clear ink focus ring.
 
 ## Overview graphic

@@ -1,8 +1,9 @@
 // Renders Markdown (READMEs, SPECs, digests) in the app's style, with GitHub-flavored tables.
-// Mermaid code blocks are drawn as graphs. Styled per element, so no typography plugin is needed. `CollapsibleMarkdown` shows the first
-// part of a long document, cut between blocks, never through a line.
+// Mermaid code blocks are drawn as graphs. Styled per element, so no typography plugin is needed.
+// `CollapsibleMarkdown` shows the first part of a long document, cut between blocks, never through a
+// line. `inlineMarkdown` is for one-line descriptions.
 
-import { useState } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
@@ -129,4 +130,27 @@ export function CollapsibleMarkdown({
       )}
     </>
   )
+}
+
+/** Short descriptions hold a little Markdown: `code` in monospace, and [links](https://…). Without
+ *  `links`, a link shows as its text, for places that are links themselves, such as cards. */
+export function inlineMarkdown(text: string, { links = false } = {}): ReactNode {
+  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map((part, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>
+    if (part.startsWith("`"))
+      return (
+        <code key={i} className="rounded-sm bg-surface px-1 font-mono text-[0.85em]">
+          {part.slice(1, -1)}
+        </code>
+      )
+    const [label, href] = part.slice(1, -1).split("](")
+    // Relative links point at files in the repo, which the app doesn't serve.
+    return links && /^https?:\/\//.test(href) ? (
+      <a key={i} href={href} target="_blank" rel="noreferrer" className="text-ink underline decoration-rule-strong hover:decoration-ink">
+        {label}
+      </a>
+    ) : (
+      <Fragment key={i}>{label}</Fragment>
+    )
+  })
 }

@@ -1,4 +1,4 @@
-// The Integration tests, Evals and Cost metrics tabs: the latest results on main, next to the
+// The Evals, Cost metrics and Integration tests tabs: the latest results on main, next to the
 // README's targets, and a button that runs the check on GitHub Actions. Runs can cost money, so the
 // button asks first.
 
@@ -34,11 +34,10 @@ export function CheckView({ kind, name, tab }: { kind: CoverageKind; name: strin
   if (report.error) return <div className="pt-6"><ErrorText>{report.error.message}</ErrorText></div>
 
   const { check, latest, metrics, disabled, all_disabled: allDisabled } = report.data
-  const reason = report.data.not_applicable ?? (allDisabled ? disabled : null)
-  if (reason)
+  if (allDisabled && disabled)
     return (
       <div className="max-w-xl pt-6">
-        <Notice title={`${TITLES[tab]}: ${allDisabled ? "disabled for now" : "not applicable"}`}>{reason.charAt(0).toUpperCase() + reason.slice(1)}</Notice>
+        <Notice title={`${TITLES[tab]}: disabled for now`}>{disabled.charAt(0).toUpperCase() + disabled.slice(1)}</Notice>
       </div>
     )
   const busy = checkRun.starting || checkRun.running
