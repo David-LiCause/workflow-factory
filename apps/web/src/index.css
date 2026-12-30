@@ -143,3 +143,74 @@
     scrollbar-color: var(--color-gray-300) transparent;
   }
 }
+
+/*
+  Scroll motion for the overview's principles, review scope and steps (DESIGN.md, Motion). Progress follows the
+  scroll position, so nothing plays by itself. Everything is in its finished state by default:
+  without support for scroll timelines, with reduced motion and in print, nothing is hidden.
+  Each view() is inset from the bottom, so its range starts when an item's top edge crosses that
+  height in the window.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
+    .scroll-settle,
+    .scroll-step {
+      animation: scroll-settle linear both;
+      animation-timeline: view(block 0px 8%);
+      /* --i is an item's place in its row, so neighbours arrive one after another. */
+      animation-range: entry calc(var(--i, 0) * 4vh) entry calc(var(--i, 0) * 4vh + 14vh);
+    }
+    /* A frame settles, then what is in it: the human scope item by item, then the AI scope. */
+    .scroll-scope {
+      view-timeline: --scope block;
+      view-timeline-inset: 0px 8%;
+      animation: scroll-settle linear both;
+      animation-timeline: --scope;
+      animation-range: entry 0px entry 14vh;
+    }
+    .scroll-scope-item {
+      animation: scroll-settle-small linear both;
+      animation-timeline: --scope;
+      animation-range: entry calc(var(--i) * 4vh + 12vh) entry calc(var(--i) * 4vh + 19vh);
+    }
+    /* The line's tip stays 65% of the way down the window; a step is in place when it arrives. */
+    .scroll-line {
+      transform-origin: top;
+      animation: scroll-line linear both;
+      animation-timeline: view(block 0px 35%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    .scroll-step {
+      animation-timeline: view(block 0px 15%);
+      animation-range: entry 0px entry 20vh;
+    }
+    .scroll-dot {
+      animation: scroll-dot linear both;
+      animation-timeline: view(block 0px 35%);
+      animation-range: entry 0px entry 3vh;
+    }
+  }
+}
+@keyframes scroll-settle {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes scroll-settle-small {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes scroll-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes scroll-dot {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

@@ -32,7 +32,7 @@ It succeeds when a hiring manager leaves understanding how human review is kept 
 ## Capabilities and Constraints
 
 **Built**
-- **Main page:** one scrolling page with an overview (description, core principles and how it works), then sections for workflows, workflow components and workflow clients, which the menu groups under Library. It is the landing page.
+- **Main page:** one scrolling page with an overview (description, development process with its human and AI scope, and how it works), then sections for workflows, workflow components and workflow clients, which the menu groups under Library. It is the landing page.
 - **Workflows and Components:** each item has Docs, Unit tests, Integration tests, Evals and Cost metrics.
 - **Clients:** each item has Docs, Unit tests and Integration tests. Clients have no evals or cost metrics.
 - **Metrics:** evals and costs show the latest result beside its target.

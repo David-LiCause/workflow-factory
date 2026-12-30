@@ -30,11 +30,12 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 
 ## What's built
 
-- **Main page (`/`):** the overview (description, graphic, core principles, how it works), then
+- **Main page (`/`):** the overview (description, graphic, development process, how it works), then
   the lists. The sidebar links to its sections (`/#workflows`),
   with the lists grouped under Library;
   `/workflows`, `/components` and `/clients` redirect to them. The overview's graphic isn't made yet:
-  its space shows only in local development (`OverviewGraphic` in `web/src/pages/home/HomePage.tsx`).
+  its space shows only in local development (`OverviewGraphic` in `web/src/pages/home/HomePage.tsx`). `ReviewScope.tsx` there redraws the root
+  README's human and AI scope graphic: change both together.
 - **Workflow pages:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
   description and five tabs: **Docs** (its README from Workflow steps on, with the graph drawn),
   **Unit tests**, **Integration tests**, **Evals** and **Cost metrics**.
