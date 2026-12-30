@@ -142,6 +142,12 @@ def test_database_opens_read_only(db_path):
         conn.execute(sa.text("DELETE FROM events"))
 
 
+def test_postgres_connections_are_not_kept():
+    """Paused copies of the hosted app would use up the database's connection limit."""
+    engine = database.readonly_engine("postgresql+psycopg://u:p@127.0.0.1:1/x")
+    assert isinstance(engine.pool, sa.pool.NullPool)
+
+
 def test_dashboard(db_path):
     response = client.get(f"/api/workflows/{WORKFLOW_ID}/dashboard")
     dashboard = Dashboard.model_validate(response.json())

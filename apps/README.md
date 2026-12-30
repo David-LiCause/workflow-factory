@@ -25,7 +25,8 @@ Vercel hosts the app as one site, set up in `vercel.json` at the repo root:
   read are left out too. Keep `evals/`: the API looks there to choose a component's cost results.
 
 The hosted app is read-only. Its only setting is `METRICS_DATABASE_URL`, with the read-only
-`metrics_reader` login. Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
+`metrics_reader` login and Supabase's transaction pooler (port 6543), which is made for hosted apps.
+Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 
 ## What's built
 
