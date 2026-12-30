@@ -1,5 +1,5 @@
-// Workflows tab: /workflows is a grid of cards, one per workflow; /workflows/<id> is that
-// workflow's page, with Docs (the default), Unit tests, Integration tests, Evals and Cost metrics tabs.
+// Workflows: WorkflowIndex is the main page's grid of cards, one per workflow; /workflows/<id> is
+// that workflow's page, with Docs (the default), Unit tests, Integration tests, Evals and Cost metrics tabs.
 // The tab is in the URL (?tab=evals), so links to any of them can be shared.
 
 import { useParams, useSearchParams } from "react-router";
@@ -22,6 +22,7 @@ import {
   Quiet,
   Tabs,
 } from "@/components/ui";
+import { IndexSection } from "@/pages/home/IndexSection";
 
 type Tab = "docs" | "coverage" | CheckTab;
 
@@ -52,32 +53,28 @@ function docsBody(readme: string): string {
 }
 
 export default function WorkflowsPage() {
-  const { workflowId } = useParams();
+  const { workflowId = "" } = useParams();
   const [searchParams] = useSearchParams();
   const param = searchParams.get("tab");
   const tab = TABS.find((t) => t.key === param)?.key ?? "docs";
-  return workflowId ? (
-    <WorkflowPage workflowId={workflowId} tab={tab} />
-  ) : (
-    <WorkflowIndex />
-  );
+  return <WorkflowPage workflowId={workflowId} tab={tab} />;
 }
 
-function WorkflowIndex() {
+export function WorkflowIndex() {
   const workflows = useWorkflows();
   const count = workflows.data?.length;
   return (
-    <>
-      <PageHead
-        title="Workflows"
-        count={
-          count !== undefined && `${count} workflow${count === 1 ? "" : "s"}`
-        }
-      />
-      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
-        LangGraph workflows built from the shared components and clients. Click
-        into one to see its docs, tests, evals and cost metrics.
-      </p>
+    <IndexSection
+      id="workflows"
+      title="Workflows"
+      className="mt-12"
+      count={
+        count === undefined
+          ? undefined
+          : `${count} workflow${count === 1 ? "" : "s"}`
+      }
+      description="LangGraph workflows built from the shared components and clients. Click into one to see its docs, tests, evals and cost metrics."
+    >
       {workflows.isPending && <Quiet>Loading workflows…</Quiet>}
       {workflows.error && <ErrorText>{workflows.error.message}</ErrorText>}
       {workflows.data && (
@@ -93,7 +90,7 @@ function WorkflowIndex() {
           ))}
         </CardGrid>
       )}
-    </>
+    </IndexSection>
   );
 }
 

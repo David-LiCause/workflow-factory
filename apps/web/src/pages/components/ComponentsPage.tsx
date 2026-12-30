@@ -1,4 +1,4 @@
-// Components tab: /components is a grid of cards, one per component; /components/<name> is that
+// Components: ComponentIndex is the main page's grid of cards, one per component; /components/<name> is that
 // component's page, with Docs (the default), Unit tests, Integration tests, Evals and Cost metrics tabs.
 // The tab is in the URL (?tab=evals), so links to any of them can be shared.
 
@@ -17,6 +17,7 @@ import {
   Quiet,
   Tabs,
 } from "@/components/ui"
+import { IndexSection } from "@/pages/home/IndexSection"
 
 import { ComponentDocs, inlineCode, readmeDescription } from "./ComponentDocs"
 
@@ -31,22 +32,23 @@ const TABS: { key: Tab; label: string }[] = [
 ]
 
 export default function ComponentsPage() {
-  const { componentName } = useParams()
+  const { componentName = "" } = useParams()
   const [searchParams] = useSearchParams()
   const tab = TABS.find((t) => t.key === searchParams.get("tab"))?.key ?? "docs"
-  return componentName ? <ComponentView name={componentName} tab={tab} /> : <ComponentIndex />
+  return <ComponentView name={componentName} tab={tab} />
 }
 
-function ComponentIndex() {
+export function ComponentIndex() {
   const components = useComponents()
   const count = components.data?.length
   return (
-    <>
-      <PageHead title="Components" count={count !== undefined && `${count} component${count === 1 ? "" : "s"}`} />
-      <p className="mt-4 max-w-[65ch] text-detail text-quiet">
-        Modular, reusable Python functions, each containing the logic for a single node in a LangGraph
-        workflow. Click into one to see its docs, tests, evals and cost metrics.
-      </p>
+    <IndexSection
+      id="components"
+      title="Components"
+      className="mt-24"
+      count={count === undefined ? undefined : `${count} component${count === 1 ? "" : "s"}`}
+      description="Modular, reusable Python functions, each containing the logic for a single node in a LangGraph workflow. Click into one to see its docs, tests, evals and cost metrics."
+    >
       {components.isPending && <Quiet>Loading components…</Quiet>}
       {components.error && <ErrorText>{components.error.message}</ErrorText>}
       {components.data && (
@@ -62,7 +64,7 @@ function ComponentIndex() {
           ))}
         </CardGrid>
       )}
-    </>
+    </IndexSection>
   )
 }
 

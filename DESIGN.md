@@ -167,7 +167,7 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 ### Named Rules
 
-**The One Type Rule.** A page about one type uses only that type's tint. The tints appear together only where types are listed together, such as the Overview page.
+**The One Type Rule.** A page about one type uses only that type's tint. The tints appear together only where types are listed together, such as the main page.
 
 **The Never Color Alone Rule.** Every tint or status color comes with a name, word or icon that says the same thing.
 
@@ -177,12 +177,12 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 ### Hierarchy
 
-- **Hero:** the Overview page's main headline.
-- **Section headline:** section headings on the Overview page.
+- **Hero:** the main page's main headline.
+- **Section headline:** section headings on the main page.
 - **Page title:** the title of each working page in the app.
 - **Section title:** headings within a working page.
 - **Metric value:** the large number on a metric card, in tabular figures.
-- **Body:** running text on the Overview page.
+- **Body:** running text on the main page.
 - **Body app:** text, tables and controls on working pages.
 
 ### Named Rules
@@ -193,24 +193,23 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 ## Layout
 
-- **App structure:** a sidebar with Overview, Workflows, Components and Clients, in that order.
-- **List pages:** record cards in a grid.
+- **App structure:** one scrolling main page, plus a page for each workflow, component and client.
+- **Sidebar:** links to the main page's sections: Overview, then Library with Workflows, Components and Clients indented under it. Narrow screens use a top bar without Library.
+- **Lists:** record cards in a grid, as sections of the main page.
 - **Detail pages:** metric cards in the page's type color, above plain white tables.
-- **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the Overview page.
+- **Spacing:** 16px between cards, 20 to 24px inside them, 48px between sections on working pages, and at least 96px between sections on the main page.
 
-**Overview page.** The app's landing page. Its starting layout, top to bottom:
-1. A two-tone headline with one line of text below.
-2. A row of metric cards in the three type colors, using real numbers only.
-3. A full-width visual, such as a workflow graph, in a white bordered panel.
-4. Three cards linking to Workflows, Components and Clients.
-
-Its wording and numbers are undecided.
+**Main page.** The app's landing page, top to bottom:
+1. Overview: a two-tone headline with a short paragraph below.
+2. A full-width graphic, still to be made.
+3. How it works, in three steps.
+4. Library: the workflows, components and clients, each as a grid of record cards.
 
 ## Elevation & Depth
 
 Flat. Borders and small changes in background separate things. Cards have no shadow. Only things that float, such as menus and tooltips, have a light shadow.
 
-**Motion:** sections on the Overview page fade in gently, once, as they scroll into view. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Turn fades off when reduced motion is set.
+**Motion:** sections on the main page fade in gently, once, as they scroll into view. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Turn fades off when reduced motion is set.
 
 ## Shapes
 
@@ -254,4 +253,4 @@ These are accepted for the first build but should be checked on real pages, then
 - Status colors
 - Page title, section title, metric value and body text sizes
 - Corner sizes and spacing
-- The Overview page's layout
+- The main page's layout

@@ -1,7 +1,7 @@
 # apps
 
-The workflow-factory app: a web UI, read-only except for the run buttons, with three tabs: **Workflows** (each workflow's
-docs and results), **Components** (the component catalog) and **Clients** (the client catalog).
+The workflow-factory app: a web UI, read-only except for the run buttons. One scrolling main page has an
+overview and a library of every workflow, component and client; each of those has its own page with its docs and results.
 
 ```
 api/   # FastAPI, uv workspace member (workflow-factory-api)
@@ -30,11 +30,14 @@ Never set `ALLOW_TEST_RUNS` or `GITHUB_TOKEN` there.
 
 ## What's built
 
-- **Workflows tab:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
+- **Main page (`/`):** the overview, then the library. The sidebar links to its sections (`/#workflows`);
+  `/workflows`, `/components` and `/clients` redirect to them. The overview's graphic isn't made yet:
+  its space shows only in local development (`OverviewGraphic` in `web/src/pages/home/HomePage.tsx`).
+- **Workflow pages:** pick a workflow (order follows `graphs` in `langgraph.json`) to see its
   description and five tabs: **Docs** (its README from Workflow steps on, with the graph drawn),
   **Unit tests**, **Integration tests**, **Evals** and **Cost metrics**.
-- **Components tab:** the same five tabs for each component.
-- **Clients tab:** **Docs**, **Unit tests** and **Integration tests**. Clients have no evals or cost
+- **Component pages:** the same five tabs for each component.
+- **Client pages:** **Docs**, **Unit tests** and **Integration tests**. Clients have no evals or cost
   metrics: those belong to the components that use them.
 - **Results:** the latest run on `main`, from Supabase (needs `METRICS_DATABASE_URL` in `.env`;
   without it, your latest local run). A workflow's unit tests include the components and clients it
@@ -98,7 +101,7 @@ agreement.
 | Workflows | `api/src/workflow_factory_api/{contracts,routes}/workflows.py`, `api/src/workflow_factory_api/workflows/` (new modules), `api/tests/test_workflows*.py`, `web/src/api/workflows.ts`, `web/src/pages/workflows/` |
 | Components | `api/src/workflow_factory_api/routes/components.py`, `api/tests/test_components*.py`, `web/src/api/components.ts`, `web/src/pages/components/` |
 | Clients | `api/src/workflow_factory_api/routes/clients.py`, `api/tests/test_clients.py`, `web/src/api/clients.ts`, `web/src/pages/clients/` |
-| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{CoverageView,CheckView,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
+| Shared | `api/src/workflow_factory_api/main.py` (router registration), `api/src/workflow_factory_api/{contracts,routes}/{coverage,checks}.py`, `web/src/api/{coverage,checks}.ts`, `web/src/components/{CoverageView,CheckView,RunStatus}.tsx`, `api/src/workflow_factory_api/github.py`, `api/src/workflow_factory_api/catalog.py`, `api/src/workflow_factory_api/contracts/catalog.py`, `web/src/api/catalog.ts`, `api/tests/test_health.py`, `api/pyproject.toml`, `web/src/App.tsx` (routes), `web/src/pages/home/`, `web/src/main.tsx`, `web/src/components/layout/`, `web/src/components/NotBuilt.tsx`, `web/src/components/tremor/`, `web/src/lib/`, `web/package.json`, `Makefile`, root `pyproject.toml` |
 
 - Tremor components are copied from [tremor.so](https://tremor.so) into `web/src/components/tremor/`
   (they import `cx` from `@/lib/utils`). A stream may add new ones there; don't edit existing ones.

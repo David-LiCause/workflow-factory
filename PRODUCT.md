@@ -32,12 +32,13 @@ It succeeds when a hiring manager leaves understanding how human review is kept 
 ## Capabilities and Constraints
 
 **Built**
+- **Main page:** one scrolling page with an overview, then a library of the workflows, components and clients. It is the landing page.
 - **Workflows and Components:** each item has Docs, Unit tests, Integration tests, Evals and Cost metrics.
 - **Clients:** each item has Docs, Unit tests and Integration tests. Clients have no evals or cost metrics.
 - **Metrics:** evals and costs show the latest result beside its target.
 
 **Agreed, not built**
-- An Overview page that becomes the landing page, replacing the redirect to Workflows. Its wording and numbers are undecided.
+- A graphic for the main page's overview.
 
 **Planned, not built**
 - Workflow run history, a record of the factory's contributions, and a drag-and-drop workflow builder.

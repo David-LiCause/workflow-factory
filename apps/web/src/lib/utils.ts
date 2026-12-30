@@ -9,7 +9,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: { radius: ["card", "control"] },
     classGroups: {
-      "font-size": [{ text: ["title", "metric", "section", "name", "detail", "label"] }],
+      "font-size": [{ text: ["hero", "headline", "title", "metric", "section", "name", "detail", "label"] }],
     },
   },
 })
