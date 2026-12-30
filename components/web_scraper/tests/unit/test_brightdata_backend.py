@@ -82,6 +82,48 @@ async def test_r32_auth_failure_raises():
         await fetcher(handler).fetch(WebScraperInput(url="https://x.test"))
 
 
+async def test_r32_proxy_level_error_raises_with_its_code_and_message():
+    # Proxy-level errors use other headers, and often leave out x-brd-error.
+    headers = {
+        "x-brd-status-code": "407",
+        "x-brd-err-code": "client_10002",
+        "x-brd-err-msg": "Authentication failed: zone not found.",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers=headers)
+
+    with pytest.raises(BackendError, match=r"\[client_10002\]: Authentication failed"):
+        await fetcher(handler).fetch(WebScraperInput(url="https://x.test"))
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"status_code": 200, "headers": {"x-brd-err-code": "client_10100"}},
+        {"status_code": 502, "headers": {"x-brd-err-code": "client_10100"}},
+        {"status_code": 200, "headers": {"x-brd-error": "Zone has reached usage limit"}},
+        {"status_code": 502, "text": "Zone has reached usage limit"},
+    ],
+    ids=["code", "code-outer-502", "message", "body"],
+)
+async def test_r32a_usage_limit_says_so(response):
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(**response)
+
+    with pytest.raises(BackendUnavailable, match="usage limit is reached"):
+        await fetcher(handler).fetch(WebScraperInput(url="https://x.test"))
+
+
+async def test_r32a_page_that_mentions_a_usage_limit_is_not_an_error():
+    def handler(request: httpx.Request) -> httpx.Response:
+        text = "Zone has reached usage limit"
+        return httpx.Response(200, text=text, headers={"x-brd-status-code": "200"})
+
+    result = await fetcher(handler).fetch(WebScraperInput(url="https://x.test", formats=["html"]))
+    assert result.html == "Zone has reached usage limit"
+
+
 async def test_r33_timeout_raises_backend_error():
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("slow", request=request)

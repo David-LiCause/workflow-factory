@@ -124,6 +124,7 @@ on the 9 real websites above.
 - Page actions, such as scrolling or clicking "load more", work only in the local browser. Bright Data
   ignores them, with a warning.
 - The Bright Data fallback is paid ($0.0015 per request) and needs an account.
+- When the Bright Data zone reaches its usage limit, pages that need it fail, and `failures` says so.
 - Bright Data doesn't report redirects.
 - A very small page can be mistaken for a blocked one.
 - `required_selector` is checked as text in the HTML, so it can match the wrong thing.
