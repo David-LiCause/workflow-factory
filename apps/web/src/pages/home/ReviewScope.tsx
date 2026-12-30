@@ -13,12 +13,12 @@ const readme = { name: "README.md", note: "structured, templatized, <500 words" 
 const coverage = { name: "Test coverage metrics" }
 const reviewed = [readme, { name: "Eval metrics" }, { name: "Cost metrics" }, coverage]
 
-/** 80% of the page column, centred in it like the overview graphic. */
+/** 80% of the page column, indented like the overview graphic and the steps. */
 export function ReviewScope() {
   return (
     <figure
       aria-label="The human scope and AI scope of each workflow, component and client"
-      className="scroll-scope mx-2 mt-8 grid gap-x-4 sm:mx-auto sm:w-4/5 sm:min-w-[32.5rem] sm:grid-cols-2"
+      className="scroll-scope mt-8 grid gap-x-4 sm:ml-8 sm:w-4/5 lg:ml-10 sm:min-w-[32.5rem] sm:grid-cols-2"
     >
       <Frame title="Workflow" human={reviewed} className="sm:col-span-2" />
       <Frame title="Component" human={reviewed} arrow />

@@ -60,7 +60,9 @@ function Overview() {
         are built into workflows, following the software factory pattern.
       </p>
 
-      <div className="lg:mx-auto lg:w-[70%] lg:min-w-[36rem]">
+      {/* The graphics and steps share one left edge, indented from the headings. The drawing has blank
+          space at its left, 7% of its width (4.9% of the page column), so its box starts further out. */}
+      <div className="lg:ml-[calc(2.5rem-4.9%)] lg:w-[70%] lg:min-w-[36rem]">
         <FactoryGraphic />
       </div>
 
@@ -77,8 +79,8 @@ function Overview() {
         The process uses Claude Skills, Claude Scheduled Tasks, GitHub issue templates and GitHub
         Actions.
       </p>
-      {/* Centred under the graphic. A line down the left fills as the reader scrolls, and each step arrives as it gets there. */}
-      <div className="relative mx-auto mt-8 max-w-[35rem]">
+      {/* A line down the left fills as the reader scrolls, and each step arrives as it gets there. */}
+      <div className="relative mt-8 max-w-[35rem] sm:ml-8 lg:ml-10">
         <div aria-hidden className="absolute top-2 bottom-0 left-1 w-px bg-rule">
           <div className="scroll-line size-full bg-ink" />
         </div>
