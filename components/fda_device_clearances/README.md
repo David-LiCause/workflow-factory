@@ -70,8 +70,8 @@ no devices of their own. Newer devices than the known ones don't fail a test.
 
 - **Finds the right devices:** looks up companies with known FDA devices. Passes when the expected
   devices are returned with medium or high confidence.
-- **Leaves out other companies:** passes when companies with similar names are dropped or marked low
-  confidence.
+- **Leaves out other companies:** looks up companies whose names are similar to others. Passes when the
+  other companies are dropped or marked low confidence.
 
 ## Evals
 

@@ -71,7 +71,7 @@ llm.complete_structured([Message(role="user", content="Capital of Japan?")], Cap
   Passes when each answers correctly in both forms.
 - **Searches the web:** asks each one a question that needs a search. Passes when the answer is
   right and has sources.
-- **Counts usage:** passes when every call reports its tokens and cost.
+- **Counts usage:** checks the usage of every call above. Passes when each reports its tokens and cost.
 
 ## Limitations
 

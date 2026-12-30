@@ -159,6 +159,13 @@ def test_doc_sections(project: str, file: str) -> None:
     assert "TODO" not in text, f"{project}: {file} still has a TODO"
 
 
+@pytest.mark.parametrize("section", ["Evals", "Cost metrics"])
+def test_section_description(project: str, section: str) -> None:
+    body = shared.split_header(doc_text(project, "README.md"))[1]
+    problem = shared.description_problem(dict(shared.sections(body)).get(section, ""))
+    assert not problem, f"{project}: README.md's {section} section {problem}"
+
+
 def test_steps_cover_every_node(project: str) -> None:
     nodes = interface.node_names(project)
     listed = listed_names(doc_text(project, "README.md"), "Workflow steps", "Node")

@@ -123,9 +123,11 @@ uses the same name. Sections, in order:
 | **Workflow params** | Only the settings a person would choose to change, with defaults. Leave out plumbing such as `run_date`, `storage_root` and `database_url`. If there are none, say "None." |
 | **Workflow output** | The one result the workflow exists to produce: a table, a file or an action such as an email. Leave out by-products such as review queues and snapshots |
 | **Integration tests** | The 1–3 checks that matter most: the ones that would make the workflow useless if they failed. Write each as `- **<What must work>:** <what the test does, and when it passes>.` If it uses no outside service, write `**Not applicable:** <reason>` |
-| **Evals** | A table of metric, what it measures and target. Name each metric after its evaluator in `evals/`. Include time per run (`duration_s`). Write "TBD" for a target not yet set. If no AI model produces the output, write `**Not applicable:** <reason>` instead of the table |
-| **Cost metrics** | The same table for cost only. Always include the cost of one workflow run with the default settings (`cost_usd`). If it calls no paid service, write `**Not applicable:** <reason>` instead of the table |
+| **Evals** | One or two sentences on what the test data is and how big, then a table of metric, what it measures and target. Name each metric after its evaluator in `evals/`. Include time per run (`duration_s`). A target is a number, or "TBD" if it's not set yet. If no AI model produces the output, write only `**Not applicable:** <reason>` |
+| **Cost metrics** | One or two sentences on what costs money and what the cost was measured on, then the same table for cost only. Always include `cost_usd`: `Cost per workflow run with the default settings, in USD`. The target can also be "None", for a cost that is only reported. If it calls no paid service, write only `**Not applicable:** <reason>`, and say "free" in the reason if the service costs nothing |
 | **Limitations** | Short bullets: gaps and failure modes a reader of the output should know |
+
+The web app shows the first two sentences of Evals and Cost metrics above their results.
 
 One Workflow steps row can cover similar nodes, with a wildcard: `scrape_*`. In a project with several
 workflows, give each its own table under the graphs.
@@ -147,8 +149,8 @@ requires_evals: true               # an AI model produces the output
 | **Notes** | What to know before changing it |
 | **Reference** | Generated: every setting, and every table's columns |
 
-The conformance tests check the sections, that every node has a Workflow steps row, and that every param is a
-field of `Context`.
+The conformance tests check the sections, that Evals and Cost metrics start with a description, that
+every node has a Workflow steps row, and that every param is a field of `Context`.
 
 ## Tests and evals
 

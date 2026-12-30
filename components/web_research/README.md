@@ -94,7 +94,7 @@ Scored on 10 questions with known answers, including one that has no answer.
 | Metric | What it measures | Target |
 | --- | --- | --- |
 | `Correct` | Share of answers with the right facts, or that correctly say nothing was found | 90% |
-| `HasSources` | Share of found answers that come with a source | 100% |
+| `HasSources` | Share of answers that come with a source, or that correctly say nothing was found | 100% |
 | `SearchLimitHeld` | Share of questions that stayed within the search limit | 100% |
 | `SiteRulesFollowed` | Share of questions that used only allowed websites | 100% |
 | `duration_s` | Time per question, in seconds | TBD |
