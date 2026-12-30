@@ -23,6 +23,11 @@ colors:
   client-text: "#40307A"
   client-quiet: "#6A5C99"
   client-mark: "#7A5FC4"
+  human-fill: "#E6F4E9"
+  human-border: "#C5E3CC"
+  human-text: "#1C4A2C"
+  human-quiet: "#48704F"
+  human-mark: "#3F8A57"
   status-pass: "#15803D"
   status-attention: "#B45309"
   status-fail: "#B91C1C"
@@ -159,9 +164,9 @@ Use tints on metric cards, type tags, type icons and the first series in a chart
 
 ### Review scope
 
-The review scope graphic in Development process has no colors of its own.
+The review scope graphic in Development process colors by who does the work, not by type. The colors are the same in its Workflow, Component and Client frames.
 
-- **Human scope:** the tint of its frame's type: blue for Workflow, peach for Component, violet for Client. **AI scope:** neutral, on surface with a grey border. What people review stands out.
+- **Human scope:** light green, used only here. **AI scope:** the workflow blue. In this graphic, blue means AI, not workflows, and green does not mean pass.
 - Always with the label and icon, so color never carries the meaning alone.
 
 ### Status
@@ -172,7 +177,7 @@ The review scope graphic in Development process has no colors of its own.
 
 ### Named Rules
 
-**The One Type Rule.** A page about one type uses only that type's tint. The tints appear together only where types are listed together, such as the main page and its review scope graphic.
+**The One Type Rule.** A page about one type uses only that type's tint. The tints appear together only where types are listed together, such as the main page. The review scope graphic is the exception (see Review scope).
 
 **The Never Color Alone Rule.** Every tint or status color comes with a name, word or icon that says the same thing.
 
@@ -207,14 +212,14 @@ The review scope graphic in Development process has no colors of its own.
 **Main page.** The app's landing page, top to bottom:
 1. Overview: the name as the headline, with a description of one or two short sentences. The tone is plain and matter-of-fact, not a sales pitch.
 2. The overview graphic: an animated factory (see Overview graphic), centered in the content column at 70% of its width, and never under 576px on desktop. Below 1024px it is full width.
-3. Development process, then How it works, both from the root README. Each has a section title and a short intro. Development process is then the review scope graphic: a frame each for Workflow, Component and Client, holding a Human scope box in the type's tint (solid dots) and a neutral AI scope box (hollow dots), always labelled. It is centered in the content column at 80% of its width, on the same center line as the overview graphic; on phones it is nearly full width. The two scopes sit side by side in a frame, and stack where the frame is under 384px. How it works is three steps down a thin vertical line.
+3. Development process, then How it works, both from the root README. Each has a section title and a short intro. Development process is then the review scope graphic: a frame each for Workflow, Component and Client, holding a green Human scope box (solid dots) and a blue AI scope box (hollow dots), always labelled. It is centered in the content column at 80% of its width, on the same center line as the overview graphic; on phones it is nearly full width. The two scopes sit side by side in a frame, and stack where the frame is under 384px. How it works is plain text in a 560px column, centered under the graphic, and written as instructions, never in the first person: three numbered steps down a thin vertical line, each a title, one sentence, then three short bullets underneath. No cards or columns.
 4. Workflows, Workflow components and Workflow clients, each a grid of record cards.
 
 ## Elevation & Depth
 
 Flat. Borders and small changes in background separate things. Cards have no shadow. Only things that float, such as menus and tooltips, have a light shadow.
 
-**Motion:** on the main page, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each moves 20px or less and fades in, tied to scroll position. The graphic builds up while it is in the middle of the window: the Workflow frame, its human scope box, that box's items one by one, then its AI scope; next the arrows draw upward; then Component and Client fill in the same way. It is complete before it reaches the top of the window. On phones, each stacked frame builds as it comes into view. A thin line beside the steps fills with ink and reaches each step as it settles. Apart from the overview graphic, nothing else on the main page moves. The steps use only ink and neutrals, and the graphic adds only the type tints. Animate only opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
+**Motion:** on the main page, the review scope graphic and the How it works steps arrive one by one as the reader scrolls. Each moves 20px or less and fades in, tied to scroll position. The graphic builds up while it is in the middle of the window: the Workflow frame, its human scope box, that box's items one by one, then its AI scope; next the arrows draw upward; then Component and Client fill in the same way. It is complete before it reaches the top of the window. On phones, each stacked frame builds as it comes into view. A thin line beside the steps fills with ink; as it reaches a step, the step's dot fills, its title and sentence settle, then its bullets arrive one by one. Apart from the overview graphic, nothing else on the main page moves. The steps use only ink and neutrals, and the graphic adds only its green and blue. Animate only opacity and transform: no pinned scenes, scroll-jacking or bounce, and never a layout shift. Working pages stay still apart from hover and loading states. Hover changes a border or background color; nothing lifts or grows. Everything shows in its finished state with reduced motion, in print and in browsers without scroll-driven CSS.
 
 ## Shapes
 
@@ -259,7 +264,7 @@ Solid shapes also have a lighter top and a darker right side. The full palette i
 ### Do:
 
 - **Do** put the key numbers near the top of the page.
-- **Do** use the same tint for a type everywhere it appears.
+- **Do** use the same tint for a type everywhere it appears, except in the review scope graphic.
 - **Do** show missing or missed results plainly, with a word.
 - **Do** keep all text at 4.5:1 contrast or better.
 

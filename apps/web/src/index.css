@@ -94,7 +94,9 @@
 }
 
 @layer base {
-  [data-kind="workflow"] {
+  /* The review scope graphic colours by who does the work instead: AI in the workflow blue, people in green. */
+  [data-kind="workflow"],
+  [data-scope="ai"] {
     --kind-fill: #eaf1fd;
     --kind-rule: #cfdff7;
     --kind-text: #163f6b;
@@ -114,6 +116,13 @@
     --kind-text: #40307a;
     --kind-quiet: #6a5c99;
     --kind-mark: var(--color-client-mark);
+  }
+  [data-scope="human"] {
+    --kind-fill: #e6f4e9;
+    --kind-rule: #c5e3cc;
+    --kind-text: #1c4a2c;
+    --kind-quiet: #48704f;
+    --kind-mark: #3f8a57;
   }
   html {
     color-scheme: light;
@@ -148,8 +157,8 @@
   Scroll motion for the overview's review scope and steps (DESIGN.md, Motion). Progress follows the
   scroll position, so nothing plays by itself. Everything is in its finished state by default:
   without support for scroll timelines, with reduced motion and in print, nothing is hidden.
-  A step's view() is inset from the bottom, so its range starts when its top edge crosses that
-  height in the window.
+  A view() inset from the bottom starts its range when the element's top edge crosses that height
+  in the window.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
@@ -189,22 +198,31 @@
       --start: calc(var(--at) - 4vh);
       animation-name: scroll-draw-up;
     }
-    /* The line's tip stays 65% of the way down the window; a step is in place when it arrives. */
+    /* The line's tip stays 75% of the way down the window. As it reaches a step, the step's dot
+       fills, its text settles, then its items arrive one by one. */
     .scroll-line {
       transform-origin: top;
       animation: scroll-line linear both;
-      animation-timeline: view(block 0px 35%);
+      animation-timeline: view(block 0px 25%);
       animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-    .scroll-step {
-      animation: scroll-settle linear both;
-      animation-timeline: view(block 0px 15%);
-      animation-range: entry 0px entry 20vh;
     }
     .scroll-dot {
       animation: scroll-dot linear both;
-      animation-timeline: view(block 0px 35%);
+      animation-timeline: view(block 0px 25%);
       animation-range: entry 0px entry 3vh;
+    }
+    .scroll-step {
+      view-timeline: --step block;
+    }
+    .scroll-step-part,
+    .scroll-step-item {
+      --start: calc(25vh + var(--i, 0) * 4vh);
+      animation: scroll-settle ease-out both;
+      animation-timeline: --step;
+      animation-range: entry var(--start) entry calc(var(--start) + 6vh);
+    }
+    .scroll-step-item {
+      animation-name: scroll-slide;
     }
   }
 }
