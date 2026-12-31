@@ -95,14 +95,14 @@ result.metrics  # cost_usd, duration_s, service_calls
   Passes when each returns the page's text.
 - **Falls back when blocked:** loads a bot-challenge page. Passes when it switches to Bright Data,
   which is simulated in this test.
-- **Reads real websites:** fetches 9 public pages, 3 per level of bot protection. Bright Data is used
+- **Reads real websites:** fetches 11 public pages at 3 levels of bot protection. Bright Data is used
   only if the local browser fails. Passes when each page's main text is returned.
 
 | Level | Protection | Websites |
 | --- | --- | --- |
 | Easy | None | RFC Editor, Python PEPs, NIST |
 | Medium | Basic bot checks, or content that needs JavaScript | Quotes to Scrape, medRxiv, EUR-Lex |
-| Hard | Strong bot protection, such as a challenge page | ScrapingCourse, Council of the EU, Légifrance |
+| Hard | Strong bot protection, such as a challenge page | ScrapingCourse, Council of the EU, Légifrance, Harvard Book Store, MIT Museum |
 
 ## Evals
 
@@ -111,7 +111,7 @@ result.metrics  # cost_usd, duration_s, service_calls
 ## Cost metrics
 
 A page is free unless it needs Bright Data, a paid service that costs $0.0015 per request. Measured
-on 9 real websites, 3 at each level of bot protection.
+on 11 real websites: 3 easy, 3 medium and 5 hard.
 
 | Metric | What it measures | Target |
 | --- | --- | --- |

@@ -74,14 +74,15 @@ To keep a snapshot, write the page with the `storage` client, for example
 ### Tests
 
 Integration tests use real Chromium, a local server, one Crawl4AI fetch of `https://example.com`,
-one Bright Data request (free tier) to the same page, and the 9 real websites below. They fail,
+one Bright Data request (free tier) to the same page, and the 11 real websites below. They fail,
 rather than skip, when Chromium or the Bright Data env vars are missing.
 
 #### Real websites
 
 The pages and their expected text are in `tests/integration/test_websites_live.py`. Each is fetched
-once, as Markdown only, so a run normally makes 3 Bright Data requests here (about $0.0045), one per
+once, as Markdown only, so a run normally makes 5 Bright Data requests here (about $0.0075), one per
 hard page. Levels were checked on 2026-12-29 with a plain HTTP request and with the local browser.
+Harvard Book Store's and MIT Museum's levels come from the `irl-events-digest` runs of 2026-12-24.
 
 | Level | Site | Why it is at this level | Why we may fetch it |
 | --- | --- | --- | --- |
@@ -94,8 +95,13 @@ hard page. Levels were checked on 2026-12-29 with a plain HTTP request and with 
 | Hard | ScrapingCourse | Cloudflare challenge blocks the local browser | A practice page for this; `robots.txt` allows it |
 | Hard | Council of the EU | Cloudflare challenge blocks the local browser | Its copyright notice allows reuse; `robots.txt` is blocked too, so unread |
 | Hard | Légifrance | Cloudflare challenge blocks the local browser | Its content has an open licence (Etalab 2.0); `robots.txt` is blocked too, so unread |
+| Hard | Harvard Book Store | Cloudflare challenge blocks the local browser | The owner asked for it (issue #75). `robots.txt` allows `/events` for general agents but disallows AI crawlers and agents; terms unread (403) |
+| Hard | MIT Museum | Refuses automated requests (429) | The owner asked for it (issue #75). `robots.txt` and terms are blocked, so unread |
 
-- The easy and medium texts were read on the pages. The hard ones come from search results and
-  other copies of the text, since the pages can't be opened without Bright Data.
+- The easy and medium texts were read on the pages. The first three hard ones come from search
+  results and other copies of the text, since the pages can't be opened without Bright Data. The
+  Harvard Book Store and MIT Museum ones were read in a normal browser on 2026-12-30.
+- The Harvard Book Store URL is the page for one month. The text was read on `/events`, which then
+  showed that month.
 - If a page fails, open it first: the site may have changed its text or its protection. Replace a
   page that has moved to another level, since its cost counts towards that level's average.
