@@ -48,11 +48,18 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 Follow [When to run integration tests and evals](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals)
 and the skill the issue names. On top of that:
 
+- **Run them in this session, on your branch,** with `make integration-test name=<name>` and
+  `make evals name=<name>`. Don't start the GitHub Actions versions: they only get their keys on
+  `main`, so they can't test your change.
+- **A key set to `placeholder` is working, not missing.** The cloud environment adds the real key to
+  each request after it leaves the session. Don't replace it. A key is missing only if its variable is
+  empty.
+- **Before any check that scrapes a website,** install the browser: `uv run crawl4ai-setup`.
 - **The budget is $1 a day in total,** shared with everything else that runs that day. Ideally the
   actual spend comes in much lower. [Check what's left](../../../docs/cost-controls.md#daily-budget-for-checks)
   before each paid check.
-- **Skip a check, and mark it "Not run" with the reason and command,** if its keys aren't set, it might
-  not fit in the budget, or it's one the standard says to ask about first. Never look for keys
+- **Skip a check, and mark it "Not run" with the reason and command,** if a variable it needs is empty, it
+  might not fit in the budget, or it's one the standard says to ask about first. Never look for keys
   elsewhere. A skipped check doesn't block the issue.
 - **If a check fails because of the change,** fix it within the limit on reruns. If it still fails, or the
   cause is outside the change, open the pull request anyway and say at the top what failed.
@@ -116,6 +123,9 @@ later `🤖` reply covers it. Work through every open one:
 
 - **Clear enough to act on:** make the change, following the skill the pull request's issue names. If
   the wording is loose, make the reasonable assumption and say so in the reply.
+- **A request to run a test or eval:** run it, following [Paid checks](#paid-checks), even if the issue
+  says not to. Put the result and cost in the reply and the description. If it fails because of this
+  pull request's change, fix that. It counts as a requested change only if you changed code.
 - **A question:** answer it. That alone isn't a requested change.
 - **Can't be done here** (the rules above forbid it, or a wrong guess would be costly): change
   nothing, and reply with the reason or the one question you need answered.

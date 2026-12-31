@@ -52,7 +52,10 @@ including scheduled runs. Within them, Claude doesn't need to ask first.
 
 **Ask first** before going over the budget, using a new paid service, sending a real email, or writing
 to production data. In a scheduled run there's nobody to ask, so skip that check and say so. If an
-issue says not to run a check, don't.
+issue says not to run a check, don't, unless the owner asks for it in a later comment.
+
+**Test email is allowed:** the `email_sender` live test may send its one email to
+`AGENTMAIL_TEST_EMAIL_RECIPIENT` without asking. Never send to any other address.
 
 ## Unit tests
 

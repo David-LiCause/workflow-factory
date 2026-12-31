@@ -66,7 +66,8 @@ next ones look obvious.
    be checked. Copy its measures from the approved architecture into Measurement, and settle the
    cases: include them or link to them. Building the measurement is part of the task; a target that
    takes a paid run to check goes in Measurement, not the acceptance criteria, because the run may
-   have to be skipped. Ask about anything unclear. Recommend a
+   have to be skipped. Don't write that a check should be marked "Not run", because that stops the
+   builder from running it. Ask about anything unclear. Recommend a
    tag, and say why:
    - `[AI]`: `build-next-issue` can build it unattended. It has one of the six skills, its scope is
      settled, and its paid checks fit in the budget of $1 a day across all runs (ideally the actual
