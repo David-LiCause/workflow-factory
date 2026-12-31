@@ -68,8 +68,8 @@ These run against an evaluation dataset of companies with known Form D filings:
 
 - **Finds the right filings:** looks up companies with known Form D filings. Passes when the
   expected filings are returned.
-- **Leaves out other companies:** passes when companies with similar names are never marked high
-  confidence, and investment funds are left out.
+- **Leaves out other companies:** looks up a company whose name is similar to others. Passes when the
+  other companies are never marked high confidence, and investment funds are left out.
 
 ## Evals
 

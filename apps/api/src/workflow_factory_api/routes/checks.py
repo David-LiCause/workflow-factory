@@ -56,7 +56,8 @@ def _latest(
         on_branch = "and r.branch = :branch" if branch else ""
         query = f"""
             select r.id, r.status, r.duration_seconds, r.cost_usd, r.branch, r.commit_sha,
-                r.started_at as run_at, t.passed as tests_passed, t.failed as tests_failed
+                r.actions_url, r.started_at as run_at,
+                t.passed as tests_passed, t.failed as tests_failed
             from runs r left join test_results t on t.run_id = r.id
             where r.type = :check and r.target = :folder and r.status <> 'running' {on_branch}
                 and (t.run_id is not null

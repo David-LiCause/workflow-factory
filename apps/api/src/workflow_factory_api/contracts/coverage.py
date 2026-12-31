@@ -30,6 +30,7 @@ class CoverageRun(Results):
     parts: list[CoveragePart]  # workflows only: what the results add up, the workflow first
     branch: str
     commit_sha: str
+    actions_url: str | None  # the run on GitHub Actions; None if it ran elsewhere
     run_at: datetime
 
     @field_validator("run_at")

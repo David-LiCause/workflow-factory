@@ -56,7 +56,6 @@ export function TableBrowser({ workflowId, tables }: { workflowId: string; table
   return (
     <div>
       <Strip
-        ruled={false}
         label="Table"
         cells={tables.map((t) => ({
           key: t.name,
@@ -79,12 +78,12 @@ export function TableBrowser({ workflowId, tables }: { workflowId: string; table
             placeholder={`Search ${table ?? ""}`}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="h-10 w-full rounded-box bg-surface pr-3 pl-9.5 text-detail text-ink focus:outline-2 focus:outline-ink"
+            className="h-10 w-full rounded-control border border-rule bg-panel pr-3 pl-9.5 text-detail text-ink"
           />
         </div>
         {data && (
-          <p className="text-base tabular-nums">
-            <span className="font-semibold">
+          <p className="text-detail tabular-nums">
+            <span className="font-medium">
               {formatNumber(first)}–{formatNumber(last)}
             </span>{" "}
             of {formatNumber(data.total)} rows

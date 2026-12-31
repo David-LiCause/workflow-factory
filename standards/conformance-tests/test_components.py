@@ -10,6 +10,7 @@ import ast
 import importlib
 import importlib.util
 import inspect
+import re
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +78,34 @@ def template_sections(file: str) -> list[str]:
 
 
 REQUIRED_SECTIONS = {file: template_sections(file) for file in DOCS}
+
+
+def description_problem(content: str) -> str | None:
+    """What's wrong with the description an Evals or Cost metrics section starts with, if anything.
+
+    The web app shows its first two sentences (sectionIntro in apps/web/src/lib/readme.ts).
+    """
+    if not content or content.startswith("**Not applicable:**"):
+        return None  # an empty section fails test_doc_sections
+    paragraphs = re.split(r"\n\s*\n", content)
+    first = next((p for p in paragraphs if not p.startswith("**Disabled for now:**")), "")
+    if not first or re.match(r"\s*([|#>]|[-*] |```|~~~)", first):
+        return "must start with one or two sentences, before the table"
+    if re.search(r"^\s*\|", first, re.M):
+        return "needs a blank line between the description and the table"
+    return None
+
+
+def cost_descriptions(content: str) -> list[str]:
+    """The "What it measures" cells of a Cost metrics table."""
+    rows = [line.strip().strip("|").split("|") for line in content.splitlines() if line[:1] == "|"]
+    return [r[1].strip() for r in rows if len(r) == 3 and "cost_usd" in r[0]]
+
+
+def cost_unit(measures: str) -> str | None:
+    """The unit in "Cost per page, in USD", read as the web app does (unit in CostView.tsx)."""
+    found = re.search(r"\bcost per ([a-z][a-z -]*?)(?= with\b|[,.(]|$)", measures, re.I)
+    return found[1].strip() if found else None
 
 
 def component_dir(name: str) -> Path:
@@ -169,6 +198,23 @@ def test_doc_sections(name: str, file: str) -> None:
     empty = [title for title, content in found if not content]
     assert not empty, f"{name}: {file} sections are empty: {empty}"
     assert "TODO" not in text, f"{name}: {file} still has a TODO"
+
+
+@pytest.mark.parametrize("section", ["Evals", "Cost metrics"])
+def test_section_description(name: str, section: str) -> None:
+    body = split_header((component_dir(name) / "README.md").read_text())[1]
+    problem = description_problem(dict(sections(body)).get(section, ""))
+    assert not problem, f"{name}: README.md's {section} section {problem}"
+
+
+def test_cost_per_unit(name: str) -> None:
+    body = split_header((component_dir(name) / "README.md").read_text())[1]
+    content = dict(sections(body)).get("Cost metrics", "")
+    wrong = [m for m in cost_descriptions(content) if cost_unit(m) in (None, "run")]
+    assert not wrong, (
+        f"{name}: README.md's Cost metrics must say what each cost is for, as "
+        f"`Cost per <unit>, in USD`, such as page or article, not run. Found: {wrong}"
+    )
 
 
 def test_unit_tests(name: str) -> None:

@@ -8,45 +8,72 @@ web
 
 ## Users
 
-- **The builder (today, the only user):** the repo's author, opening the app to understand the whole workspace at once: what the out-of-the-box components do and how well they work, what each workflow produced, and how a workflow is built, so they can debug it and later build new ones.
-- **Public visitors (later):** the project is public. People reading the repo may run the app to see what the components and workflows are and what they produce. Not yet a designed-for audience.
+- **Primary: a hiring manager who is skimming.** They open the hosted app to judge the quality of the work, often with little time and no knowledge of the repo. They need to see quickly what workflow-factory is, what makes it different, and that it works.
+- **Secondary: the maintainer.** They check each workflow's, component's and client's tests, evals and costs, and start new runs from a local copy of the app.
 
 ## Product Purpose
 
-workflow-factory is a workspace for building agentic workflows: reusable clients and components (`clients/`, `components/`) and LangGraph workflows built from them (`workflows/`). The web app (`apps/web`, with the read-only API in `apps/api`) is its single workbench: one place to inspect components, check workflow output, understand and debug workflows, and eventually assemble new ones. Success is the builder answering "what does this do, did it work, and why" without leaving the app or reading code.
+Workflow-factory is a software factory for building LangGraph workflows from reusable components and clients. The app shows what the factory has built and how well each part performs.
+
+It succeeds when a hiring manager leaves understanding how human review is kept narrow, and convinced that this is a real, working software factory.
 
 ## Positioning
 
-A workbench over the builder's own repo, not a hosted orchestration platform: it reads the workflows' real databases, graphs, READMEs and component specs straight from the workspace, so what it shows is what the code actually is and produced.
+1. **Narrow human review (first priority).** AI builds and maintains the code and tests. People review only product intent, eval metrics, cost metrics and test coverage, and approve changes to the files that define the project structure.
+2. **Proven by results (second priority).** The app shows actual test, eval and cost results, which demonstrate that the factory is live and working.
 
 ## Operating Context
 
-- Run locally with `make app` (API on :8000, web on :5173). Workflows run from the CLI or LangGraph Studio (`make studio`); their data lands in `data/` (SQLite and files).
-- Workflows today: `health-ai-research-digest` (arXiv papers → structured digest), `healthtech-news-events` (news scraped into a database), `irl-events-digest` (local events emailed as a digest).
-- Development is agent-driven and split into streams that own tabs (see `apps/README.md`, "File ownership").
+- The hosted site is at [workflow-factory.davidlicause.com](https://workflow-factory.davidlicause.com). It is read-only and shows the latest results saved from `main`.
+- The maintainer runs the app locally with `make app`. Run buttons start GitHub Actions jobs and work only when `ALLOW_TEST_RUNS=1`.
+- The development process has three steps: a human defines the scope, AI completes the scoped work and opens a pull request, and a human reviews and merges it.
+- A separate personal site is planned. It will link to the app and share its style, but it is outside the scope of this file.
 
 ## Capabilities and Constraints
 
-- **Workflows tab:** per workflow, a dashboard (KPI cards and charts from a per-workflow config), a read-only table browser (paged, searchable), its graph (Mermaid) and its README.
-- **Components tab:** each component's Info (public signatures, README, SPEC) and Evals (not built yet: shows "Not built yet").
-- **Read-only.** The app never writes to workflow data.
-- **Planned, not built:** component evals (golden cases and scores per run), a record of workflow runs (from the local LangGraph server), a software-factory view of contributions, and a drag-and-drop builder (React Flow canvas generating a LangGraph graph). Views for unbuilt backends use `NotBuilt`.
-- **Stack:** React 18 + Vite + TypeScript, Tailwind v4, Tremor components copied into `src/components/tremor/`, Recharts, Mermaid, react-markdown, Remix icons. API: FastAPI with typed response contracts mirrored in `web/src/api/`.
+**Built**
+- **Main page:** one scrolling page with an overview (description, an animated graphic of the factory, development process with its human and AI scope, and how it works), then sections for workflows, workflow components and workflow clients, which the menu groups under Library. It is the landing page.
+- **Workflows and Components:** each item has Docs, Unit tests, Integration tests, Evals and Cost metrics.
+- **Clients:** each item has Docs, Unit tests and Integration tests. Clients have no evals or cost metrics.
+- **Metrics:** evals and costs show the latest result beside its target.
+
+**Planned, not built**
+- Workflow run history, a record of the factory's contributions, and a drag-and-drop workflow builder.
+
+**Constraints**
+- Existing workflow, component and client pages, and their tabs, keep their structure.
+- Runs other than unit tests can cost money, so the app asks before starting them.
+- The stack is React, Vite, TypeScript and Tailwind with Tremor components, plus a FastAPI backend, hosted on Vercel.
+
+**Terms**
+- **Workflow:** a LangGraph graph that calls components and clients.
+- **Component:** reusable logic for a single workflow node.
+- **Client:** a reusable connection to an outside system, such as an LLM or database.
 
 ## Brand Commitments
 
-- Name: **workflow-factory**.
-- Visual direction (user's request, 2026-12-08): a plain, default SaaS dashboard, styled after the Tremor "Dashboard" template the user supplied (project-docs/template-dashboard-main): white page, cool grey borders and text, indigo for links and what is chosen, cards with a light shadow, a fixed left sidebar with the two tabs, and each tab opening on a grid of cards. This replaces the earlier StageHopper-based look. Adapt, don't copy.
-- Fonts: Inter (the template's), with the system mono for code and paths.
+- The app shows its name as Workflow Factory; the repo is `workflow-factory`.
+- The agreed visual direction is in `project-docs/frontend-design.md` (git-ignored, so only on the maintainer's machine). Items marked *(proposed)* there are not agreed yet.
 
 ## Evidence on Hand
 
-- Real data: the workflows' SQLite databases and storage under `data/` (local, git-ignored); READMEs and SPECs in each package.
-- No eval results, run history or users exist yet; never fabricate scores, runs or usage.
+- Saved test, coverage, eval and cost results, served by the app's API.
+- Workflow, component and client READMEs, including metric targets and workflow graphs.
+- The human and AI scope diagram: `docs/images/human-vs-ai-scope.svg`.
+- The factory's process, described in the root `README.md`, and its public record of issues and pull requests on GitHub.
+
+No testimonials, customers, adoption figures or time-saved figures have been supplied. Do not invent them.
 
 ## Product Principles
 
-1. **Show the real thing.** Every number, row and graph comes from the workspace; nothing is mocked or decorative.
-2. **Understanding before building.** Explain what a component or workflow does and how it's wired before offering to change it.
-3. **One workbench.** Components, results, internals and (later) runs and building live in one app with one way of reading them.
-4. **Honest gaps.** Unbuilt features say so plainly instead of pretending.
+1. **Clear to a skimmer.** The main point and key results make sense without reading the docs.
+2. **Explain the review boundary first.** Show what people review and what AI handles before going into technical detail.
+3. **Prove it with real results.** Use only actual numbers, and show missed targets and missing results honestly.
+4. **Keep the detail within reach.** A reader who wants more can get from a summary to the tests, evals, costs and docs behind it.
+
+## Accessibility & Inclusion
+
+- Body text meets a contrast ratio of at least 4.5:1.
+- Every interactive element has a visible keyboard focus state.
+- Status and type are never shown by color alone.
+- Motion respects the reduced motion setting.

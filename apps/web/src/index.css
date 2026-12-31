@@ -26,41 +26,104 @@
   steps, so a restyle is an edit to this block.
 */
 @theme {
-  --font-display: "Inter", system-ui, sans-serif; /* headings */
-  --font-sans: "Inter", system-ui, sans-serif; /* everything else */
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* code, paths */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* code, paths, commit facts */
 
-  /* A plain dashboard: white page, cool greys, indigo for links and what is chosen. */
-  --color-ground: #ffffff; /* the page, cards */
-  --color-surface: #f9fafb; /* call-outs, row hover, code blocks (gray-50) */
-  --color-ink: #111827; /* headings, names (gray-900) */
-  --color-quiet: #6b7280; /* secondary text, labels (gray-500) */
-  --color-rule: #e5e7eb; /* borders and row rules (gray-200) */
-  --color-link: #4f46e5; /* links, focus, the chosen card (indigo-600) */
-  --color-accent: #eef2ff; /* chosen backgrounds, tags (indigo-50) */
-  --color-on-accent: #3730a3; /* type on the accent (indigo-800) */
-  --color-danger: #dc2626; /* errors, failing evals (red-600) */
-  --color-warn: #b45309; /* a dashboard widget that couldn't load (amber-700) */
+  --color-ground: #fcfcfc; /* the page */
+  --color-panel: #ffffff; /* cards, panels, inputs */
+  --color-surface: #f5f5f5; /* hover, the current menu item, code */
+  --color-ink: #171717; /* text, links, main buttons, the current tab, focus */
+  --color-quiet: #6b6b6b; /* secondary text */
+  --color-rule: rgb(10 10 10 / 0.1); /* every thin border */
+  --color-rule-strong: rgb(10 10 10 / 0.25); /* a border on hover */
 
-  --radius-box: 8px; /* cards, call-outs, inputs */
-  --radius-pill: 9999px;
+  /* For text and small icons only, always beside a word. */
+  --color-pass: #15803d;
+  --color-attention: #b45309;
+  --color-fail: #b91c1c;
+
+  /* Chart marks, one per type. Not for text. */
+  --color-workflow-mark: #2f6db5;
+  --color-component-mark: #b5603c;
+  --color-client-mark: #7a5fc4;
+
+  /* The copied Tremor components use Tailwind's greys: these make them neutral, like the rest. */
+  --color-gray-50: #f5f5f5;
+  --color-gray-200: #e6e6e6;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #8a8a8a;
+  --color-gray-500: #6b6b6b;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+
+  --radius-card: 12px; /* cards, panels, call-outs */
+  --radius-control: 8px; /* buttons, inputs, menu items */
+  --radius-md: 8px; /* the same, for Tremor */
 
   /* Named type sizes, so headings don't drift. */
-  --text-display: 24px; /* the page heading */
-  --text-display--line-height: 32px;
+  --text-hero: 48px; /* the main page's headline */
+  --text-hero--line-height: 48px;
+  --text-hero--letter-spacing: -1.2px;
+  --text-headline: 36px; /* the main page's section headings */
+  --text-headline--line-height: 40px;
+  --text-headline--letter-spacing: -0.9px;
+  --text-title: 28px; /* the page heading */
+  --text-title--line-height: 36px;
+  --text-title--letter-spacing: -0.5px;
+  --text-metric: 28px; /* the figure on a metric card */
+  --text-metric--line-height: 32px;
+  --text-metric--letter-spacing: -0.5px;
   --text-section: 18px;
   --text-section--line-height: 28px;
   --text-name: 16px; /* card and widget titles */
   --text-name--line-height: 24px;
-  --text-logo: 18px;
-  --text-logo--line-height: 28px;
   --text-detail: 14px;
   --text-detail--line-height: 20px;
   --text-label: 12px;
   --text-label--line-height: 16px;
 }
 
+/* The tint of whatever type an element is about: set data-kind, then use bg-kind-fill and so on. */
+@theme inline {
+  --color-kind-fill: var(--kind-fill);
+  --color-kind-rule: var(--kind-rule);
+  --color-kind-text: var(--kind-text);
+  --color-kind-quiet: var(--kind-quiet);
+  --color-kind-mark: var(--kind-mark);
+}
+
 @layer base {
+  /* The review scope graphic colours by who does the work instead: AI in the workflow blue, people in green. */
+  [data-kind="workflow"],
+  [data-scope="ai"] {
+    --kind-fill: #eaf1fd;
+    --kind-rule: #cfdff7;
+    --kind-text: #163f6b;
+    --kind-quiet: #4a6a8f;
+    --kind-mark: var(--color-workflow-mark);
+  }
+  [data-kind="component"] {
+    --kind-fill: #fcebe1;
+    --kind-rule: #f2d2bf;
+    --kind-text: #5d2a1a;
+    --kind-quiet: #8a5a48;
+    --kind-mark: var(--color-component-mark);
+  }
+  [data-kind="client"] {
+    --kind-fill: #f0ecfb;
+    --kind-rule: #dad1f3;
+    --kind-text: #40307a;
+    --kind-quiet: #6a5c99;
+    --kind-mark: var(--color-client-mark);
+  }
+  [data-scope="human"] {
+    --kind-fill: #e6f4e9;
+    --kind-rule: #c5e3cc;
+    --kind-text: #1c4a2c;
+    --kind-quiet: #48704f;
+    --kind-mark: #3f8a57;
+  }
   html {
     color-scheme: light;
   }
@@ -68,14 +131,14 @@
     @apply bg-ground font-sans text-ink antialiased;
   }
   ::selection {
-    background: #e0e7ff;
-    color: #4338ca;
+    background: var(--color-ink);
+    color: var(--color-panel);
   }
   a {
     text-underline-offset: 3px;
   }
   :focus-visible {
-    outline: 2px solid var(--color-link);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   p,
@@ -87,5 +150,107 @@
   }
   * {
     scrollbar-color: var(--color-gray-300) transparent;
+  }
+}
+
+/*
+  Scroll motion for the overview's review scope and steps (DESIGN.md, Motion). Progress follows the
+  scroll position, so nothing plays by itself. Everything is in its finished state by default:
+  without support for scroll timelines, with reduced motion and in print, nothing is hidden.
+  A view() inset from the bottom starts its range when the element's top edge crosses that height
+  in the window.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0px entry 10px) {
+    /* The review scope graphic builds up in order: each part starts --at (its frame's place in the
+       graphic) plus --i beats after the timeline starts, as a share of the window's height. From sm
+       up the whole graphic is one timeline, so Workflow is complete before the frames under it
+       start. On phones the frames are stacked and too tall for that, so each has its own. */
+    .scroll-scope {
+      view-timeline: --scope block;
+    }
+    .scroll-scope-frame {
+      --at: 25vh;
+    }
+    .scroll-scope-frame + .scroll-scope-frame {
+      --at: 55vh;
+    }
+    @media (width < 40rem) {
+      .scroll-scope-frame,
+      .scroll-scope-frame + .scroll-scope-frame {
+        --at: 25vh;
+        view-timeline: --scope block;
+      }
+    }
+    .scroll-scope-part,
+    .scroll-scope-item,
+    .scroll-scope-arrow {
+      --start: calc(var(--at) + var(--i, 0) * 3.5vh);
+      animation: scroll-settle ease-out both;
+      animation-timeline: --scope;
+      animation-range: entry var(--start) entry calc(var(--start) + 6vh);
+    }
+    .scroll-scope-item {
+      animation-name: scroll-slide;
+    }
+    /* Rises out of its clipped box, so it draws from the lower frame up to Workflow. */
+    .scroll-scope-arrow {
+      --start: calc(var(--at) - 4vh);
+      animation-name: scroll-draw-up;
+    }
+    /* The line's tip stays 75% of the way down the window. As it reaches a step, the step's dot
+       fills, its text settles, then its items arrive one by one. */
+    .scroll-line {
+      transform-origin: top;
+      animation: scroll-line linear both;
+      animation-timeline: view(block 0px 25%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    .scroll-dot {
+      animation: scroll-dot linear both;
+      animation-timeline: view(block 0px 25%);
+      animation-range: entry 0px entry 3vh;
+    }
+    .scroll-step {
+      view-timeline: --step block;
+    }
+    .scroll-step-part,
+    .scroll-step-item {
+      --start: calc(25vh + var(--i, 0) * 4vh);
+      animation: scroll-settle ease-out both;
+      animation-timeline: --step;
+      animation-range: entry var(--start) entry calc(var(--start) + 6vh);
+    }
+    .scroll-step-item {
+      animation-name: scroll-slide;
+    }
+  }
+}
+@keyframes scroll-settle {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes scroll-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes scroll-draw-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes scroll-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes scroll-dot {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
   }
 }

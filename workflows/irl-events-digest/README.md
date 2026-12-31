@@ -99,9 +99,9 @@ rest of the week, with sign-up and calendar links, and the calendars it couldn't
 
 ## Evals
 
-The dataset is 8 calendars with known answers, one for each calendar that can be read and needs the
-LLM. The pages were saved on 2026-12-29 and cut down to event names, dates, times, places and links.
-Each has a fixed "today" and lists events both inside and outside that week.
+The dataset is 8 saved calendars with 31 known events. There is one for each calendar that can be read
+and needs the LLM. The pages were saved on 2026-12-29 and cut down to event names, dates, times,
+places and links. Each has a fixed "today" and lists events both inside and outside that week.
 
 A saved event matches a known one when the titles match, ignoring case and punctuation, or when one
 title contains the other. If a title repeats, the closest date and time is matched first.
@@ -115,6 +115,9 @@ title contains the other. If a title repeats, the closest date and time is match
 | `duration_s` | Time per calendar, in seconds | TBD |
 
 ## Cost metrics
+
+A paid AI model reads the event calendars. Measured on one full run of all 12 calendars with the
+default settings, which leave the paid scraper off.
 
 | Metric | What it measures | Target |
 | --- | --- | --- |

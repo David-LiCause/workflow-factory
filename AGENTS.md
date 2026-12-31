@@ -230,6 +230,9 @@ Work on this repo goes through these skills (`.agents/skills/`).
 | `revise-component`, `revise-workflow` | Change what one does, or improve its eval results |
 | `build-next-issue` | Runs daily: makes the changes you requested on its open pull requests or, if there are none, builds the oldest `[AI]` issue and opens a pull request for it |
 
+The `impeccable` design skill (`.claude/skills/impeccable/`) is only for front-end work in `apps/web/`.
+Don't use it for anything else.
+
 Issue titles start with who does the work. `[AI]` means scoped and OK to build now; everything else
 is `[Human]`. The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a

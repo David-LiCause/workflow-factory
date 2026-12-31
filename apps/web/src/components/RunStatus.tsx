@@ -24,13 +24,13 @@ export function RunStatus({
   // The job saves its results before it completes, so a completed run newer than them saved none.
   const savedNothing =
     run?.status === "completed" && !loading && (!resultsFrom || new Date(run.started_at) > new Date(resultsFrom))
-  const runLink = run && <a href={run.url} target="_blank" rel="noreferrer" className="text-link hover:underline">View on GitHub</a>
+  const runLink = run && <a href={run.url} target="_blank" rel="noreferrer" className="text-ink underline decoration-rule-strong hover:decoration-ink">View on GitHub</a>
   return (
     <>
       <div role="status">
         {busy && (
           <p className="flex items-center gap-2 text-detail text-quiet">
-            <RiLoader4Line className="size-4 shrink-0 animate-spin text-link" aria-hidden />
+            <RiLoader4Line className="size-4 shrink-0 animate-spin text-ink" aria-hidden />
             <span>
               {running ? "Running on GitHub Actions. This page updates when it finishes." : "Starting on GitHub Actions…"}
             </span>

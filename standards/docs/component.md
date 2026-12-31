@@ -147,13 +147,20 @@ useless if they failed. Write each as `- **<What must work>:** <what the test do
 passes>.` Edge cases stay in the test code. If it uses no outside service, write
 `**Not applicable:** <reason>`.
 
-**Evals** and **Cost metrics** are tables of metric, what it measures and target. Name each eval
-metric after its evaluator in `evals/`, and each cost metric after its `Metrics` field. Time per run
-(`duration_s`) goes under Evals; Cost metrics holds only cost. Write "TBD" for a target not yet set.
+**Evals** and **Cost metrics** each start with one or two sentences, then a table of metric, what it
+measures and target. The web app shows the first two sentences above the results.
 
-Never leave out a section that doesn't apply. Replace its table with one line, so a reader can tell
+- **Evals:** say what the test data is and how big. Name each metric after its evaluator in `evals/`.
+  Time per run (`duration_s`) goes here.
+- **Cost metrics:** say what costs money and what the cost was measured on. This table holds only
+  cost. Name each metric after its `Metrics` field, and describe it as `Cost per <unit>, in USD`, such
+  as page or article, not run.
+- **Target:** a number, or "TBD" if it's not set yet. A cost that is only reported can say "None".
+
+Never leave out a section that doesn't apply. Replace its content with one line, so a reader can tell
 it was a decision: `**Not applicable:** <reason>`. Evals don't apply when no AI model produces the
-output. Cost metrics don't apply when it calls no paid service.
+output. Cost metrics don't apply when it calls no paid service. If the service costs nothing, say
+"free" in the reason: the web app then shows "Free".
 
 Keep the README to these sections. Everything else goes in the component's `AGENTS.md`, whose
 sections are, in order: **Dependencies**, **Using it in LangGraph**, **Notes** (behavior, tests and

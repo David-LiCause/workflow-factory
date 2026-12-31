@@ -25,6 +25,7 @@ export interface CoverageRun extends CoverageResults {
   parts: CoveragePart[] // workflows only: what the results add up, the workflow first
   branch: string
   commit_sha: string
+  actions_url: string | null // the run on GitHub Actions; null if it ran elsewhere
   run_at: string // ISO datetime
 }
 

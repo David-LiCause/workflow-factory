@@ -3,9 +3,11 @@
 export type ColorUtility = "bg" | "stroke" | "fill" | "text"
 
 export const chartColors = {
-  // workflow-factory's roles (DESIGN.md): ink first, then link blue and a mid grey.
+  // workflow-factory's roles (DESIGN.md): the page's type first, then ink, then grey.
+  workflow: { bg: "bg-workflow-mark", stroke: "stroke-workflow-mark", fill: "fill-workflow-mark", text: "text-workflow-mark" },
+  component: { bg: "bg-component-mark", stroke: "stroke-component-mark", fill: "fill-component-mark", text: "text-component-mark" },
+  client: { bg: "bg-client-mark", stroke: "stroke-client-mark", fill: "fill-client-mark", text: "text-client-mark" },
   ink: { bg: "bg-ink", stroke: "stroke-ink", fill: "fill-ink", text: "text-ink" },
-  link: { bg: "bg-link", stroke: "stroke-link", fill: "fill-link", text: "text-link" },
   quiet: { bg: "bg-gray-500", stroke: "stroke-gray-500", fill: "fill-gray-500", text: "text-gray-500" },
   blue: {
     bg: "bg-blue-500",
