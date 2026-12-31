@@ -66,10 +66,15 @@ uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```
 
-If a conformance test fails, fix the client, not `standards/`. Integration tests call the real
-service and can cost money: ask before running them.
+If a conformance test fails, fix the client, not `standards/`.
+
+**Then run its integration tests,** without asking: `make integration-test name=clients/<name>`. A new
+client isn't done until it has worked against the real service. Follow
+[When to run them](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+The budget is $1 a day across all runs, and ideally the actual spend comes in much lower.
 
 ## 4. Report
 
 In a few lines: what it connects to, its methods, where it differs from the official client and why,
-test results, each measure against its target (or "not run"), and anything not run or left open.
+test results, each measure against its target (or "not run" and why), what the checks
+cost, and anything not run or left open.

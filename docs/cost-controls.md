@@ -43,10 +43,30 @@ The FDA, SEC, arXiv and Gmail services are free.
 ## Rules for agents
 
 - **If a limit is reached, stop.** Don't retry or look for a way around it. Say so in the pull request.
-- **The scheduled agent makes no paid calls.** It writes integration tests and evals, and a person runs
-  them.
+- **Run paid checks when the change needs them,** in scheduled runs too, following
+  [When to run integration tests and evals](../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
 - **Check cheaply first.** Run the unit tests, which are free, before anything paid.
 - **A new paid service needs its own limit,** set in its portal before first use. Add it to this page.
+
+## Daily budget for checks
+
+Integration tests, evals and trial workflow runs have a default budget of **$1 a day in total**, not
+per task or per run. It's a ceiling, not a target: **ideally the actual spend comes in much lower**,
+because several processes run each day and share it.
+
+Before a paid check, see what's been spent today and what's left (free, resets at midnight UTC). Never
+print the key. On your machine, load it first with `set -a; . ./.env; set +a`:
+
+```bash
+curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  | jq '.data | {usage_daily, limit_remaining}'
+```
+
+- This counts all LLM spending on the key, including workflow runs. Add about $0.0015 for each Bright
+  Data request.
+- Estimate a check's cost from the README's Cost metrics or an earlier run. If it might not fit in
+  what's left, don't start it.
+- If one check would use most of the day's budget, run fewer cases, or ask first.
 
 ## Checking what was spent
 

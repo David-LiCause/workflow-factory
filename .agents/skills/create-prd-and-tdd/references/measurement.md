@@ -24,7 +24,9 @@ Rules:
   from the output of the code being measured.
 - **A change keeps the existing measures,** and adds a case for the new behavior.
 - **No basis for a target yet?** Write "baseline first", and set the target after the first run.
-- **Building isn't running.** Evals and tests of paid services cost money, so unattended runs build
-  them and report them as not run. A target nobody has checked is never reported as met.
+- **Plan to run it.** Whoever builds the change, including a scheduled run, also runs its checks,
+  following [When to run them](../../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+  Keep cases few enough for the default budget of $1 a day across all runs. Ideally the actual spend
+  comes in much lower. A target nobody has checked is never reported as met.
 
 [`testing.md`](../../../../standards/docs/testing.md) has the rules for writing each type.

@@ -182,6 +182,9 @@ app's Run tests button, run it in GitHub Actions, which saves to Supabase. The a
   caps LLM spending for the whole project. When it's reached, calls raise `BudgetExceededError`: stop,
   don't retry. It resets at midnight UTC. Tests that call an LLM use the `require_openrouter_key`
   fixture, which **fails** without the key.
+- Run the integration tests and evals a change needs, without asking:
+  [when to run them](standards/docs/testing.md#when-to-run-integration-tests-and-evals). The budget is
+  $1 a day in total, and ideally the actual spend comes in much lower.
 - Spending limits for every paid service, and what to do when one is reached:
   [`docs/cost-controls.md`](docs/cost-controls.md).
 - Other integration tests call `require_env("VAR")` (from `conftest.py`), which **fails** the test

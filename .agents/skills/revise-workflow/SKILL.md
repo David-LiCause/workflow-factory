@@ -29,6 +29,8 @@ workflow-factory repo.
 1. Agree what changes, and what must keep working. Show the new graph if its shape changes.
    Agree how the change will be measured: use the issue's Measurement section, or start from
    [`measurement.md`](../create-prd-and-tdd/references/measurement.md).
+   If the change affects a prompt, a model or AI output, run the evals once now, before changing
+   any code, to compare with later (see [Check](#check)).
 2. **Protect existing data.** Adding, removing or renaming a table field, or changing its key, makes
    the next run fail with `SchemaMismatchError`, because the database client doesn't migrate tables.
    Agree a plan with the user first. Never drop or rebuild a table that holds data without their
@@ -44,7 +46,8 @@ workflow-factory repo.
 1. **Agree the target:** the metric to improve, by how much, and what mustn't get worse.
 2. **Check the evals can show it.** If there are too few cases, or none cover the problem, add cases
    first and agree them with the user.
-3. **Get a baseline.** Evals cost money, so ask before the first run and agree a budget:
+3. **Get a baseline.** Use the budget in the issue, or else the default of $1 a day across all runs.
+   Ideally the actual spend comes in much lower:
    `uv run --with pydantic-evals python workflows/<project>/evals/eval_<workflow>.py`.
    Scores vary between runs, so run it about three times, and save the output outside the repo.
 4. **Find the step to blame** before changing anything: look at what each node produced for the
@@ -65,8 +68,18 @@ uv run ruff check . && uv run ruff format .
 
 Fix the workflow, not `standards/`, and never loosen a test to get a pass.
 
+**Then run the checks the change needs,** without asking:
+
+- **A source was added or changed:** the integration test that covers it, with
+  `uv run pytest -m integration <test file>`. If none does, add one for that source.
+- **An AI step changed:** `make evals name=workflows/<project>`, and compare with the run from before
+  the change. Path B has already done this.
+
+Follow [When to run them](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+The budget is $1 a day across all runs, and ideally the actual spend comes in much lower.
+
 ## Report
 
 In a few lines: what changed and why, any effect on existing data, test results, each measure
-against its target, and anything not run. For path B, add a before and after table with every
+against its target, what the checks cost, and anything not run and why. For path B, add a before and after table with every
 metric, including any that got worse.
