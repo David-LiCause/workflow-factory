@@ -1,7 +1,7 @@
 ---
-name: Feature
-about: A product idea or feature. Its tasks are added as sub-issues.
-title: "[Human] "
+name: PRD
+about: What to build and why. Its AI and human tasks are added as sub-issues.
+title: "PRD: "
 ---
 
 **Status:** Draft <!-- Draft or Approved -->
@@ -11,6 +11,8 @@ title: "[Human] "
 <!-- What's wrong or missing today, and for whom -->
 
 ## Use cases
+
+<!-- Include a real example of the input, and of the output you want -->
 
 ## Requirements
 
@@ -28,4 +30,5 @@ title: "[Human] "
 
 ## Technical design
 
-<!-- Added after the PRD is approved -->
+<!-- Added after the PRD is approved: architecture, risks, how each part is measured, and the
+     task outline -->

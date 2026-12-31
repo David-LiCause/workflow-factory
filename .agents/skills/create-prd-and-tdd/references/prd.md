@@ -7,7 +7,7 @@ Agree what to build and why. Leave how to build it for mode 2.
 Read the root `AGENTS.md` first, so you don't ask what the repo already answers. For a new workflow,
 start with whether it should be public or private, unless the user has said. Then ask two or three
 questions at a time, until you can fill in every section of the
-[feature template](../../../../.github/ISSUE_TEMPLATE/feature.md) except Technical design.
+[PRD template](../../../../.github/ISSUE_TEMPLATE/prd.md) except Technical design.
 
 - Push for specifics: a real example of the input, and of the output the user wants.
 - Challenge scope: what is the smallest version that would be useful?
@@ -30,7 +30,7 @@ Once approved, write the body to a temporary file, using the template without it
 with `**Status:** Approved`. Then create the issue:
 
 ```bash
-gh api repos/<owner>/<repo>/issues -f title="[Human] <feature>" -F body=@<file> --jq .html_url
+gh api repos/<owner>/<repo>/issues -f title="PRD: <feature>" -F body=@<file> --jq .html_url
 ```
 
 Share the link, and ask whether to go on to the technical design.

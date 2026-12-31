@@ -27,7 +27,7 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Aim for a pull request.** When something is unclear, make the reasonable assumption that's
   easiest to reverse, record it for the pull request, and carry on.
 - **Block the issue only when a wrong guess would be costly or can't be worked around:** a missing
-  client, component or credential; a change to the fields or key of an existing table; a goal with
+  client or component; a change to the fields or key of an existing table; a goal with
   two very different readings; or work that can't be judged within the day's budget for
   paid checks.
 - **If it's too big for one review,** build the first useful slice and list the rest.
@@ -42,6 +42,25 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Use `gh api` with REST paths.** `gh issue` and `gh pr` may not work in cloud runs.
 - **Don't watch pull requests after the run.** Don't subscribe to their activity, and if an event
   arrives anyway, do nothing. The next run handles comments, so two runs never change one branch.
+
+### Missing access
+
+Sometimes the work needs access that only the owner can give: a key, a permission, or a new service that
+isn't set up in this environment. **If the change can't work, or its main goal can't be checked,
+without it:**
+
+1. **Don't work around it.** Don't look for other keys, widen permissions or swap the service.
+2. **Finish what doesn't need the access,** then open the pull request, or update it if it's already
+   open. Add `[Blocked]` to the start of the title and set the status to 🔴 Not ready.
+3. **Under "Blocked by" in Next step, say exactly what the owner must do:** the service, the
+   permission or variable name, where to set it, and the error you got. Never include a key or other
+   secret. End with "Comment here when it's done."
+
+When the owner comments that it's done, treat it as a requested change: run what was blocked, then
+remove `[Blocked]` and update the status. If nothing useful can be built without the access,
+[block the issue](#blocking-an-issue) instead, with the same instructions.
+
+If only a smaller check is affected, it's not a blocker: mark that check "Not run".
 
 ### Paid checks
 
@@ -60,9 +79,10 @@ and the skill the issue names. On top of that:
   before each paid check.
 - **Skip a check, and mark it "Not run" with the reason and command,** if a variable it needs is empty, it
   might not fit in the budget, or it's one the standard says to ask about first. Never look for keys
-  elsewhere. A skipped check doesn't block the issue.
+  elsewhere. A skipped check doesn't block the issue, unless it's the main one: see
+  [Missing access](#missing-access).
 - **If a check fails because of the change,** fix it within the limit on reruns. If it still fails, or the
-  cause is outside the change, open the pull request anyway and say at the top what failed.
+  cause is outside the change, open the pull request anyway, with the failure in Results and Next step.
 - **Never report a target as met** unless a run of this branch met it.
 
 ## In the private repo
@@ -93,8 +113,8 @@ gh api --paginate "repos/{owner}/{repo}/pulls?state=all&per_page=100" --jq '.[]
 These are the factory pull requests. The open ones form the stack: each one's base is the branch
 below it, and the bottom one's base is `main`. Go through them from the bottom up.
 
-Drafts and `[CI failing]` ones sit beside the stack: update them too, but never build on them. Once
-one is fixed (or the owner marks the draft ready), move it to the top of the stack by changing its
+Drafts, `[CI failing]` and `[Blocked]` ones sit beside the stack: update them too, but never build on
+them. Once one is fixed (or the owner marks the draft ready), move it to the top of the stack by changing its
 base.
 
 For each one:
@@ -110,7 +130,8 @@ For each one:
    needs them), push and [wait for CI](#wait-for-ci).
 
 If a pull request can't be brought up to date, comment on it with the reason, leave it and those
-above it as they are, and go on. Update the stack position in any description that's now wrong.
+above it as they are, and go on. Update the status and stack position in any description that's now
+wrong.
 
 **If you made any requested change, on any pull request, go to [Report](#5-report).** Don't pick an
 issue in this run. Merging a base branch in doesn't count.
@@ -130,7 +151,7 @@ later `🤖` reply covers it. Work through every open one:
 - **Can't be done here** (the rules above forbid it, or a wrong guess would be costly): change
   nothing, and reply with the reason or the one question you need answered.
 
-After pushing, update the pull request's description if it's now wrong, and read the comments again
+After pushing, update the pull request's description, starting with its status, and read the comments again
 in case one arrived while you worked. Then reply to each request with what you did: on a line comment
 with `gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -f body=...`,
 and to the rest in one comment on the pull request, saying which requests it covers.
@@ -181,22 +202,27 @@ Create the label if it doesn't exist. Then try the next issue. The owner answers
 
 Write the description to a temporary file from the
 [pull request template](../../../.github/pull_request_template.md) (in the private repo,
-`workflow-factory/.github/pull_request_template.md`). Follow the limits in its comments, then delete
-the comments. Give the result, cost and number of runs of each paid check, and the reason and command
-for any not run.
+`workflow-factory/.github/pull_request_template.md`). Follow the rules in its comments, then delete
+the comments. The owner reads only what's above Details, so:
+
+- **Set the status from the template's rules,** not your own judgment. If you're unsure between two,
+  use the more cautious one.
+- **Keep every section and all four Results rows,** even when they don't apply.
+- **Before opening it, reread Details.** Move up anything that would affect the status.
 
 ```bash
 gh api repos/{owner}/{repo}/pulls -f title="<title>" -f head=<branch> \
   -f base=<branch below, or main> -F body=@<file> -F draft=false --jq '.number, .html_url'
 ```
 
-If the checks still fail after a real effort, open it with `draft=true` and say at the top what fails.
+If the checks still fail after a real effort, open it with `draft=true`, the status
+🔴 Not ready, and what fails in Next step.
 
 ### Wait for CI
 
 Check `gh api repos/{owner}/{repo}/commits/<sha>/check-runs`. Fix and push until
 everything passes, except `Manual approval`, which waits for the owner. If you can't fix it, add
-`[CI failing]` to the start of the title and explain at the top of the description (REST can't turn
+`[CI failing]` to the start of the title, set the status to 🔴 Not ready and explain in Next step (REST can't turn
 an open pull request into a draft).
 
 ## 5. Report

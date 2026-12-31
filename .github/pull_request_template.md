@@ -1,39 +1,72 @@
-<!-- The reviewer reads this, not the code. Aim for two minutes, 250 words at most. Keep every
-     section, write "None" where one is empty, and delete these comments.
+<!-- The reviewer reads only the four sections above Details, not the code: one minute, about 120
+     words plus the tables. Keep every section, in this order, and delete these comments.
      build-next-issue fills this in too: one template for every pull request. -->
+
+## Status: <!-- 🔴 Not ready, 🟡 Needs your decision or 🟢 Ready to merge -->
+<!-- Don't judge the status yourself. Use the first of these that matches, and update it whenever
+     something changes:
+     🔴 Not ready: CI fails, an acceptance criterion isn't met, or something blocks the work,
+        such as access only the owner can give.
+        "Manual approval" waiting for the owner isn't a failure.
+     🟡 Needs your decision: a result failed, got worse or missed its target; a check that
+        standards/docs/testing.md asks for wasn't run; protected files changed (standards/, .github/,
+        .agents/, .claude/, root README.md); the work differs from the issue; or there's an open
+        question, including anything the reviewer must do before or after merging.
+     🟢 Ready to merge: none of the above. -->
 
 Closes #<issue>
 <!-- Stacked pull requests, on the same line: ". **Stack:** 2 of 3, merge after #41." -->
 
 ## What changed
-<!-- Up to 3 bullets: what someone can do now that they couldn't before, not how the code works.
-     If callers, saved data or dependencies are affected, say how. -->
+<!-- One or two sentences: what's different for someone using this, not how the code works. -->
 
-## Review
-<!-- One row per client, component or workflow changed; if none, replace the table with "None".
-     - README: link to its README in this branch.
-     - Evals: each score, before → after, and the number of cases. "n/a" for clients and for code
-       with no AI output.
+## Results
+<!-- One table for each client, component or workflow changed. If none, write "None: <why>" instead.
+     Always keep all four rows:
+     - "n/a: <why>" if the row doesn't apply, e.g. "n/a: no AI output", or testing.md doesn't ask for it.
+     - "Not run: <why>" if it should have been run. Put the command in Details.
+     - Start a result with 🔴 if it failed, got worse or missed its target.
+     Result: only numbers from a run of this branch. Never estimate or copy an old score.
+     Before: the last known number, "New" or "Unknown". Target: from the issue or the README, or "None".
+     - Evals: each score, and the number of cases.
      - Cost: USD per run, and what was run. "$0" if it calls no paid service.
-     - Below the table, one line per integration test or eval run: result, number of runs, total cost.
-     - Coverage: unit tests only, tests excluded. Run both:
+     - Integration tests: how many passed, e.g. "17 of 21 pass".
+     - Unit test coverage: unit tests only, tests excluded. Run both:
          uv run --with pytest-cov pytest <folder> --cov=<folder> --cov-report=
-         uv run --with pytest-cov coverage report --omit='*/tests/*,*/evals/*'
-     Report only numbers from a run of this branch. Otherwise write "Not run", and put the reason
-     and command under "Not run or left open". Never estimate or copy an old score. -->
+         uv run --with pytest-cov coverage report --omit='*/tests/*,*/evals/*' -->
 
-| Changed | README | Evals | Cost per run | Test coverage |
-| --- | --- | --- | --- | --- |
-| `<name>` | [README](<link>) | | | |
+**`<name>`** ([README](<link to it in this branch>))
 
-## Acceptance criteria
+| | Result | Before | Target |
+| --- | --- | --- | --- |
+| **Evals** | | | |
+| **Cost** | | | |
+| **Integration tests** | | | |
+| **Unit test coverage** | | | |
+
+## Next step
+<!-- Match the status:
+     🔴 "**Blocked by:**", then what the blocker is and who has to fix it.
+     🟡 "**Decide:**", then a numbered list with one item for each reason it's 🟡. Make each a question
+        that can be answered in a few words, and end it with "*Suggested: <answer>.*"
+     🟢 "Nothing needed. Ready to merge." -->
+
+<details>
+<summary><b>Details (optional)</b></summary>
+
+<!-- Nothing here may be news: anything that affects the status is already above. -->
+
+### Acceptance criteria
 <!-- One line per criterion in the issue: tick it if met, and say in a few words how it was checked. -->
 
 - [ ] 
 
-## Assumptions
-<!-- Up to 5, one line each: choices the issue didn't settle that the reviewer might reverse. -->
+### Assumptions
+<!-- One line each: choices the issue didn't settle. One that changes saved data, cost, dependencies
+     or other code is an open question, so it also goes in Next step. -->
 
-## Not run or left open
-<!-- Up to 5, one line each: the command for anything not run, known gaps, and what the reviewer
-     must do before or after merging. -->
+### Checks
+<!-- One line per integration test or eval run: command, result, number of runs, total cost, and the
+     cause of any failure. Then the command for anything not run. -->
+
+</details>
