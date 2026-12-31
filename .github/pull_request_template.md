@@ -5,7 +5,8 @@
 ## Status: <!-- 🔴 Not ready, 🟡 Needs your decision or 🟢 Ready to merge -->
 <!-- Don't judge the status yourself. Use the first of these that matches, and update it whenever
      something changes:
-     🔴 Not ready: CI fails, an acceptance criterion isn't met, or something blocks the work.
+     🔴 Not ready: CI fails, an acceptance criterion isn't met, or something blocks the work,
+        such as access only the owner can give.
         "Manual approval" waiting for the owner isn't a failure.
      🟡 Needs your decision: a result failed, got worse or missed its target; a check that
         standards/docs/testing.md asks for wasn't run; protected files changed (standards/, .github/,

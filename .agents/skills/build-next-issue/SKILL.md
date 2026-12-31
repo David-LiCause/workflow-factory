@@ -27,7 +27,7 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Aim for a pull request.** When something is unclear, make the reasonable assumption that's
   easiest to reverse, record it for the pull request, and carry on.
 - **Block the issue only when a wrong guess would be costly or can't be worked around:** a missing
-  client, component or credential; a change to the fields or key of an existing table; a goal with
+  client or component; a change to the fields or key of an existing table; a goal with
   two very different readings; or work that can't be judged within the day's budget for
   paid checks.
 - **If it's too big for one review,** build the first useful slice and list the rest.
@@ -42,6 +42,25 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Use `gh api` with REST paths.** `gh issue` and `gh pr` may not work in cloud runs.
 - **Don't watch pull requests after the run.** Don't subscribe to their activity, and if an event
   arrives anyway, do nothing. The next run handles comments, so two runs never change one branch.
+
+### Missing access
+
+Sometimes the work needs access that only the owner can give: a key, a permission, or a new service that
+isn't set up in this environment. **If the change can't work, or its main goal can't be checked,
+without it:**
+
+1. **Don't work around it.** Don't look for other keys, widen permissions or swap the service.
+2. **Finish what doesn't need the access,** then open the pull request, or update it if it's already
+   open. Add `[Blocked]` to the start of the title and set the status to 🔴 Not ready.
+3. **Under "Blocked by" in Next step, say exactly what the owner must do:** the service, the
+   permission or variable name, where to set it, and the error you got. Never include a key or other
+   secret. End with "Comment here when it's done."
+
+When the owner comments that it's done, treat it as a requested change: run what was blocked, then
+remove `[Blocked]` and update the status. If nothing useful can be built without the access,
+[block the issue](#blocking-an-issue) instead, with the same instructions.
+
+If only a smaller check is affected, it's not a blocker: mark that check "Not run".
 
 ### Paid checks
 
@@ -60,7 +79,8 @@ and the skill the issue names. On top of that:
   before each paid check.
 - **Skip a check, and mark it "Not run" with the reason and command,** if a variable it needs is empty, it
   might not fit in the budget, or it's one the standard says to ask about first. Never look for keys
-  elsewhere. A skipped check doesn't block the issue.
+  elsewhere. A skipped check doesn't block the issue, unless it's the main one: see
+  [Missing access](#missing-access).
 - **If a check fails because of the change,** fix it within the limit on reruns. If it still fails, or the
   cause is outside the change, open the pull request anyway, with the failure in Results and Next step.
 - **Never report a target as met** unless a run of this branch met it.
@@ -93,8 +113,8 @@ gh api --paginate "repos/{owner}/{repo}/pulls?state=all&per_page=100" --jq '.[]
 These are the factory pull requests. The open ones form the stack: each one's base is the branch
 below it, and the bottom one's base is `main`. Go through them from the bottom up.
 
-Drafts and `[CI failing]` ones sit beside the stack: update them too, but never build on them. Once
-one is fixed (or the owner marks the draft ready), move it to the top of the stack by changing its
+Drafts, `[CI failing]` and `[Blocked]` ones sit beside the stack: update them too, but never build on
+them. Once one is fixed (or the owner marks the draft ready), move it to the top of the stack by changing its
 base.
 
 For each one:
