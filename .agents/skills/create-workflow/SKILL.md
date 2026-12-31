@@ -56,10 +56,19 @@ uv run ruff check . && uv run ruff format .
 ```
 
 If a conformance test fails, fix the workflow, not `standards/`, and never loosen a test to get a
-pass. Integration tests, evals and real runs call paid services: ask before running them. A small
-real run is worth suggesting, because it shows problems that fakes can't.
+pass.
+
+**Then check it for real,** without asking, in this order:
+
+1. **One real source:** `make integration-test name=workflows/<project>`.
+2. **If it uses AI, the evals once:** `make evals name=workflows/<project>`.
+3. **One whole run:** `make run-workflow name=workflows/<project>`. It shows problems that fakes can't,
+   and uses temporary storage and sends no email. Estimate its cost from the first two.
+
+Follow [When to run them](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+The budget is $1 a day across all runs, and ideally the actual spend comes in much lower.
 
 ## 4. Report
 
 In a few lines: what it produces, how to run it, test results, each measure against its target (or
-"not run"), cost per run if known, and anything not run or left open.
+"not run" and why), cost per run, what the checks cost in total, and anything not run or left open.

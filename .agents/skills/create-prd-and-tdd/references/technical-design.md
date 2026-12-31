@@ -65,10 +65,13 @@ next ones look obvious.
    depends on. Be careful about the scope: what's in, what's out, and acceptance criteria that can
    be checked. Copy its measures from the approved architecture into Measurement, and settle the
    cases: include them or link to them. Building the measurement is part of the task; a target that
-   takes a paid run to check isn't an acceptance criterion. Ask about anything unclear. Recommend a
+   takes a paid run to check goes in Measurement, not the acceptance criteria, because the run may
+   have to be skipped. Ask about anything unclear. Recommend a
    tag, and say why:
    - `[AI]`: `build-next-issue` can build it unattended. It has one of the six skills, its scope is
-     settled, and it needs no paid calls to judge, so not "improve the eval results" tasks. It can be
+     settled, and its paid checks fit in the budget of $1 a day across all runs (ideally the actual
+     spend comes in much lower). An "improve the results" task also needs its own budget and target
+     in Measurement. It can be
      built the day it's created, with nobody to ask, so the issue must stand on its own.
    - `[Human]`: everything else.
 2. **Checkpoint: approve the issue.** Stop and wait for feedback. Revise the draft until the user

@@ -12,8 +12,9 @@ and evals. Not every category applies to everything. Use the one that matches wh
 | **Location** (in its folder) | `tests/unit/` | `tests/integration/` | `evals/` |
 | **Run** | `uv run pytest` | `make integration-test name=<name>` | `make evals name=<name>` |
 
-Unit tests run in CI on every pull request. Integration tests and evals can cost money, so they only
-run by hand.
+Unit tests run in CI on every pull request. Integration tests and evals can cost money, so CI doesn't
+run them: whoever makes the change does, as described in
+[When to run them](#when-to-run-integration-tests-and-evals).
 
 **Rule of thumb:** everything gets unit tests. Add integration tests if the code leaves the
 process (calls a service, website or database). Add evals if an AI model produces the output.
@@ -21,6 +22,37 @@ process (calls a service, website or database). Add evals if an AI model produce
 **Agree the measure first.** Every new or changed client, component and workflow has an agreed way to
 tell how well it performs, chosen before it's built. The defaults for each type are in
 [`measurement.md`](../../.agents/skills/create-prd-and-tdd/references/measurement.md).
+
+## When to run integration tests and evals
+
+Run the smallest check that proves the change works. These rules apply to people and to Claude,
+including scheduled runs. Within them, Claude doesn't need to ask first.
+
+| Change | Integration tests | Evals |
+| --- | --- | --- |
+| **New client** | Always | None |
+| **Revised client** | If how it talks to the service changed | None of its own. If a new model or provider changes an AI component's output, that component's evals |
+| **New component** | If it calls a service | If AI produces the output: one run, as the baseline |
+| **Revised component** | If fetching or service calls changed | If the prompt, model or AI output changed: once before the change, once after |
+| **New workflow** | One real source | If it uses AI: one run. Also do one real run with `make run-workflow` |
+| **Revised workflow** | Only the sources that changed | If AI steps changed: once before the change, once after |
+| **Improving results** | As above | About 3 baseline runs, then one after each change |
+| **Docs, or a refactor that changes no behavior** | None | None |
+
+- **Free checks first.** Unit tests, conformance tests and lint must pass before anything paid.
+- **Only what changed,** plus one direct caller if its inputs or outputs changed.
+- **Start small.** If the cost isn't known, run one case or test first, and work out the rest from it.
+- **After a failure, find the cause before rerunning.** At most 3 paid runs of the same check per
+  task, not counting the runs for improving results. Never rerun just hoping for a pass.
+- **Budget: $1 a day in total,** shared by every task and run that day. It's a ceiling, not a target:
+  ideally the actual spend comes in much lower, because several processes run each day. See
+  [how to check what's left](../../docs/cost-controls.md#daily-budget-for-checks).
+- **Report** the result, the cost and the number of runs in the pull request, including failures. For
+  anything skipped, write "Not run", the reason and the command.
+
+**Ask first** before going over the budget, using a new paid service, sending a real email, or writing
+to production data. In a scheduled run there's nobody to ask, so skip that check and say so. If an
+issue says not to run a check, don't.
 
 ## Unit tests
 
@@ -64,4 +96,4 @@ as storage or the database, gets no evals.
   up.
 - Components: evals call the component directly. Workflows: evals run the whole graph and score
   the final output, with per-node evals added only where failures are hard to trace.
-- Report scores and cost in the pull request, or "Not run".
+- Report scores and cost in the pull request, or "Not run" and why.

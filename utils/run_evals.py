@@ -1,6 +1,6 @@
 """Run the evals of one component or workflow, and save the scores, time and cost:
-``make evals name=web_research``. They call real, often paid services, so nothing runs them
-automatically. Saves to a local SQLite file, or to Supabase from GitHub Actions.
+``make evals name=web_research``. They call real, often paid services, so CI doesn't run
+them. Saves to a local SQLite file, or to Supabase from GitHub Actions.
 
 Exits with 1 if a case crashed. A score below its target doesn't count as a failure.
 """

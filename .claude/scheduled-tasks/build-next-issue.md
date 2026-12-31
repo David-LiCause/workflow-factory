@@ -6,7 +6,9 @@ repository: David-LiCause/workflow-factory
 schedule: "7 7 * * *"
 timezone: America/New_York
 model: claude-sonnet-5-6
-environment: full-network-access
+# Full network access, plus the test keys for integration tests and evals; a check whose key is missing
+# is skipped. Never add METRICS_*, IRL_EVENTS_DIGEST_RECIPIENT or a production database URL.
+environment: Workflow Factory
 connectors: none
 tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
 ---

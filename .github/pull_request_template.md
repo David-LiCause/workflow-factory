@@ -15,11 +15,12 @@ Closes #<issue>
      - Evals: each score, before → after, and the number of cases. "n/a" for clients and for code
        with no AI output.
      - Cost: USD per run, and what was run. "$0" if it calls no paid service.
+     - Below the table, one line per integration test or eval run: result, number of runs, total cost.
      - Coverage: unit tests only, tests excluded. Run both:
          uv run --with pytest-cov pytest <folder> --cov=<folder> --cov-report=
          uv run --with pytest-cov coverage report --omit='*/tests/*,*/evals/*'
-     Report only numbers from a run of this branch. Otherwise write "Not run", and put the command
-     to run under "Not run or left open". Never estimate or copy an old score. -->
+     Report only numbers from a run of this branch. Otherwise write "Not run", and put the reason
+     and command under "Not run or left open". Never estimate or copy an old score. -->
 
 | Changed | README | Evals | Cost per run | Test coverage |
 | --- | --- | --- | --- | --- |

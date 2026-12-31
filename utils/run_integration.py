@@ -1,6 +1,6 @@
 """Run the integration tests of one client, component or workflow, and save how many passed and
 what they cost: ``make integration-test name=database``. They call real, often paid services, so
-nothing runs them automatically.
+CI doesn't run them.
 
 Tests report a cost with pytest's ``record_property("cost_usd", ...)``. Adding a label, such as
 ``"cost_usd, easy"``, averages those tests separately. Saves to a local SQLite file, or to Supabase
