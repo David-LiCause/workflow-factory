@@ -236,7 +236,14 @@ Work on this repo goes through these skills (`.agents/skills/`).
 The `impeccable` design skill (`.claude/skills/impeccable/`) is only for front-end work in `apps/web/`.
 Don't use it for anything else.
 
-Issue titles start with who does the work. `[AI]` means scoped and OK to build now; everything else
-is `[Human]`. The daily pull requests stack, each on the one before, so merge them from the bottom
+There are three kinds of issue, each with a [template](.github/ISSUE_TEMPLATE/):
+
+| Title | What it is |
+| --- | --- |
+| `PRD: …` | What to build and why, plus the technical design. Its tasks are sub-issues |
+| `[AI] …` | One pull request of work, scoped and OK to build now. The daily run skips it if it has the `manual-start` label: start it yourself, for example because it changes `.github/` or `standards/` |
+| `[Human] …` | One narrow task only a human can do, such as granting access or adding a key |
+
+The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a
 `blocked` label, answer the question in its comments and remove the label.

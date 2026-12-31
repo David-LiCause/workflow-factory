@@ -140,11 +140,12 @@ and to the rest in one comment on the pull request, saying which requests it cov
 ```bash
 gh api --paginate "repos/{owner}/{repo}/issues?state=open&creator=David-LiCause&sort=created&direction=asc&per_page=100" --jq '.[]
   | select(.pull_request == null and (.title | startswith("[AI]")))
-  | select(all(.labels[]; .name != "blocked"))
+  | select(all(.labels[]; .name != "blocked" and .name != "manual-start"))
   | {number, title}'
 ```
 
-Take the first one that passes these checks:
+The owner starts `manual-start` issues themselves, so leave those alone. Take the first one that
+passes these checks:
 
 - **It has no factory pull request.** Match on the branch name, `claude/issue-<number>-…`. If its
   latest one was closed without merging, the owner turned it down: unless a `🤖` comment on the issue

@@ -12,7 +12,7 @@ Pick the mode, then read and follow its file:
 | Mode | Use when | File |
 | --- | --- | --- |
 | **1. PRD** | There's no approved PRD yet | [`references/prd.md`](references/prd.md) |
-| **2. Technical design doc (TDD)** | The user names a feature issue marked `Status: Approved` | [`references/technical-design.md`](references/technical-design.md) |
+| **2. Technical design doc (TDD)** | The user names a PRD issue marked `Status: Approved` | [`references/technical-design.md`](references/technical-design.md) |
 
 ## Rules
 
@@ -29,7 +29,7 @@ Pick the mode, then read and follow its file:
   infer it from the folder you're in. If it's still unclear, treat it as private: a public issue
   can't be fully taken back.
 - **Features that span both repos.** A task for shared code goes in the public repo, with nothing
-  private in it. The private feature issue mentions it by URL; don't link it as a sub-issue or
+  private in it. The private PRD issue mentions it by URL; don't link it as a sub-issue or
   `blocked_by`, so no public issue points to a private one. Each private task that needs the shared
   code says so in its Scope: `**Needs:** <public issue URL>, merged and the submodule updated`.
 - **Keep private details out of shared code.** Make a public component generic, and leave the private
