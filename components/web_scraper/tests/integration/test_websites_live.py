@@ -1,7 +1,7 @@
-"""Real websites, 3 per level of bot protection. Run: pytest -m integration
+"""Real websites at 3 levels of bot protection. Run: pytest -m integration
 
 Each page is fetched once with the default backends, so Bright Data is paid for only when the
-local browser fails: normally the 3 hard pages, about $0.0045 a run. AGENTS.md says why each
+local browser fails: normally the 5 hard pages, about $0.0075 a run. AGENTS.md says why each
 site is at its level and how its text was checked.
 """
 
@@ -13,7 +13,8 @@ from components.web_scraper import WebScraperInput, web_scraper
 
 pytestmark = pytest.mark.integration
 
-# (level, url, text from the page's main content, extra input settings). Checked 2026-12-29.
+# (level, url, text from the page's main content, extra input settings). Checked 2026-12-29,
+# except the Harvard Book Store and MIT Museum pages, checked 2026-12-30.
 PAGES: list[tuple[str, str, str, dict[str, Any]]] = [
     (
         "easy",
@@ -70,7 +71,22 @@ PAGES: list[tuple[str, str, str, dict[str, Any]]] = [
         "naissent et demeurent libres et égaux en droits",
         {},
     ),
+    (
+        "hard",
+        "https://www.harvard.com/events/2026/12",  # Harvard Book Store
+        "Kevin Hartnett at the Harvard Science Center",
+        {},
+    ),
+    (
+        "hard",
+        "https://mitmuseum.mit.edu/programs/mit-museum-after-dark",
+        "monthly adults-only, after-hours event",
+        {},
+    ),
 ]
+
+# Pages whose text is matched whatever its case.
+IGNORE_CASE = {"www.harvard.com", "mitmuseum.mit.edu"}
 
 
 @pytest.mark.parametrize(
@@ -85,4 +101,7 @@ def test_returns_main_text(level, url, text, settings, require_env, record_prope
     record_property(f"cost_usd, {level}", result.metrics.cost_usd)
     out = result.output
     assert out.ok, out.failures
-    assert text in " ".join(out.markdown.split())  # ignore line breaks
+    page = " ".join(out.markdown.split())  # ignore line breaks
+    if url.split("/")[2] in IGNORE_CASE:
+        text, page = text.casefold(), page.casefold()
+    assert text in page
