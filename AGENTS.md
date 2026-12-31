@@ -241,8 +241,8 @@ There are three kinds of issue, each with a [template](.github/ISSUE_TEMPLATE/):
 | Title | What it is |
 | --- | --- |
 | `PRD: …` | What to build and why, plus the technical design. Its tasks are sub-issues |
-| `[AI] …` | One pull request of work, scoped and OK to build now. The daily run skips it if it has the `manual-start` label: start it yourself, for example because it changes `.github/` or `standards/` |
-| `[Human] …` | One narrow task only a human can do, such as granting access or adding a key |
+| `[AI] …` | One pull request of work, scoped and OK to build now. |
+| `[Human] …` | Everything else, as one narrow task: granting access, adding a key, or changing protected files such as `.github/` or `standards/` |
 
 The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a

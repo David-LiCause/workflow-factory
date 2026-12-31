@@ -5,11 +5,10 @@ title: "[AI] "
 ---
 
 <!-- The daily build-next-issue run can build this the day it's created, with nobody to ask, so it
-     must stand on its own. If you need to start it yourself, for example because it changes
-     .github/ or standards/, add the `manual-start` label and the run skips it.
-     Anything only a human can do goes in its own human task. -->
+     must stand on its own. Anything that run can't do, such as granting access or changing
+     .github/ or standards/, goes in its own human task. -->
 
-**Skill:** <!-- create-client, revise-client, create-component, revise-component, create-workflow or revise-workflow. "none" only with the manual-start label. -->
+**Skill:** <!-- create-client, revise-client, create-component, revise-component, create-workflow or revise-workflow -->
 
 ## Goal
 

@@ -42,8 +42,7 @@ AI task is one pull request that can be reviewed on its own, and maps to one ski
 | Change or improve a component | `revise-component` |
 | New workflow | `create-workflow` |
 | Change or improve a workflow | `revise-workflow` |
-| Any other code or docs, such as a standards change | `none`: the user starts it in a session |
-| Something only a human can do, such as granting access or adding a key | No skill: a human task |
+| Anything else, such as granting access, adding a key, or changing `.github/` or `standards/` | None: a human task |
 
 Keep the two kinds apart: never put a human's steps inside an AI task. Steps that need the finished
 code, such as applying a migration, are a human task that depends on the AI task.
@@ -72,25 +71,23 @@ next ones look obvious.
    cases: include them or link to them. Building the measurement is part of the task; a target that
    takes a paid run to check goes in Measurement, not the acceptance criteria, because the run may
    have to be skipped. Don't write that a check should be marked "Not run", because that stops the
-   builder from running it. Then recommend how it starts, and say why:
-   - **By itself:** `build-next-issue` builds it unattended. It has one of the six skills, its scope
-     is settled, and its paid checks fit in the budget of $1 a day across all runs (ideally the
-     actual spend comes in much lower). An "improve the results" task also needs its own budget and
-     target in Measurement. It can be built the day it's created, with nobody to ask, so the issue
-     must stand on its own.
-   - **By the user, with the `manual-start` label:** everything else, such as a change to `.github/`
-     or `standards/`, which the daily run can't edit.
+   builder from running it.
+
+   Use `[AI]` only if `build-next-issue` can build it unattended: it has one of the six skills, its
+   scope is settled, and its paid checks fit in the budget of $1 a day across all runs (ideally the
+   actual spend comes in much lower). An "improve the results" task also needs its own budget and
+   target in Measurement. It can be built the day it's created, with nobody to ask, so the issue must
+   stand on its own. Everything else is `[Human]`.
 
    **Human task** ([template](../../../../.github/ISSUE_TEMPLATE/human-task.md), titled `[Human]`):
-   keep it narrow, one task that reads in a minute. First check that AI really can't do it. Look up
+   keep it narrow, one task that reads in a minute. First check that the daily run really can't do it,
+   such as granting access or changing `.github/` or `standards/`. Look up
    the exact steps in the service's current docs, and never include a key, password, email address
    or database URL.
 2. **Checkpoint: approve the issue.** Stop and wait for feedback. Revise the draft until the user
    approves this issue. Approving the outline or an earlier issue doesn't count.
 3. **Create it** in its repo, from the template without its `---` header. Keep its `number` and `id`:
-   `gh api repos/<owner>/<repo>/issues -f title="<[AI] or [Human]> <task>" -F body=@<file> --jq '.number, .id'`.
-   For a manual start, add `-f "labels[]=manual-start"` to that command, so the daily run never sees
-   the issue without it.
+   `gh api repos/<owner>/<repo>/issues -f title="<[AI] or [Human]> <task>" -F body=@<file> --jq '.number, .id'`
 4. **Link it** to the PRD, then to each task it depends on, unless the link would cross repos (see
    the rules in `SKILL.md`). Both take the `id`, not the number:
    ```bash

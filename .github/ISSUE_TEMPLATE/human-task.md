@@ -1,6 +1,6 @@
 ---
 name: Human task
-about: One narrow task that only a human can do, such as granting access or adding a key.
+about: One narrow task the daily run can't do, such as granting access, adding a key or changing protected files.
 title: "[Human] "
 ---
 
