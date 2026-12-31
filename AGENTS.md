@@ -232,6 +232,7 @@ Work on this repo goes through these skills (`.agents/skills/`).
 | `revise-client` | Change what a client does, without breaking what uses it |
 | `revise-component`, `revise-workflow` | Change what one does, or improve its eval results |
 | `build-next-issue` | Runs daily: makes the changes you requested on its open pull requests or, if there are none, builds the oldest `[AI]` issue and opens a pull request for it |
+| `build-next-project` | Started by hand: builds the `[AI]` tasks of the oldest PRD one at a time, each with `build-next-issue` in its own subagent, and keeps a status comment on the PRD |
 
 The `impeccable` design skill (`.claude/skills/impeccable/`) is only for front-end work in `apps/web/`.
 Don't use it for anything else.

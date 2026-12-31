@@ -5,8 +5,8 @@
 ## Status: <!-- 🔴 Not ready, 🟡 Needs your decision or 🟢 Ready to merge -->
 <!-- Don't judge the status yourself. Use the first of these that matches, and update it whenever
      something changes:
-     🔴 Not ready: CI fails, an acceptance criterion isn't met, or something blocks the work,
-        such as access only the owner can give.
+     🔴 Not ready: CI fails, an acceptance criterion isn't met (for part of an issue, one that this
+        part covers), or something blocks the work, such as access only the owner can give.
         "Manual approval" waiting for the owner isn't a failure.
      🟡 Needs your decision: a result failed, got worse or missed its target; a check that
         standards/docs/testing.md asks for wasn't run; protected files changed (standards/, .github/,
@@ -15,7 +15,8 @@
      🟢 Ready to merge: none of the above. -->
 
 Closes #<issue>
-<!-- Stacked pull requests, on the same line: ". **Stack:** 2 of 3, merge after #41." -->
+<!-- If it builds only part of the issue, write "Part of #<issue>" instead, so merging doesn't close it.
+     Stacked pull requests, on the same line: ". **Stack:** 2 of 3, merge after #41." -->
 
 ## What changed
 <!-- One or two sentences: what's different for someone using this, not how the code works. -->
