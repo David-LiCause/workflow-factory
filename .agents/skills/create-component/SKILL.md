@@ -54,10 +54,18 @@ uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```
 
-If a conformance test fails, fix the component, not `standards/`. Integration tests and evals call
-paid services: ask before running them.
+If a conformance test fails, fix the component, not `standards/`.
+
+**Then run the checks it has,** without asking:
+
+- **It calls a service:** `make integration-test name=components/<name>`.
+- **AI produces the output:** `make evals name=components/<name>`, once, as the baseline. Compare it
+  with the agreed targets.
+
+Follow [When to run them](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+The budget is $1 a day across all runs, and ideally the actual spend comes in much lower.
 
 ## 4. Report
 
 In a few lines: what it does, its signature, test results, each measure against its target (or "not
-run"), and anything not run or left open.
+run" and why), what the checks cost, and anything not run or left open.

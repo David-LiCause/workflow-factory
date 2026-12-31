@@ -51,10 +51,15 @@ uv run pytest && make conformance-test
 uv run ruff check . && uv run ruff format .
 ```
 
-Fix the client, not `standards/`, and never loosen a test to get a pass. Integration tests call the
-real service and can cost money: ask before running them.
+Fix the client, not `standards/`, and never loosen a test to get a pass.
+
+**Then, if how it talks to the service changed, run its integration tests,** without asking:
+`make integration-test name=clients/<name>`. If a new model or provider changes an AI component's
+output, run that component's evals too. Follow
+[When to run them](../../../standards/docs/testing.md#when-to-run-integration-tests-and-evals).
+The budget is $1 a day across all runs, and ideally the actual spend comes in much lower.
 
 ## 4. Report
 
 In a few lines: what changed and why, callers affected, test results, each measure against its
-target (or "not run"), and anything not run or left open.
+target (or "not run" and why), what the checks cost, and anything not run or left open.
