@@ -49,6 +49,7 @@ These rules also apply to the skill the issue names, wherever it says to ask, ag
 - **Start every comment you post with `🤖`.** You post from the owner's account, so this is how to
   tell your comments from theirs.
 - **Run the integration tests and evals the change needs.** See [Paid checks](#paid-checks).
+- **Never close a PRD issue,** and never write `Closes` or `Fixes` with its number. Only the owner closes it.
 - **Never** merge a pull request, push to `main`, force-push, or edit `standards/`, `.github/`,
   `.agents/`, `.claude/` or the root `README.md`, which is written by a human.
 - **Use `gh api` with REST paths.** `gh issue` and `gh pr` may not work in cloud runs.
@@ -149,6 +150,8 @@ If a pull request can't be brought up to date, comment on it with the reason, le
 above it as they are, and go on. Update the status and stack position in any description that's now
 wrong.
 
+Then [unblock the issues the owner has answered](#unblocking-an-issue).
+
 **If you made any requested change, on any pull request, go to [Report](#5-report).** Don't pick an
 issue in this run. Merging a base branch in doesn't count.
 
@@ -187,7 +190,7 @@ Take the first one that passes these checks:
   ones that say `Part of #<number>`: build what they left out. If its
   latest one was closed without merging, the owner turned it down: unless a `🤖` comment on the issue
   already names that pull request, [block](#blocking-an-issue) the issue and ask what to do
-  differently. If one does, the owner has since removed the label, so build it again.
+  differently. If one does, the owner has since answered, so build it again.
 - **What it depends on is built.** Every open issue in `issues/<number>/dependencies/blocked_by` has
   an open pull request in the stack that says `Closes`, not `Part of`. If not, skip it without blocking it.
 - **In the private repo,** its `**Needs:**` lines are met.
@@ -198,7 +201,15 @@ If there's nothing to build, say so and finish.
 
 Comment with the one question that would unblock it, and your suggested answer. Add the `blocked`
 label with `gh api repos/{owner}/{repo}/issues/<number>/labels -f "labels[]=blocked"`.
-Create the label if it doesn't exist. Then try the next issue. The owner answers in a comment and removes the label.
+Create the label if it doesn't exist. Then try the next issue.
+
+### Unblocking an issue
+
+The owner answers in a comment, and may remove the label or leave it for you. For each open `[AI]` issue
+with the `blocked` label, read the comments. If the owner has answered since your last `🤖` question, remove the
+label with `gh api -X DELETE repos/{owner}/{repo}/issues/<number>/labels/blocked`. If the answer doesn't
+settle it, keep the label and reply with what's still missing. If there's no `🤖` question, the owner added the
+label, so leave it.
 
 ## 3. Build it
 

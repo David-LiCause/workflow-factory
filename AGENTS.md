@@ -247,4 +247,4 @@ There are three kinds of issue, each with a [template](.github/ISSUE_TEMPLATE/):
 
 The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a
-`blocked` label, answer the question in its comments and remove the label.
+`blocked` label, answer the question in its comments. The next run removes the label.
