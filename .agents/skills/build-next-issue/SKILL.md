@@ -62,7 +62,7 @@ and the skill the issue names. On top of that:
   might not fit in the budget, or it's one the standard says to ask about first. Never look for keys
   elsewhere. A skipped check doesn't block the issue.
 - **If a check fails because of the change,** fix it within the limit on reruns. If it still fails, or the
-  cause is outside the change, open the pull request anyway and say at the top what failed.
+  cause is outside the change, open the pull request anyway, with the failure in Results and Next step.
 - **Never report a target as met** unless a run of this branch met it.
 
 ## In the private repo
@@ -110,7 +110,8 @@ For each one:
    needs them), push and [wait for CI](#wait-for-ci).
 
 If a pull request can't be brought up to date, comment on it with the reason, leave it and those
-above it as they are, and go on. Update the stack position in any description that's now wrong.
+above it as they are, and go on. Update the status and stack position in any description that's now
+wrong.
 
 **If you made any requested change, on any pull request, go to [Report](#5-report).** Don't pick an
 issue in this run. Merging a base branch in doesn't count.
@@ -130,7 +131,7 @@ later `🤖` reply covers it. Work through every open one:
 - **Can't be done here** (the rules above forbid it, or a wrong guess would be costly): change
   nothing, and reply with the reason or the one question you need answered.
 
-After pushing, update the pull request's description if it's now wrong, and read the comments again
+After pushing, update the pull request's description, starting with its status, and read the comments again
 in case one arrived while you worked. Then reply to each request with what you did: on a line comment
 with `gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -f body=...`,
 and to the rest in one comment on the pull request, saying which requests it covers.
@@ -182,22 +183,27 @@ Create the label if it doesn't exist. Then try the next issue. The owner answers
 
 Write the description to a temporary file from the
 [pull request template](../../../.github/pull_request_template.md) (in the private repo,
-`workflow-factory/.github/pull_request_template.md`). Follow the limits in its comments, then delete
-the comments. Give the result, cost and number of runs of each paid check, and the reason and command
-for any not run.
+`workflow-factory/.github/pull_request_template.md`). Follow the rules in its comments, then delete
+the comments. The owner reads only what's above Details, so:
+
+- **Set the status from the template's rules,** not your own judgment. If you're unsure between two,
+  use the more cautious one.
+- **Keep every section and all four Results rows,** even when they don't apply.
+- **Before opening it, reread Details.** Move up anything that would affect the status.
 
 ```bash
 gh api repos/{owner}/{repo}/pulls -f title="<title>" -f head=<branch> \
   -f base=<branch below, or main> -F body=@<file> -F draft=false --jq '.number, .html_url'
 ```
 
-If the checks still fail after a real effort, open it with `draft=true` and say at the top what fails.
+If the checks still fail after a real effort, open it with `draft=true`, the status
+🔴 Not ready, and what fails in Next step.
 
 ### Wait for CI
 
 Check `gh api repos/{owner}/{repo}/commits/<sha>/check-runs`. Fix and push until
 everything passes, except `Manual approval`, which waits for the owner. If you can't fix it, add
-`[CI failing]` to the start of the title and explain at the top of the description (REST can't turn
+`[CI failing]` to the start of the title, set the status to 🔴 Not ready and explain in Next step (REST can't turn
 an open pull request into a draft).
 
 ## 5. Report
