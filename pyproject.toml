@@ -47,6 +47,21 @@ sec = [
 include = ["clients*", "components*", "utils*"]
 exclude = ["*.tests", "*.tests.*", "*.evals", "*.evals.*"]
 
+[tool.uv]
+# A new release waits a week, which is when most bad ones are found. For an urgent fix, name that one
+# package in exclude-newer-package.
+exclude-newer = "7 days"
+
+# Known flaws with no fixed release yet: orjson, then pillow. Each counts again once there is one.
+[tool.uv.audit]
+ignore-until-fixed = [
+    "PYSEC-2026-4403",
+    "PYSEC-2026-4404",
+    "PYSEC-2026-4405",
+    "PYSEC-2026-4406",
+    "GHSA-rr9w-vmjp-9cg9",
+]
+
 [tool.uv.workspace]
 members = ["workflows/*", "apps/*"]
 # apps/web is a Node project (package.json), not a Python member.
@@ -81,7 +96,23 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 # marimo writes every SQL cell as an f-string, even without placeholders.
-"dev/notebooks/*" = ["F541"]
+"dev/notebooks/*" = ["F541", "S608"] # the SQL's names are the notebook's own databases
+# The S rules are for `make security`. Each file here was read, and what the rule warns about is safe.
+# Tests may assert, and use made-up paths, passwords and SQL.
+"**/tests/**" = ["S101", "S105", "S108", "S608"]
+"**/evals/**" = ["S101"]
+"**/test_*.py" = ["S101", "S506"]
+"standards/conformance-tests/*.py" = ["S101", "S506"]
+# The SQL is fixed text. Every value that changes is passed separately.
+"apps/api/src/workflow_factory_api/routes/checks.py" = ["S608"]
+"apps/api/src/workflow_factory_api/routes/coverage.py" = ["S608"]
+"components/email_sender/email_sender.py" = ["S105"] # the name of a variable, not a password
+"components/web_scraper/backends/brightdata.py" = ["S101"] # can't fail: one reply is always asked for
+"components/sec_form_d/filing.py" = ["S314"] # refuses a DTD or entities first
+"workflows/health-ai-research-digest/src/health_ai_research_digest/digest/arxiv.py" = ["S314"] # the same
+# These read the report that pytest just wrote.
+"utils/run_coverage.py" = ["S314"]
+"utils/run_integration.py" = ["S314"]
 
 [dependency-groups]
 dev = [
@@ -96,4 +127,5 @@ dev = [
     "ruff>=0.6",
     "sqlglot>=30.35.0",
     "workflow-factory[db,fda,llm,scraper,sec,storage]",
+    "zizmor>=1.33.1",
 ]

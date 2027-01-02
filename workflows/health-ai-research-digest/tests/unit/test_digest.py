@@ -89,6 +89,19 @@ def test_parse_feed_raises_on_api_error():
         parse_feed(error)
 
 
+@pytest.mark.parametrize(
+    "xml",
+    [
+        '<!DOCTYPE feed [<!ENTITY a "aaaa">]><feed>&a;</feed>',
+        '<!DOCTYPE feed SYSTEM "file:///etc/passwd"><feed/>',
+        "<feed>",
+    ],
+)
+def test_parse_feed_refuses_a_dtd_entities_or_broken_xml(xml):
+    with pytest.raises(ValueError, match="the arXiv feed"):
+        parse_feed(xml)
+
+
 def test_build_query_covers_window():
     query = build_query(RUN_DATE, 7)
     assert "submittedDate:[202611190000 TO 202611252359]" in query

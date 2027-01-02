@@ -4,8 +4,11 @@
 # "Human approval to merge to main" always runs. It uses the `merge-approval` environment.
 # "Human review of protected files" uses the `standards-review` environment. When no protected path
 # changed, the job is skipped, which counts as passing.
-# Each environment's required reviewer must approve before its job runs. Without that reviewer, the
-# environment would approve everything.
+# Both environments have a required reviewer, who must approve before the job runs. Without that
+# reviewer, the environment would approve everything.
+# "Collaborators only" fails unless only collaborators can open pull requests and issues, and comment.
+# GitHub shows that only to a token that can read the repo's settings, so the job is here, where a
+# pull request's code can't reach it. The `repo-settings` environment holds the token.
 #
 # pull_request_target runs this file from main, not from the pull request, so a pull request
 # can't edit its own gate. That trigger is only safe while this workflow never checks out or runs
@@ -38,6 +41,43 @@ jobs:
     permissions: {}
     steps:
       - run: echo "Merge approved."
+
+  # Never add `if` or `needs` here either.
+  collaborators:
+    name: Collaborators only
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: repo-settings
+    permissions: {}
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.REPO_SETTINGS_READ_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          failed=0
+          fail() { echo "::error::$1"; failed=1; }
+          renew="Renew REPO_SETTINGS_READ_TOKEN in the repo-settings environment: it may be missing, expired or unable to read this repo's Administration settings."
+          if [ -z "$GH_TOKEN" ]; then fail "$renew"; exit 1; fi
+
+          if ! repo=$(gh api "repos/$REPO"); then
+            fail "GitHub didn't say who can open pull requests. $renew"
+          elif ! jq -e '.pull_request_creation_policy == "collaborators_only"' <<< "$repo" > /dev/null; then
+            fail "Anyone can open pull requests. Set Settings > General > Features > Pull requests to Collaborators only."
+          fi
+
+          setting="Settings > Moderation options > Interaction limits > Limit to repository collaborators, for 6 months"
+          if ! limit=$(gh api "repos/$REPO/interaction-limits"); then
+            fail "GitHub didn't say who can comment and open issues. $renew"
+          elif ! jq -e '.limit == "collaborators_only"' <<< "$limit" > /dev/null; then
+            fail "Issues and comments aren't limited to collaborators. Set $setting."
+          elif ! days=$(jq -e '((.expires_at | fromdateiso8601) - now) / 86400 | floor' <<< "$limit") || [ "$days" -lt 0 ]; then
+            fail "The limit on issues and comments has ended. Set $setting."
+          elif [ "$days" -lt 30 ]; then
+            echo "::warning::The limit on issues and comments ends in $days days. Renew it: $setting."
+          fi
+
+          if [ "$failed" = 0 ]; then echo "Only collaborators can open pull requests and issues, and comment."; fi
+          exit "$failed"
 
   detect:
     name: Detect protected files

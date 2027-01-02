@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stops a commit that contains a secret. `make install-hooks` turns it on for a clone.
+PATH="$PATH:$HOME/.local/bin"
+if ! command -v gitleaks >/dev/null; then
+  echo "Commit stopped: gitleaks isn't installed, so it can't be checked for secrets." >&2
+  echo "On a Mac: brew install gitleaks. On Linux: .github/hooks/install-gitleaks.sh" >&2
+  exit 1
+fi
+# Exceptions go only in .gitleaks.toml: gitleaks:allow comments and .gitleaksignore don't count.
+if ! gitleaks git --pre-commit --staged --config .gitleaks.toml --ignore-gitleaks-allow \
+  --gitleaks-ignore-path /dev/null --redact --verbose --no-banner --log-level error .; then
+  echo "Commit stopped: gitleaks found a secret, or couldn't run. See above." >&2
+  exit 1
+fi
