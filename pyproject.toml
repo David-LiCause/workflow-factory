@@ -17,6 +17,10 @@ dependencies = []
 
 # What each client or component needs. Workflows pick theirs, e.g. "workflow-factory[db,llm]".
 [project.optional-dependencies]
+email = [
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+]
 fda = [
     "httpx>=0.28.1",
     "pydantic>=2.14.4",
@@ -106,7 +110,6 @@ select = ["E", "F", "I", "UP", "B"]
 # The SQL is fixed text. Every value that changes is passed separately.
 "apps/api/src/workflow_factory_api/routes/checks.py" = ["S608"]
 "apps/api/src/workflow_factory_api/routes/coverage.py" = ["S608"]
-"components/email_sender/email_sender.py" = ["S105"] # the name of a variable, not a password
 "components/web_scraper/backends/brightdata.py" = ["S101"] # can't fail: one reply is always asked for
 "components/sec_form_d/filing.py" = ["S314"] # refuses a DTD or entities first
 "workflows/health-ai-research-digest/src/health_ai_research_digest/digest/arxiv.py" = ["S314"] # the same
@@ -126,6 +129,6 @@ dev = [
     "python-dotenv>=1.2.4",
     "ruff>=0.6",
     "sqlglot>=30.35.0",
-    "workflow-factory[db,fda,llm,scraper,sec,storage]",
+    "workflow-factory[db,email,fda,llm,scraper,sec,storage]",
     "zizmor>=1.33.1",
 ]
