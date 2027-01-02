@@ -213,7 +213,7 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | Workflow | Runs | Does |
 | --- | --- | --- |
 | [`pr-checks.yml`](.github/workflows/pr-checks.yml) | Every pull request | Calls `unit-tests.yml`, without saving anything |
-| [`pr-manual-approval-gate.yml`](.github/workflows/pr-manual-approval-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
+| [`pr-manual-approval-gate.yml`](.github/workflows/pr-manual-approval-gate.yml) | Every pull request to `main` | `Human approval to merge to main` always waits for the owner's approval. `Human review of protected files` also waits when `standards/`, `infrastructure/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
 | [`unit-tests.yml`](.github/workflows/unit-tests.yml) | Pull requests, every merge to `main`, and the app's Run tests button | Lint, formatting, conformance tests and unit tests. After a merge, also saves test results and coverage to Supabase. From the app, runs and saves one folder's unit tests only |
 | [`integration-tests.yml`](.github/workflows/integration-tests.yml) | Only by hand | Integration tests of one client, component or workflow |
 | [`evals.yml`](.github/workflows/evals.yml) | Only by hand | Evals of one component or workflow |
@@ -243,7 +243,7 @@ There are three kinds of issue, each with a [template](.github/ISSUE_TEMPLATE/):
 | --- | --- |
 | `PRD: …` | What to build and why, plus the technical design. Its tasks are sub-issues |
 | `[AI] …` | One pull request of work, scoped and OK to build now. |
-| `[Human] …` | Everything else, as one narrow task: granting access, adding a key, or changing protected files such as `.github/` or `standards/` |
+| `[Human] …` | Everything else, as one narrow task: granting access, adding a key, or changing files the daily run can't edit, such as `.github/` or `standards/` |
 
 The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a

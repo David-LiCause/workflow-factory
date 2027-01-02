@@ -1,8 +1,11 @@
-# Pull requests that change a protected path wait for manual approval.
+# Every pull request to main waits for the owner's approval, and those that change a protected path
+# wait for a second one.
 #
-# "Manual approval" uses the `standards-review` environment, whose required reviewer must
-# approve before the job runs. When no protected path changed, the job is skipped, which counts
-# as passing.
+# "Human approval to merge to main" always runs. It uses the `merge-approval` environment.
+# "Human review of protected files" uses the `standards-review` environment. When no protected path
+# changed, the job is skipped, which counts as passing.
+# Each environment's required reviewer must approve before its job runs. Without that reviewer, the
+# environment would approve everything.
 #
 # pull_request_target runs this file from main, not from the pull request, so a pull request
 # can't edit its own gate. That trigger is only safe while this workflow never checks out or runs
@@ -26,8 +29,18 @@ concurrency:
 
 # The job names are the check names the ruleset on main requires. Renaming one means updating it.
 jobs:
+  # Never add `if` or `needs` here: either could skip the job, and a skipped job counts as passing.
+  merge:
+    name: Human approval to merge to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: merge-approval
+    permissions: {}
+    steps:
+      - run: echo "Merge approved."
+
   detect:
-    name: Protected paths
+    name: Detect protected files
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -39,7 +52,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
-          PROTECTED: ^((standards|\.github|\.agents|\.claude)/|README\.md$)
+          PROTECTED: ^((standards|infrastructure|\.github|\.agents|\.claude)/|README\.md$)
         run: |
           set -euo pipefail
           # previous_filename: moving a file out of a protected folder counts too.
@@ -56,7 +69,7 @@ jobs:
           fi
 
   approve:
-    name: Manual approval
+    name: Human review of protected files
     needs: detect
     if: needs.detect.outputs.protected == 'true'
     runs-on: ubuntu-latest
