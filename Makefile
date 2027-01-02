@@ -1,4 +1,5 @@
-.PHONY: studio notebook app conformance-test interface coverage evals integration-test run-workflow
+.PHONY: studio notebook app conformance-test interface coverage evals integration-test run-workflow \
+	security python-security workflow-security package-audit secret-scan install-hooks
 
 # API on :8000 (run from the workspace root, so workflow data paths resolve) and the web app on
 # :5173, which proxies /api to it. Ctrl-C stops both. First time: npm --prefix apps/web install
@@ -18,6 +19,40 @@ notebook: ## Open the marimo notebook for querying every workflow's data (dev/no
 
 conformance-test: ## Check every component, client and workflow against the standards (standards/conformance-tests)
 	uv run pytest standards/conformance-tests -q --tb=line
+
+# Security. Ordinary scanners that pass or fail: no AI, and no login needed. Exceptions go only in
+# pyproject.toml, .github/zizmor.yml and .gitleaks.toml: a comment in the code can't add one.
+
+security: python-security workflow-security package-audit secret-scan ## Scan for security problems. Add -k to see every failure
+
+python-security:
+	uv run ruff check . --config pyproject.toml --select S --ignore S603,S607 --ignore-noqa
+
+workflow-security:
+	uv run zizmor --offline --min-severity medium --no-progress --quiet .
+
+# Only when a lock file differs from main, so that a newly reported flaw doesn't block other work. On
+# main itself, when the last merge changed one.
+package-audit:
+	@base=$$(git merge-base origin/main HEAD); \
+	if [ "$$base" = "$$(git rev-parse HEAD)" ]; then base=HEAD^1; fi; \
+	if git diff --quiet "$$base" -- uv.lock apps/web/package-lock.json; then \
+		echo "No lock file changed, so there are no packages to audit."; exit 0; \
+	fi; \
+	failed=0; \
+	uv audit --frozen --preview-features audit-command || failed=1; \
+	npm --prefix apps/web audit --package-lock-only --audit-level=moderate || failed=1; \
+	exit $$failed
+
+# Every commit on this branch and before it. The pre-commit hook scans each new one before it's made.
+secret-scan:
+	@PATH="$$PATH:$$HOME/.local/bin"; \
+	command -v gitleaks >/dev/null || { echo "Install gitleaks: brew install gitleaks" >&2; exit 1; }; \
+	gitleaks git --config .gitleaks.toml --ignore-gitleaks-allow --gitleaks-ignore-path /dev/null \
+		--redact --verbose --no-banner --log-opts=HEAD .
+
+install-hooks: ## Once per clone: scan every commit for secrets before it's made. Needs gitleaks
+	git config core.hooksPath .github/hooks
 
 interface: ## Write the generated parts of every client, component and workflow's docs
 	uv run python standards/conformance-tests/client_interface.py

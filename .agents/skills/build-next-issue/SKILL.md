@@ -249,7 +249,8 @@ If the checks still fail after a real effort, open it with `draft=true`, the sta
 ### Wait for CI
 
 Check `gh api repos/{owner}/{repo}/commits/<sha>/check-runs`. Fix and push until
-everything passes, except `Manual approval`, which waits for the owner. If you can't fix it, add
+everything passes, except `Human approval to merge to main` and `Human review of protected files`. Those wait
+for the owner, so never wait for them, try to fix them or approve them. If you can't fix another check, add
 `[CI failing]` to the start of the title, set the status to 🔴 Not ready and explain in Next step (REST can't turn
 an open pull request into a draft).
 

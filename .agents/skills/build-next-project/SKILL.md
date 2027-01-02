@@ -72,7 +72,8 @@ Repeat, with one subagent at a time:
 3. **Start a new subagent** with: "Run the build-next-issue skill. Job: Build issue #<number>. Nobody is
    available to answer questions." Add nothing else: the issue must stand on its own. Wait for it to finish.
 4. **Check the result on GitHub,** not in the subagent's report: the pull request, its status, whether it says
-   `Closes` or `Part of`, and its CI checks. If CI fails but the status isn't 🔴, treat it as 🔴.
+   `Closes` or `Part of`, and its CI checks. If CI fails but the status isn't 🔴, treat it as 🔴. The checks
+   [waiting for the owner](../build-next-issue/SKILL.md#wait-for-ci) don't count.
    - **🟢 or 🟡:** carry on, and build on top of it. Don't wait for the owner's decision.
    - **🔴, `Part of` or a blocked issue:** carry on. The tasks that depend on it aren't ready, so step 1
      skips them.

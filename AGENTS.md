@@ -146,9 +146,24 @@ workspace root. `data/` exists only in this clone, so back it up if you need it.
 ```bash
 uv sync --all-packages           # all members + dev tools
 cp .env.example .env             # then fill in what you need
+brew install gitleaks && make install-hooks  # scan every commit for secrets (see "Security")
 uv run pytest                    # unit tests (integration: add -m integration)
 uv run ruff check . && uv run ruff format .
+make -k security                 # security problems; -k shows every failure
 ```
+
+### Security
+
+`make security` runs ordinary scanners, with no AI: Ruff's security rules, zizmor for the GitHub
+workflows, gitleaks for secrets and, when a lock file changed, an audit of the packages. It's the
+`Checks / Security` check on a pull request. The repo's own rules are in
+`standards/conformance-tests/test_security.py`.
+
+- **If a security check fails, fix the cause.** Never add an exception, change what it looks for, or
+  skip it with `--no-verify`. If you think it's a false alarm, leave it failing and tell the owner why.
+- **The secret scan also runs before each commit,** and stops it if it finds one. `make install-hooks`
+  turns that on for a clone and its worktrees. Claude Code cloud sessions do it themselves when they
+  start.
 
 ### Testing
 
@@ -213,8 +228,8 @@ create `it_*` tables with a random suffix and drop them afterwards.
 | Workflow | Runs | Does |
 | --- | --- | --- |
 | [`pr-checks.yml`](.github/workflows/pr-checks.yml) | Every pull request | Calls `unit-tests.yml`, without saving anything |
-| [`pr-manual-approval-gate.yml`](.github/workflows/pr-manual-approval-gate.yml) | Every pull request to `main` | Waits for manual approval when `standards/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes |
-| [`unit-tests.yml`](.github/workflows/unit-tests.yml) | Pull requests, every merge to `main`, and the app's Run tests button | Lint, formatting, conformance tests and unit tests. After a merge, also saves test results and coverage to Supabase. From the app, runs and saves one folder's unit tests only |
+| [`pr-manual-approval-gate.yml`](.github/workflows/pr-manual-approval-gate.yml) | Every pull request to `main` | `Human approval to merge to main` always waits for the owner's approval. `Human review of protected files` also waits when `standards/`, `infrastructure/`, `.github/`, `.agents/`, `.claude/` or the root `README.md` changes. `Collaborators only` fails if people other than collaborators could open pull requests or issues, or comment: only the owner can fix it, in GitHub's settings |
+| [`unit-tests.yml`](.github/workflows/unit-tests.yml) | Pull requests, every merge to `main`, and the app's Run tests button | Lint, formatting, conformance tests, unit tests and [security](#security). After a merge, also saves test results and coverage to Supabase. From the app, runs and saves one folder's unit tests only |
 | [`integration-tests.yml`](.github/workflows/integration-tests.yml) | Only by hand | Integration tests of one client, component or workflow |
 | [`evals.yml`](.github/workflows/evals.yml) | Only by hand | Evals of one component or workflow |
 | [`run-workflow.yml`](.github/workflows/run-workflow.yml) | Only by hand | One whole workflow, with its default settings |
@@ -243,7 +258,7 @@ There are three kinds of issue, each with a [template](.github/ISSUE_TEMPLATE/):
 | --- | --- |
 | `PRD: …` | What to build and why, plus the technical design. Its tasks are sub-issues |
 | `[AI] …` | One pull request of work, scoped and OK to build now. |
-| `[Human] …` | Everything else, as one narrow task: granting access, adding a key, or changing protected files such as `.github/` or `standards/` |
+| `[Human] …` | Everything else, as one narrow task: granting access, adding a key, or changing files the daily run can't edit, such as `.github/` or `standards/` |
 
 The daily pull requests stack, each on the one before, so merge them from the bottom
 up with merge commits. To request a change, comment on the pull request. If an issue gets a

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
+from xml.parsers import expat
 
 import httpx
 
@@ -45,8 +46,8 @@ def fetch_feed(query: str, max_results: int, client: httpx.Client | None = None)
 
 
 def parse_feed(xml: str) -> list[Paper]:
-    """Papers in an Atom feed. Raises ``ValueError`` if arXiv returned an error entry."""
-    root = ET.fromstring(xml)
+    """Papers in an Atom feed. Raises ``ValueError`` if it isn't one, or arXiv returned an error."""
+    root = _root(xml)
     papers = []
     for entry in root.findall("atom:entry", _NS):
         entry_id = _text(entry, "atom:id")
@@ -65,6 +66,21 @@ def parse_feed(xml: str) -> list[Paper]:
             )
         )
     return papers
+
+
+def _reject(*_: object) -> None:
+    raise ValueError("the arXiv feed declares a DTD or entities")
+
+
+def _root(xml: str) -> ET.Element:
+    checker = expat.ParserCreate()
+    checker.StartDoctypeDeclHandler = _reject
+    checker.EntityDeclHandler = _reject
+    try:
+        checker.Parse(xml, True)
+        return ET.fromstring(xml)
+    except (expat.ExpatError, ET.ParseError):
+        raise ValueError("the arXiv feed is not well-formed XML") from None
 
 
 def _text(element: ET.Element, path: str) -> str:
