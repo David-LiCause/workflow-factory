@@ -254,3 +254,21 @@
     transform: scale(0.4);
   }
 }
+
+/* Workflow graphs (MermaidGraph.tsx): Mermaid's output carries no styles of its own. */
+.workflow-graph .node rect {
+  rx: 8px;
+}
+.workflow-graph .node text {
+  font-weight: 500;
+}
+.workflow-graph .node:is([data-id="__start__"], [data-id="__end__"]) {
+  rect {
+    rx: 16px;
+    fill: #eaf1fd;
+    stroke: #cfdff7;
+  }
+  text {
+    fill: #163f6b;
+  }
+}
