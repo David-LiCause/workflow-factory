@@ -1,0 +1,5 @@
+# The only place for exceptions to zizmor's checks. A conformance test refuses ignore comments.
+rules:
+  dangerous-triggers:
+    ignore:
+      - pr-manual-approval-gate.yml # never checks out or runs the pull request's code
