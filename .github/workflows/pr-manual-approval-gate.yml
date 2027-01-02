@@ -52,7 +52,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
-          PROTECTED: ^((standards|\.github|\.agents|\.claude)/|README\.md$)
+          PROTECTED: ^((standards|infrastructure|\.github|\.agents|\.claude)/|README\.md$)
         run: |
           set -euo pipefail
           # previous_filename: moving a file out of a protected folder counts too.

@@ -10,8 +10,8 @@
         "Human approval to merge to main" and "Human review of protected files" waiting for the owner
         aren't failures.
      🟡 Needs your decision: a result failed, got worse or missed its target; a check that
-        standards/docs/testing.md asks for wasn't run; protected files changed (standards/, .github/,
-        .agents/, .claude/, root README.md); the work differs from the issue; or there's an open
+        standards/docs/testing.md asks for wasn't run; protected files changed (standards/,
+        infrastructure/, .github/, .agents/, .claude/, root README.md); the work differs from the issue; or there's an open
         question, including anything the reviewer must do before or after merging.
      🟢 Ready to merge: none of the above. -->
 
