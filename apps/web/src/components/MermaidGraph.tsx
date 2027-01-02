@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react"
 
 // Drawn in the app's roles (DESIGN.md): white nodes with grey borders on a white card, and the
-// graph's start and end in the workflow blue. Mermaid needs literal values, not CSS variables.
+// graph's start and end in the workflow blue (.workflow-graph in index.css). Mermaid needs literal
+// values, not CSS variables.
 const themeVariables = {
   background: "#ffffff",
   primaryColor: "#ffffff",
@@ -13,13 +14,6 @@ const themeVariables = {
   fontFamily: '"Inter", system-ui, sans-serif',
   fontSize: "14px",
 }
-const themeCSS = `
-  .node rect, .node polygon { stroke-width: 1px; }
-  .node rect { rx: 8px; ry: 8px; }
-  [id*="__start__"] :is(rect, path), [id*="__end__"] :is(rect, path) { fill: #eaf1fd !important; stroke: #cfdff7 !important; }
-  [id*="__start__"] .nodeLabel, [id*="__end__"] .nodeLabel { color: #163f6b !important; }
-  .nodeLabel { font-weight: 500; }
-`
 
 const MIN_SCALE = 0.8 // 14px labels stay above 11px
 
@@ -50,10 +44,10 @@ export function MermaidGraph({ source }: { source: string }) {
           securityLevel: "strict",
           theme: "base",
           themeVariables,
-          themeCSS,
         })
-        // LangGraph adds its own node colours (classDef lines); drop them so the theme applies.
-        const result = await mermaid.render(id, source.replace(/^\s*classDef .*$/gm, ""))
+        // LangGraph adds its own node colours (classDef lines); drop them so the theme applies. It
+        // also wraps the start and end labels in <p>, which Mermaid would show as text.
+        const result = await mermaid.render(id, source.replace(/^\s*classDef .*$|<\/?p>/gm, ""))
         if (!cancelled) {
           setSvg(result.svg)
           setError(null)
@@ -75,7 +69,7 @@ export function MermaidGraph({ source }: { source: string }) {
       role="group"
       aria-label="Workflow graph"
       tabIndex={0}
-      className="overflow-x-auto rounded-control [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto"
+      className="workflow-graph overflow-x-auto rounded-control [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto"
       // Mermaid output, rendered with securityLevel "strict" from the API's own graph source.
       dangerouslySetInnerHTML={{ __html: svg }}
     />

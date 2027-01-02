@@ -1,0 +1,17 @@
+# What the secret scan looks for: everything gitleaks knows, plus database addresses. The pre-commit
+# hook and `make security` both use it.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "database-url-password"
+# A made-up password in a test has to be shorter than 8 characters, or be for an example.com host.
+description = "A database address with a password in it"
+regex = '''postgres(?:ql)?(?:\+\w+)?://[^\s:/@'"]+:([^\s@'"]{8,})@(?:[\w-]+\.)+[a-zA-Z]{2,}\b'''
+secretGroup = 1
+keywords = ["postgres"]
+
+[[rules.allowlists]]
+description = "Example hosts, which can't be real"
+regexTarget = "match"
+regexes = ['''@(?:[\w-]+\.)*example\.(?:com|net|org)$''']

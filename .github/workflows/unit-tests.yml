@@ -25,7 +25,7 @@ permissions:
 env:
   UV_LOCKED: "1" # fail if uv.lock is out of date, rather than updating it
 
-# Lint, Unit tests and Conformance tests are part of the check names the ruleset on main requires
+# Lint, Unit tests, Conformance tests and Security are part of the check names the ruleset requires
 # (see pr-checks.yml). They cover the whole repo, so they're skipped when testing one folder.
 jobs:
   lint:
@@ -38,6 +38,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
       - run: uv sync --all-packages
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
@@ -52,6 +54,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
       - run: uv sync --all-packages
       - run: uv run --no-sync pytest
 
@@ -65,8 +69,26 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
       - run: uv sync --all-packages
       - run: uv run --no-sync pytest standards/conformance-tests
+
+  security:
+    name: Security
+    if: ${{ !inputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # every commit, to scan them all and to compare the lock files with main
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+      - run: .github/hooks/install-gitleaks.sh
+      - run: make -k security # -k reports every failure, not only the first
 
   coverage:
     name: Save test results
@@ -79,6 +101,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
       - run: uv sync --all-packages
       # What `make coverage` runs, but without make, which would run shell code in the input.
       # Without the secret, results would go to a local file and be lost, so stop instead.
